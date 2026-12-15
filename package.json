@@ -100,6 +100,7 @@
     "develop": "next dev",
     "start": "next start",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "prepare": "husky install"
   },
   "devDependencies": {
