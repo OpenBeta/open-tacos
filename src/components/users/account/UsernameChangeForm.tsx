@@ -69,6 +69,7 @@ export const UsernameChangeForm: React.FC = () => {
 
   const [isNewUser, setNewUser] = useState(false)
   const [initials, setInitials] = useState<Username | undefined>()
+  const [availabilityMessage, setAvailabilityMessage] = useState<string | undefined>()
 
   const userUuid = session.data?.user.metadata.uuid
   const email = session.data?.user.email
@@ -80,7 +81,7 @@ export const UsernameChangeForm: React.FC = () => {
     delayError: 500
   })
 
-  const { handleSubmit, reset, watch, setError, clearErrors, formState: { isValid, isDirty, isValidating, isSubmitting, isSubmitSuccessful } } = form
+  const { handleSubmit, reset, watch, setError, clearErrors, formState: { isValid, isDirty, isSubmitting, isSubmitSuccessful } } = form
 
   const submitHandler = async ({ username }: FormProps): Promise<void> => {
     if (userUuid == null) {
@@ -114,25 +115,42 @@ export const UsernameChangeForm: React.FC = () => {
   }, [session.status])
 
   useEffect(() => {
-    if (isValidating && isDirty) {
+    if (!isDirty || !isValid || username == null || username.trim() === '') {
+      setAvailabilityMessage(undefined)
+      return
+    }
+    let cancelled = false
+    clearErrors('username')
+    setAvailabilityMessage('Checking username availability...')
+    const timeoutId = setTimeout(() => {
       doesUsernameExist(username)
         .then(value => {
+          if (cancelled) return
           if (value === 'error') {
+            setAvailabilityMessage(undefined)
             setError('username', { type: 'custom', message: 'Unexpected error.  Please notify support@openbeta.io' })
             return
           }
           if (value) {
+            setAvailabilityMessage(undefined)
             setError('username', { type: 'custom', message: 'Username already exists' })
           } else {
             clearErrors('username')
+            setAvailabilityMessage('Username is available')
           }
         })
         .catch((error) => {
+          if (cancelled) return
           console.error('Error checking username availability:', error)
+          setAvailabilityMessage(undefined)
           setError('username', { type: 'custom', message: 'Unexpected error.  Please notify support@openbeta.io' })
         })
+    }, 300)
+    return () => {
+      cancelled = true
+      clearTimeout(timeoutId)
     }
-  }, [isValidating, isDirty])
+  }, [username, isDirty, isValid])
 
   useEffect(() => {
     const uuid = session.data?.user.metadata.uuid ?? null
@@ -183,6 +201,7 @@ export const UsernameChangeForm: React.FC = () => {
             labelAlt={<TooltipComponent />}
             placeholder='coolbean2023'
             registerOptions={USERNAME_VALIDATION_RULES}
+            helper={availabilityMessage}
           />
 
           <button

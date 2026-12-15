@@ -118,7 +118,7 @@ export const SortClimbsForm: React.FC<{ parentAreaId: string, climbs: ClimbType[
 
           {enabled && sortedList.length < 2 && (<div>Please create at least 2 climbs.</div>)}
 
-          {enabled && sortedList.length > 2 && (
+          {enabled && sortedList.length >= 2 && (
             <div className='border-t'>
               <p className='mt-4'>Climbs are ordered from left to right.  Drag and drop climbs to change their position.</p>
 
