@@ -122,6 +122,8 @@ You might get linting errors when run ```yarn lint```. To fix this, if you use V
 
 See our general [How to contribute guide](https://docs.openbeta.io/how-to-contribute/overview) for more details.
 
+For local setup, running tests, writing tests and coverage expectations, see [`TESTING.md`](./TESTING.md). Contributors and coding agents should read it before changing tests.
+
 ## Support Us
 
 - Give this repo a star
