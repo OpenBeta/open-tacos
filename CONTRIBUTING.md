@@ -14,6 +14,7 @@ The following is a set of guidelines for contributing to Open-Tacos and related 
 
 - [Reporting Bugs](#reporting-bugs)
 - [Suggesting Enhancements](#suggesting-enhancements)
+- [Testing](#testing)
 
 ## Code of Conduct
 
@@ -52,6 +53,10 @@ Explain the problem and include additional details to help maintainers reproduce
 - **Use a clear and descriptive title** for the issue to identify the suggestion.
 - **Provide a step-by-step description of the suggested enhancement** in as many details as possible.
 - **Explain why this enhancement would be useful** to most OpenBeta users.
+
+### Testing
+
+See [`TESTING.md`](./TESTING.md) for how to run tests, where tests live, mocking conventions, issue/regression test expectations, coverage guidance and CI details.
 
 This guide was adapted from project [Atom's](https://github.com/atom/atom)
 
