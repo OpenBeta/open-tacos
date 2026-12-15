@@ -15,6 +15,19 @@ interface XSearchProps {
   onCancel?: () => void
 }
 
+const noopNavigation = (): void => {}
+
+/**
+ * In tagging mode a result is a selection target, not a link.
+ * Prevent Algolia's default Enter/Cmd-click navigation so choosing a result
+ * only invokes `onSelect`.
+ */
+const TAGGING_NAVIGATOR = {
+  navigate: noopNavigation,
+  navigateNewTab: noopNavigation,
+  navigateNewWindow: noopNavigation
+}
+
 /**
  * Search box for tagging
  */
@@ -25,6 +38,7 @@ export default function ClimbSearchForTagging ({ openSearch = false, onSelect, o
       placeholder='Climb search'
       open={openSearch}
       onCancel={onCancel}
+      navigator={TAGGING_NAVIGATOR}
       classNames={{ ...CUSTOM_CLASSES, detachedSearchButton: 'aa-hidden-mobile-trigger-btn' }}
       getSources={async ({ query }) => {
         if (query?.trim() === '') return []
