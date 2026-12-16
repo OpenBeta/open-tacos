@@ -15,6 +15,15 @@
       ]
     },
     {
+      "login": "gibboj",
+      "name": "Kendra Gibbons",
+      "avatar_url": "https://avatars.githubusercontent.com/u/2992272?v=4",
+      "profile": "https://github.com/gibboj",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
       "login": "clintonlunn",
       "name": "Clinton Lunn",
       "avatar_url": "https://avatars.githubusercontent.com/u/24685932?v=4",
@@ -45,6 +54,15 @@
       ]
     },
     {
+      "login": "jstruzik",
+      "name": "Jacob Struzik",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3697804?v=4",
+      "profile": "https://jacobstruzik.com",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
       "login": "xavier-kong",
       "name": "xavier-kong",
       "avatar_url": "https://avatars.githubusercontent.com/u/86543341?v=4",
@@ -58,6 +76,15 @@
       "name": "Brendan Downing",
       "avatar_url": "https://avatars.githubusercontent.com/u/24400646?v=4",
       "profile": "https://github.com/Downster",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "siman4457",
+      "name": "Siman Shrestha",
+      "avatar_url": "https://avatars.githubusercontent.com/u/28658492?v=4",
+      "profile": "https://github.com/siman4457",
       "contributions": [
         "code"
       ]
@@ -137,6 +164,15 @@
       "contributions": [
         "code",
         "ideas"
+      ]
+    },
+    {
+      "login": "greghart",
+      "name": "Greg Hart",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3514280?v=4",
+      "profile": "https://github.com/greghart",
+      "contributions": [
+        "code"
       ]
     }
   ],
