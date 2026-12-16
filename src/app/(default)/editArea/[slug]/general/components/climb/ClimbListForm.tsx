@@ -1,4 +1,5 @@
 import clx from 'classnames'
+import Link from 'next/link'
 import { AreaMetadataType, ClimbDisciplineRecord, ClimbType } from '@/js/types'
 import { disciplineTypeToDisplay } from '@/js/grades/util'
 import { removeTypenameFromDisciplines, climbLeftRightIndexComparator, getClimbPageFriendlyUrl } from '@/js/utils'
@@ -109,7 +110,7 @@ const NoClimbsCTA: React.FC<{ areaId: string }> = ({ areaId }) => (
 const LinkWrapper: React.FC<{ isThisRoute: boolean, url: string, children: React.ReactNode }> = ({ isThisRoute, url, children }) => {
   return (
     <>
-      {isThisRoute ? <>{children} </> : <a href={url}>{children}</a>}
+      {isThisRoute ? <>{children} </> : <Link href={url}>{children}</Link>}
     </>
   )
 }

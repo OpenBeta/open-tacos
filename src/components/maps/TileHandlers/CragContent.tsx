@@ -55,7 +55,7 @@ const MicroClimbList: React.FC<{ climbs: SimpleClimbType[] }> = ({ climbs }) => 
           const url = `/climb/${climb.id}`
           return (
             <li key={climb.id} className='text-xs'>
-              <a href={url} className='hover:underline'>{climb.name}</a>
+              <Link href={url} className='hover:underline'>{climb.name}</Link>
             </li>
           )
         })}
