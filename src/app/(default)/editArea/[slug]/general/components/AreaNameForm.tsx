@@ -6,6 +6,7 @@ import { SingleEntryForm } from '@/app/(default)/components/AreaAndClimb/SingleE
 import { DashboardInput } from '@/components/ui/form/Input'
 import useUpdateAreasCmd from '@/js/hooks/useUpdateAreasCmd'
 import { AREA_NAME_FORM_VALIDATION_RULES } from '@/components/edit/EditAreaForm'
+import { decodeHtmlEntities } from '@/js/utils'
 
 export const AreaNameForm: React.FC<{ initialValue: string, uuid: string }> = ({ uuid, initialValue }) => {
   const session = useSession({ required: true })
@@ -20,7 +21,7 @@ export const AreaNameForm: React.FC<{ initialValue: string, uuid: string }> = ({
   return (
     <SingleEntryForm<{ areaName: string }>
       title='Area name'
-      initialValues={{ areaName: initialValue }}
+      initialValues={{ areaName: decodeHtmlEntities(initialValue) }}
       submitHandler={async ({ areaName }) => {
         await updateOneAreaCmd({ areaName })
       }}

@@ -1,8 +1,10 @@
 'use client'
 import { AutocompleteClassNames } from '@algolia/autocomplete-js'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
+import { useRouter } from 'next/navigation'
 import { Autocomplete2 } from './Autocomplete2'
 import { xsearchTypesense } from './sources'
+import { entityToUrl, OnSelectType } from './sources/TypesenseXSearchSources'
 import { AddNewButton } from './templates/ClimbResultXSearch'
 import { ReactNode } from 'react'
 interface XSearchProps {
@@ -13,13 +15,14 @@ interface XSearchProps {
  * @param XSearchProps
  */
 export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las Vegas"' }: XSearchProps): JSX.Element {
+  const openEntity = useOpenEntity()
   return (
     <Autocomplete2
       id={CUSTOM_CLASSES.root}
       placeholder={placeholder}
       getSources={async ({ query }) => {
         'use client'
-        return await xsearchTypesense(query)
+        return await xsearchTypesense(query, openEntity)
       }}
       classNames={CUSTOM_CLASSES}
       resultContainer={ResultContainer}
@@ -28,6 +31,7 @@ export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las V
 }
 
 export function XSearchMinimal ({ placeholder = 'Try "Cat In the Hat" or "Las Vegas"' }: XSearchProps): JSX.Element {
+  const openEntity = useOpenEntity()
   return (
     <Autocomplete2
       id={CUSTOM_CLASSES.root}
@@ -39,12 +43,23 @@ export function XSearchMinimal ({ placeholder = 'Try "Cat In the Hat" or "Las Ve
         </button>
       }
       getSources={async ({ query }) => {
-        return await xsearchTypesense(query)
+        return await xsearchTypesense(query, openEntity)
       }}
       classNames={{ ...CUSTOM_CLASSES, detachedSearchButton: 'aa-hidden-mobile-trigger-btn' }}
       resultContainer={ResultContainer}
     />
   )
+}
+
+/**
+ * Navigate to the selected search result with client-side routing
+ */
+const useOpenEntity = (): OnSelectType => {
+  const router = useRouter()
+  return (item) => {
+    const url = entityToUrl(item)
+    if (url != null) router.push(url)
+  }
 }
 
 export const CUSTOM_CLASSES: Partial<AutocompleteClassNames> = {
@@ -64,6 +79,7 @@ export const CUSTOM_CLASSES: Partial<AutocompleteClassNames> = {
 }
 
 export const XSearchMobile = (): JSX.Element => {
+  const openEntity = useOpenEntity()
   return (
     <Autocomplete2
       label={
@@ -76,7 +92,7 @@ export const XSearchMobile = (): JSX.Element => {
       getSources={async ({ query }) => {
         'use client'
         if (query?.trim() === '') return []
-        return await xsearchTypesense(query)
+        return await xsearchTypesense(query, openEntity)
       }}
       resultContainer={ResultContainer}
     />

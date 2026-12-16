@@ -6,7 +6,7 @@ import { Climb } from '@/js/types'
 import { ArrowUUpLeft } from '@phosphor-icons/react/dist/ssr'
 
 import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
-import { getClimbPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getClimbPageFriendlyUrl } from '@/js/utils'
 import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
 
 import { PageContainer, SectionContainer } from '../../components/AreaAndClimb/EditAreaContainers'
@@ -29,7 +29,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
 
   const { name } = pageDataForEdit
   return {
-    title: `Editing climb ${String(name)}`
+    title: `Editing climb ${decodeHtmlEntities(String(name))}`
   }
 }
 

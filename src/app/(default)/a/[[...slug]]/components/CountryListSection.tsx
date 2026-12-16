@@ -5,6 +5,7 @@ import Fuse from 'fuse.js'
 import clx from 'classnames'
 import Link from 'next/link'
 import { CountrySummaryType } from '@/js/types'
+import { decodeHtmlEntities } from '@/js/utils'
 
 interface AreaPageProps {
   countries: CountrySummaryType[]
@@ -50,7 +51,7 @@ const Country = ({ item }: CountryProps): JSX.Element => {
       aria-disabled={totalClimbs === 0}
     >
       <span className='text-lg font-semibold text-gray-800 group-hover:text-indigo-600'>
-        {areaName}
+        {decodeHtmlEntities(areaName)}
       </span>
       <span
         className={clx(

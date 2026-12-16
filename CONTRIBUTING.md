@@ -14,6 +14,7 @@ The following is a set of guidelines for contributing to Open-Tacos and related 
 
 - [Reporting Bugs](#reporting-bugs)
 - [Suggesting Enhancements](#suggesting-enhancements)
+- [Testing](#testing)
 
 ## Code of Conduct
 
@@ -25,7 +26,7 @@ This project and everyone participating in it is governed by the [OpenBeta of Co
 
 We have a Discord chat server where the community chimes in with helpful advice if you have questions.
 
-- [Join the Discord chat server](https://discord.gg/ptpnWWNkJx)
+- [Join the Discord chat server](https://discord.com/invite/a6vuuTQxS8)
   - Even though Discord is a chat service, sometimes it takes several hours for community members to respond &mdash; please be patient!
   - Assign yourself role(s) according the type of climbing often do, eg: bouldering, sport, etc.
   - Under **OpenBeta category**, use the `#general` channel for general questions or discussion about contributing to the project.
@@ -52,6 +53,10 @@ Explain the problem and include additional details to help maintainers reproduce
 - **Use a clear and descriptive title** for the issue to identify the suggestion.
 - **Provide a step-by-step description of the suggested enhancement** in as many details as possible.
 - **Explain why this enhancement would be useful** to most OpenBeta users.
+
+### Testing
+
+See [`TESTING.md`](./TESTING.md) for how to run tests, where tests live, mocking conventions, issue/regression test expectations, coverage guidance and CI details.
 
 This guide was adapted from project [Atom's](https://github.com/atom/atom)
 

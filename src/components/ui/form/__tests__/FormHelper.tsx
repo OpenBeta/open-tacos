@@ -24,5 +24,3 @@ export const Form = ({ onSubmit, defaultValues, children }: FormProps): JSX.Elem
     </FormProvider>
   )
 }
-
-it('Do nothing test to make jest happy', () => {})

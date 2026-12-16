@@ -98,12 +98,48 @@ export const computeClimbingPercentsAndColors = (climbs: ClimbType[]): PercentAn
 //   return areasToPercentAndColors
 // }
 
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: '\u00a0'
+}
+
+/**
+ * Decode common HTML entities in user-generated names.
+ *
+ * The backend/imported data can contain HTML-escaped names such as `&amp;`,
+ * which React otherwise renders literally. This is a pure, SSR-safe,
+ * single-pass decoder so client and server output match.
+ */
+export const decodeHtmlEntities = (value: string | null | undefined): string => {
+  if (value == null) return ''
+  return value.replace(/&(#x[\da-f]+|#\d+|[a-z][a-z\d]+);/gi, (match, entity: string) => {
+    if (entity.startsWith('#')) {
+      const isHex = entity[1]?.toLowerCase() === 'x'
+      const codePoint = parseInt(entity.slice(isHex ? 2 : 1), isHex ? 16 : 10)
+      if (
+        !Number.isInteger(codePoint) ||
+        codePoint <= 0 ||
+        codePoint > 0x10FFFF ||
+        (codePoint >= 0xD800 && codePoint <= 0xDFFF)
+      ) {
+        return match
+      }
+      return String.fromCodePoint(codePoint)
+    }
+    return HTML_ENTITIES[entity.toLowerCase()] ?? match
+  })
+}
+
 /**
  * Remove leading (6) or (aa) from an area or climb name
  * @param {String} s
  */
 export const sanitizeName = (s: string): string =>
-  s.replace(/^(\(.{1,3}\) *)|((\d?[1-9]|[1-9]0)[:])|[a-zA-Z]{1,2}\./, '')
+  decodeHtmlEntities(s).replace(/^(\(.{1,3}\) *)|((\d?[1-9]|[1-9]0)[:])|[a-zA-Z]{1,2}\./, '')
 
 export const getSlug = (areaID: string, isLeaf: boolean, childAreasCount: number = -1): string => {
   const type = isLeaf || childAreasCount === 0 ? 'crag' : 'areas'
@@ -271,7 +307,7 @@ export const relayMediaConnectionToMediaArray = (mediaConnection: MediaConnectio
  * Convert climb/area name to url-friendly slug
  * @param name
  */
-export const getFriendlySlug = (name: string): string => slugify(name, { lower: true, strict: true }).substring(0, 50)
+export const getFriendlySlug = (name: string): string => slugify(decodeHtmlEntities(name), { lower: true, strict: true }).substring(0, 50)
 
 /**
  * Return the area page url with a trailing friendly area name

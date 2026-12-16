@@ -5,7 +5,7 @@ import { Climb } from '../../js/types'
 import ButtonGroup from '../../components/ui/ButtonGroup'
 import { Button } from '../../components/ui/Button'
 import { summarize } from '../ui/Description'
-import { getDisciplineList } from '@/js/utils'
+import { decodeHtmlEntities, getDisciplineList } from '@/js/utils'
 // import { APIFavouriteCollections } from '../../pages/api/user/fav'
 
 interface CragTableProps {
@@ -78,7 +78,7 @@ function ClimbItem (props: { favs: string[], climb: Climb, hideSummary: boolean 
       )}
 
       <div className='flex items-center mt-2'>
-        <div className='text-lg flex-1'> {name}</div>
+        <div className='text-lg flex-1'> {decodeHtmlEntities(name)}</div>
         <div className='whitespace-nowrap'>Grade: {yds}</div>
       </div>
 

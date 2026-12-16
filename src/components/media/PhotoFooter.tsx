@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Transition } from '@headlessui/react'
 import { UserCircleIcon, TagIcon } from '@heroicons/react/24/outline'
-import { urlResolver, getAreaPageFriendlyUrl } from '@/js/utils'
+import { urlResolver, getAreaPageFriendlyUrl, decodeHtmlEntities } from '@/js/utils'
 import { EntityTag, MediaWithTags } from '@/js/types'
 
 interface PhotoFooterProps {
@@ -93,7 +93,7 @@ const AllTagsLink: React.FC<{ entityTags: EntityTag[] }> = ({ entityTags }) => {
           <div className='text-sm font-semibold mb-2'>Tags:</div>
           <ul className='space-y-1' role='list'>
             {entityTags.map((tag, index) => {
-              const tagName = tag.climbName ?? tag.areaName ?? 'Untitled'
+              const tagName = decodeHtmlEntities(tag.climbName ?? tag.areaName ?? 'Untitled')
               const tagUrl = tag.type === 0
                 ? `/climb/${tag.targetId}`
                 : tag.type === 1

@@ -3,6 +3,7 @@ import { DashboardPageProps, getPageDataForEdit } from '../general/page'
 import { TopoEditor } from './components/TopoEditor'
 import { PageContainer } from '../../../components/AreaAndClimb/EditAreaContainers'
 import { notFound } from 'next/navigation'
+import { decodeHtmlEntities } from '@/js/utils'
 
 // Opt out of caching for all data requests in the route segment
 export const dynamic = 'force-dynamic'
@@ -16,8 +17,9 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
   }
 
   const { area: { areaName } } = pageDataForEdit
+  const displayAreaName = decodeHtmlEntities(areaName)
   return {
-    title: `Manage topos in area ${areaName}`
+    title: `Manage topos in area ${displayAreaName}`
   }
 }
 
