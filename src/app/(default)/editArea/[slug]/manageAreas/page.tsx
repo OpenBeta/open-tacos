@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import { DashboardPageProps, getPageDataForEdit } from '../general/page'
 import { PageContainer, SectionContainer } from '../../../components/AreaAndClimb/EditAreaContainers'
 import { SortAreasForm } from './components/sorting/SortAreasForm'
+import { decodeHtmlEntities } from '@/js/utils'
 
 // Opt out of caching for all data requests in the route segment
 export const dynamic = 'force-dynamic'
@@ -15,8 +16,9 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
   }
 
   const { area: { areaName } } = pageDataForEdit
+  const displayAreaName = decodeHtmlEntities(areaName)
   return {
-    title: `Manage child areas in ${areaName}`
+    title: `Manage child areas in ${displayAreaName}`
   }
 }
 

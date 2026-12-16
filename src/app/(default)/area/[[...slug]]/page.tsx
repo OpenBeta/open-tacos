@@ -9,7 +9,7 @@ import { getAreaRSC } from '@/js/graphql/getAreaRSC'
 import { StickyHeaderContainer } from '@/app/(default)/components/ui/StickyHeaderContainer'
 import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
 import { ArticleLastUpdate } from '@/components/edit/ArticleLastUpdate'
-import { getMapHref, getFriendlySlug, getAreaPageFriendlyUrl, sanitizeName, parseUuidAsFirstParam } from '@/js/utils'
+import { getMapHref, getFriendlySlug, getAreaPageFriendlyUrl, sanitizeName, parseUuidAsFirstParam, decodeHtmlEntities } from '@/js/utils'
 import { LazyAreaMap } from '@/components/maps/AreaMap'
 import { DefaultPageContainer } from '@/app/(default)/components/ui/DefaultPageContainer'
 import { AreaAndClimbPageActions } from '../../components/AreaAndClimb/AreaAndClimbPageActions'
@@ -40,6 +40,7 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
 
   const photoList = area?.media ?? []
   const { uuid, pathTokens, ancestors, areaName, content, authorMetadata, metadata, organizations } = area
+  const displayAreaName = decodeHtmlEntities(areaName)
   const { description, areaLocation } = content
   const { lat, lng, leaf } = metadata
 
@@ -56,7 +57,7 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
           ? <UploadPhotoCTA />
           : <PhotoMontage photoList={photoList} entityUuid={uuid} entityType='area' />
       }
-      pageActions={<AreaAndClimbPageActions name={areaName} uuid={uuid} targetType={TagTargetType.area} parentUuid={uuid} area={area} />}
+      pageActions={<AreaAndClimbPageActions name={displayAreaName} uuid={uuid} targetType={TagTargetType.area} parentUuid={uuid} area={area} />}
       breadcrumbs={
         <StickyHeaderContainer>
           <AreaCrumbs pathTokens={pathTokens} ancestors={ancestors} />
@@ -73,7 +74,7 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
       summary={{
         left: (
           <AreaData
-            areaName={areaName}
+            areaName={displayAreaName}
             lat={lat}
             lng={lng}
             authorMetadata={authorMetadata}

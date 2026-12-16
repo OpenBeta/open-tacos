@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { getAreaPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
 import { DEFAULT_MAX_AREAS_PER_STATE } from '@/js/graphql/usaTableOfContent'
 
 export interface ToCAreaSummary {
@@ -38,7 +38,7 @@ export const USAStateEntry: React.FC<USAStateEntryProps> = ({
   return (
     <div className='mb-10 break-inside-avoid-column break-inside-avoid'>
       <Link prefetch={false} href={getAreaPageFriendlyUrl(uuid, name)} className='flex items-end justify-between'>
-        <span className=' font-semibold'>{name}</span>
+        <span className=' font-semibold'>{decodeHtmlEntities(name)}</span>
         <span className='text-xs text-base-content/80'>
           {new Intl.NumberFormat().format(totalClimbs)}
         </span>
@@ -62,4 +62,4 @@ export const USAStateEntry: React.FC<USAStateEntryProps> = ({
 }
 
 export const ToCAreaEntry: React.FC<ToCAreaSummary> =
-  ({ uuid, areaName }) => (<Link key={uuid} className='text-xs hover:underline' href={getAreaPageFriendlyUrl(uuid, areaName)} prefetch={false}>{areaName}</Link>)
+  ({ uuid, areaName }) => (<Link key={uuid} className='text-xs hover:underline' href={getAreaPageFriendlyUrl(uuid, areaName)} prefetch={false}>{decodeHtmlEntities(areaName)}</Link>)

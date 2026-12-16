@@ -2,7 +2,7 @@ import { AutocompleteSource } from '@algolia/autocomplete-js'
 import { multiSearch, MultisearchReturnType } from '../../../js/typesense/TypesenseClient'
 import { DefaultHeader, DefaultNoResult, ClimbItem, AreaItem, FAItem } from '../templates/ClimbResultXSearch'
 import { TypesenseDocumentType, TypesenseAreaType, EntityType } from '../../../js/types'
-import { getAreaPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
 
 export type OnSelectType = (props: TypesenseDocumentType | TypesenseAreaType) => void
 /**
@@ -19,7 +19,7 @@ export const xsearchTypesense = async (query: string, onSelect: OnSelectType, fa
     sourceId: 'Climbs',
     getItems: ({ query }) => rs.climbs,
     getItemInputValue: ({ item }) => {
-      return item.climbName
+      return decodeHtmlEntities(item.climbName)
     },
     onSelect: ({ item, setIsOpen }) => {
       setIsOpen(false)
@@ -36,7 +36,7 @@ export const xsearchTypesense = async (query: string, onSelect: OnSelectType, fa
     sourceId: 'Areas',
     getItems: ({ query }) => rs.areas,
     getItemInputValue: ({ item }) => {
-      return item.name
+      return decodeHtmlEntities(item.name)
     },
     onSelect: ({ item, setIsOpen }) => {
       setIsOpen(false)

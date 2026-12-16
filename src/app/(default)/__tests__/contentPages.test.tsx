@@ -314,6 +314,29 @@ describe('area and climb content pages', () => {
     expect(container.textContent).toContain('37.80000, -119.50000')
   })
 
+  it('decodes HTML entities in area and climb names', async () => {
+    mockedGetAreaRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }) })
+    const areaElement = await AreaPage({ params: { slug: [areaUuid, 'yosemite-and-valley'] } })
+    const { unmount } = render(areaElement)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Yosemite & Valley' })).toBeInTheDocument()
+    expect(screen.getByTestId('page-actions')).toHaveAttribute('data-name', 'Yosemite & Valley')
+    unmount()
+
+    mockedGetAreaRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }) })
+    const metadata = await generateAreaMetadata({ params: { slug: [areaUuid, 'yosemite-and-valley'] } })
+    expect(metadata.title).toContain('Yosemite & Valley')
+
+    const climb = makeClimb({ name: 'Climb &amp; Route' })
+    mockedGetClimbByIdRSC.mockResolvedValueOnce(climb)
+    const climbElement = await ClimbPage({ params: { slug: [climbUuid, 'climb-and-route'] } })
+    render(climbElement)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Climb & Route' })).toBeInTheDocument()
+    expect(screen.getByTestId('tick-button')).toHaveTextContent('Climb & Route')
+    expect(screen.getByTestId('page-actions')).toHaveAttribute('data-name', 'Climb & Route')
+  })
+
   it('renders area empty-description/location CTAs and no-media upload CTA', async () => {
     mockedGetAreaRSC.mockResolvedValueOnce({
       area: makeArea({
@@ -544,6 +567,20 @@ describe('area and climb content pages', () => {
     mockedGetAreaRSC.mockResolvedValueOnce({ area })
     await expect(fetchGalleryData(areaUuid)).resolves.toMatchObject({ type: 'area' })
     errorSpy.mockRestore()
+  })
+
+  it('decodes HTML entities in gallery names and slugs', async () => {
+    mockedGetAreaRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }) })
+    await expect(fetchAreaGalleryData(areaUuid)).resolves.toMatchObject({
+      name: 'Yosemite & Valley',
+      slug: 'yosemite-and-valley'
+    })
+
+    mockedGetClimbByIdRSC.mockResolvedValueOnce(makeClimb({ name: 'Climb &amp; Route' }))
+    await expect(fetchClimbGalleryData(climbUuid)).resolves.toMatchObject({
+      name: 'Climb & Route',
+      slug: 'climb-and-route'
+    })
   })
 
   it('downloads photos from absolute or CDN-relative URLs', async () => {

@@ -113,6 +113,21 @@ describe('ClimbListForm', () => {
     expect(screen.getByText('Left Route').closest('li')?.querySelector('.card')).toBeInTheDocument()
   })
 
+  it('decodes HTML entities in climb names, links, and edit toolbars', () => {
+    render(
+      <ClimbList
+        gradeContext={'US' as any}
+        climbs={[makeClimb('c1', 'Route &amp; More', 0)]}
+        areaMetadata={areaMetadata}
+        editMode
+      />
+    )
+
+    expect(screen.getByText('Route & More')).toBeInTheDocument()
+    expect(screen.getByText('Route & More').closest('a')).toHaveAttribute('href', '/climb/c1/route-and-more')
+    expect(screen.getByTestId('mini-toolbar-c1')).toHaveAttribute('data-climb-name', 'Route & More')
+  })
+
   it('renders a standalone ClimbRow', () => {
     const { rerender } = render(
       <ul>

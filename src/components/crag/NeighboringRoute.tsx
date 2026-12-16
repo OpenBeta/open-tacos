@@ -3,7 +3,7 @@ import clx from 'classnames'
 
 import Grade from '@/js/grades/Grade'
 import { AreaType, Climb } from '@/js/types'
-import { getClimbPageFriendlyUrl, removeTypenameFromDisciplines } from '@/js/utils'
+import { decodeHtmlEntities, getClimbPageFriendlyUrl, removeTypenameFromDisciplines } from '@/js/utils'
 
 interface NeighboringRoutesNavProps {
   climbs: Array<Climb | null>
@@ -39,7 +39,7 @@ const NeighboringRoute: React.FC<{ climb: Climb, gradeStr: String | undefined, i
     <Link className={clx('btn btn-lg no-animation flex items-center', isLeftRoute ? 'flex-row' : ' flex-row-reverse')} href={url}>
       {isLeftRoute ? '<' : '>'}
       <div className='hidden lg:flex flex-col gap-y-1 content-start mx-4 text-secondary'>
-        <div className='text-sm'>{climb.name}</div>
+        <div className='text-sm'>{decodeHtmlEntities(climb.name)}</div>
         <div className='text-xs '>{gradeStr}</div>
       </div>
     </Link>

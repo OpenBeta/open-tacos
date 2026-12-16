@@ -2,7 +2,7 @@ import clx from 'classnames'
 import Link from 'next/link'
 import { AreaMetadataType, ClimbDisciplineRecord, ClimbType } from '@/js/types'
 import { disciplineTypeToDisplay } from '@/js/grades/util'
-import { removeTypenameFromDisciplines, climbLeftRightIndexComparator, getClimbPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, removeTypenameFromDisciplines, climbLeftRightIndexComparator, getClimbPageFriendlyUrl } from '@/js/utils'
 import Grade, { GradeContexts } from '@/js/grades/Grade'
 import { ClimbListMiniToolbar } from '../../../manageClimbs/components/ClimbListMiniToolbar'
 
@@ -46,6 +46,7 @@ export const ClimbRow: React.FC<ClimbType & { index: number, gradeContext: Grade
     areaMetadata.isBoulder
   ).toString()
   const url = getClimbPageFriendlyUrl(id, name)
+  const displayName = decodeHtmlEntities(name)
   return (
     <li className={clx('py-2 break-inside-avoid-column break-inside-avoid', isThisRoute ? 'opacity-50' : '')}>
       <div className={clx('w-full', editMode ? 'card card-compact p-2 card-bordered bg-base-100 shadow' : '')}>
@@ -54,7 +55,7 @@ export const ClimbRow: React.FC<ClimbType & { index: number, gradeContext: Grade
             <ListBullet index={index} disciplines={disciplines} />
             <div className='w-full'>
               <div className='flex justify-between'>
-                <div className={clx('text-base font-semibold uppercase tracking-tight', isThisRoute ? '' : 'hover:underline')}>{name}</div>
+                <div className={clx('text-base font-semibold uppercase tracking-tight', isThisRoute ? '' : 'hover:underline')}>{displayName}</div>
                 <div>{gradeStr}</div>
               </div>
               <div><DisciplinesInfo disciplines={disciplines} /></div>
@@ -63,7 +64,7 @@ export const ClimbRow: React.FC<ClimbType & { index: number, gradeContext: Grade
         </LinkWrapper>
       </div>
       {editMode &&
-        <ClimbListMiniToolbar climbId={id} parentAreaId={areaMetadata.areaId} climbName={name} />}
+        <ClimbListMiniToolbar climbId={id} parentAreaId={areaMetadata.areaId} climbName={displayName} />}
     </li>
   )
 }

@@ -17,7 +17,7 @@ import { DotsSixVertical } from '@phosphor-icons/react/dist/ssr'
 
 import { SingleEntryForm } from '@/app/(default)/components/AreaAndClimb/SingleEntryForm'
 import { ClimbType } from '@/js/types'
-import { climbLeftRightIndexComparator } from '@/js/utils'
+import { climbLeftRightIndexComparator, decodeHtmlEntities } from '@/js/utils'
 import { SortableClimbItem } from './SortableClimbItem'
 import { disciplinesToCodes, gradesToString } from '@/js/grades/util'
 import useUpdateClimbsCmd from '@/js/hooks/useUpdateClimbsCmd'
@@ -150,7 +150,7 @@ export const SortClimbsForm: React.FC<{ parentAreaId: string, climbs: ClimbType[
                             {index + 1}
                           </td>
                           <td className='max-w-sm flex gap-x-4 items-center nowrap overflow-hidden'>
-                            <span className='pl-2 truncate max-w-xs overflow-hidden font-medium'>{name}</span>
+                            <span className='pl-2 truncate max-w-xs overflow-hidden font-medium'>{decodeHtmlEntities(name)}</span>
                             <span className='text-secondary'>{gradeStr}&nbsp;{disciplinesToCodes(type)}</span>
                           </td>
                           <td className='px-2'><DotsSixVertical /></td>
