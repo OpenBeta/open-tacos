@@ -49,6 +49,21 @@
     {
       "type": "Feature",
       "properties": {
+        "firstName": "Yan",
+        "githubId": "yryap",
+        "favoriteCrag": "75437da6-74af-53b8-8a96-e6633f515859"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.88538,
+          42.49094
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "firstName": "Michael",
         "githubId": "mikeschen",
         "favoriteCrag": "a6aebb1a-6568-55b6-92be-23d7138f50d4"
