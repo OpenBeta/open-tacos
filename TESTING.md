@@ -6,7 +6,7 @@ This document explains how tests are organised, how to run them, and what to kee
 
 Requirements:
 
-- Node.js 20 or 22 (Node 20 is what CI uses)
+- Node.js 24 (CI and production use Node 24)
 - Yarn 1.x (`yarn`)
 
 ```bash
@@ -129,7 +129,7 @@ Before adding tests around a feature or bug, check the relevant GitHub issues in
 
 ## CI and pull requests
 
-- `.github/workflows/nodejs.yml` runs `yarn lint` and, on pull requests, `yarn test` with Node 20.
+- `.github/workflows/nodejs.yml` runs `yarn lint` and, on pull requests, `yarn test --ci --coverage` with Node 24.
 - Fork PRs may wait for a maintainer to approve/run workflow checks; this is normal for outside contributors.
 - Keep test-only PRs grouped by domain/section instead of one PR per file. A single PR may cover several related files and include fixtures/helpers.
 - Do not mix unrelated production refactors into test-only PRs.
