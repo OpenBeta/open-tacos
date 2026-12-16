@@ -8,6 +8,7 @@ jest.mock('next/navigation', () => ({
 }))
 
 jest.mock('next-auth/react', () => ({
+  useSession: jest.fn(() => ({ data: null })),
   signOut: jest.fn().mockResolvedValue(undefined)
 }))
 
