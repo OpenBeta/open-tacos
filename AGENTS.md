@@ -5,7 +5,7 @@ This repository is the Next.js web frontend for OpenBeta. Read [`TESTING.md`](./
 ## Project basics
 
 - Stack: Next.js App Router, React, TypeScript, Jest + `next/jest`, Testing Library, Tailwind.
-- Package manager: Yarn 1.x. Use Node 20 (CI uses Node 20; `package.json` allows 20 or 22).
+- Package manager: Yarn 1.x. Use Node 24 (CI and production use Node 24; `package.json` requires Node 24).
 - Base branch for PRs: `develop`.
 - Lint command: `yarn lint` (`ts-standard`). Avoid unrelated formatting/style edits.
 
