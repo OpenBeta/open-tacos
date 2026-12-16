@@ -1,6 +1,6 @@
 import { getAreaRSC } from '@/js/graphql/getAreaRSC'
 import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
-import { getFriendlySlug } from '@/js/utils'
+import { decodeHtmlEntities, getFriendlySlug } from '@/js/utils'
 import { MediaWithTags } from '@/js/types'
 
 export interface GalleryData {
@@ -27,7 +27,7 @@ export async function fetchAreaGalleryData (areaUuid: string): Promise<GalleryDa
     return {
       type: 'area',
       uuid: area.uuid,
-      name: area.areaName,
+      name: decodeHtmlEntities(area.areaName),
       slug: getFriendlySlug(area.areaName),
       mediaList: area.media ?? []
     }
@@ -51,7 +51,7 @@ export async function fetchClimbGalleryData (climbUuid: string): Promise<Gallery
     return {
       type: 'climb',
       uuid: climb.id,
-      name: climb.name,
+      name: decodeHtmlEntities(climb.name),
       slug: getFriendlySlug(climb.name),
       mediaList: climb.media ?? []
     }

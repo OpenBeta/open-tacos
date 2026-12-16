@@ -67,6 +67,13 @@ describe('CragTable', () => {
     })
   })
 
+  it('decodes HTML entities in route names', () => {
+    render(<CragTable climbs={[makeClimb('climb-a', 'Route &amp; More', '5.10a', 1)]} />)
+
+    expect(screen.getByText('Route & More')).toBeInTheDocument()
+    expect(screen.queryByText('Route &amp; More')).not.toBeInTheDocument()
+  })
+
   it('omits the heading when no title is provided', () => {
     render(<CragTable climbs={[makeClimb('climb-a', 'Route A', '5.10a', 1)]} />)
 

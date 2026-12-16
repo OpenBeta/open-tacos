@@ -16,6 +16,7 @@ import {
   climbLeftRightIndexComparator,
   computeClimbingPercentsAndColors,
   debounced,
+  decodeHtmlEntities,
   getAreaPageFriendlyUrl,
   getClimbPageFriendlyUrl,
   getDisciplineList,
@@ -50,12 +51,23 @@ describe('utils extended coverage', () => {
         .toBe('https://github.com/OpenBeta/opentacos-content/blob/develop/content/areas/foo/bar.md')
     })
 
+    it('decodes common HTML entities in names', () => {
+      expect(decodeHtmlEntities('Climb &amp; Route')).toBe('Climb & Route')
+      expect(decodeHtmlEntities('&lt;b&gt; &quot;Quoted&quot; &apos;name&apos;')).toBe('<b> "Quoted" \'name\'')
+      expect(decodeHtmlEntities('5.10a &#x27;test&#x27; &#38; more')).toBe("5.10a 'test' & more")
+      expect(decodeHtmlEntities('A &amp;lt; B')).toBe('A &lt; B')
+      expect(decodeHtmlEntities('A &unknown; B')).toBe('A &unknown; B')
+      expect(decodeHtmlEntities('&#xD800;')).toBe('&#xD800;')
+      expect(decodeHtmlEntities(null)).toBe('')
+    })
+
     it('sanitizes leading area/climb numbering prefixes', () => {
       expect(sanitizeName('(1) First Route')).toBe('First Route')
       expect(sanitizeName('(aa) Second Route')).toBe('Second Route')
       expect(sanitizeName('12:Arete')).toBe('Arete')
       expect(sanitizeName('A.Route')).toBe('Route')
       expect(sanitizeName('Route With No Prefix')).toBe('Route With No Prefix')
+      expect(sanitizeName('(1) Route &amp; More')).toBe('Route & More')
     })
 
     it('validates username length boundaries', () => {
@@ -73,6 +85,7 @@ describe('utils extended coverage', () => {
 
     it('slugifies names and truncates long friendly slugs to 50 characters', () => {
       expect(getFriendlySlug('My Route  Name!')).toBe('my-route-name')
+      expect(getFriendlySlug('Climb &amp; Route')).toBe('climb-and-route')
       expect(getFriendlySlug('A'.repeat(60))).toHaveLength(50)
     })
 

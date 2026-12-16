@@ -10,6 +10,7 @@ import useUpdateAreasCmd from '@/js/hooks/useUpdateAreasCmd'
 import { parseLatLng } from '@/components/crag/cragSummary'
 import { CoordinatePickerMap } from '@/components/maps/CoordinatePickerMap'
 import { useResponsive } from '@/js/hooks'
+import { decodeHtmlEntities } from '@/js/utils'
 
 export const AreaLatLngForm: React.FC<{ initLat: number, initLng: number, uuid: string, isLeaf: boolean, areaName: string }> = ({ uuid, initLat, initLng, isLeaf, areaName }) => {
   const session = useSession({ required: true })
@@ -52,7 +53,7 @@ export const AreaLatLngForm: React.FC<{ initLat: number, initLng: number, uuid: 
                   Coordinate Picker
                 </button>
               </DialogTrigger>
-              <DialogContent title={`${areaName}`} fullScreen={!!isMobile}>
+              <DialogContent title={decodeHtmlEntities(areaName)} fullScreen={!!isMobile}>
                 <div className='w-full h-100vh'>
                   <div className='h-[90vh] lg:h-[50vh] w-full'>
                     <CoordinatePickerMap

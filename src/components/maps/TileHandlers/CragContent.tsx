@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CragFeatureProperties, SimpleClimbType } from '@/components/maps/TileTypes'
-import { getAreaPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
 import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
 import { BaseDrawerContent } from './Drawer'
 import { MiniCarousel } from '@/components/maps/CardGallery'
@@ -8,6 +8,7 @@ import { SharePageURLButton } from '@/app/(default)/components/SharePageURLButto
 import { usePathname } from 'next/navigation'
 
 export const CragDrawerContent: React.FC<CragFeatureProperties> = ({ id, areaName, climbs, content: { description }, media }) => {
+  const displayAreaName = decodeHtmlEntities(areaName)
   const friendlyUrl = getAreaPageFriendlyUrl(id, areaName)
   const editUrl = `/editArea/${id}/general`
   const pathname = `${usePathname()}${window.location.search}`
@@ -17,7 +18,7 @@ export const CragDrawerContent: React.FC<CragFeatureProperties> = ({ id, areaNam
     <>
       <BaseDrawerContent
         media={<MiniCarousel mediaList={media} />}
-        heading={<Link href={friendlyUrl}>{areaName}</Link>}
+        heading={<Link href={friendlyUrl}>{displayAreaName}</Link>}
         subheading={<Subheading id={id} totalClimbs={climbs.length} />}
         cta={<Link className='btn btn-primary btn-outline no-animation' href={editUrl}>Edit area</Link>}
         share={isMapPage && <SharePageURLButton path={pathname} name='' />}
@@ -55,7 +56,7 @@ const MicroClimbList: React.FC<{ climbs: SimpleClimbType[] }> = ({ climbs }) => 
           const url = `/climb/${climb.id}`
           return (
             <li key={climb.id} className='text-xs'>
-              <Link href={url} className='hover:underline'>{climb.name}</Link>
+              <Link href={url} className='hover:underline'>{decodeHtmlEntities(climb.name)}</Link>
             </li>
           )
         })}
@@ -72,7 +73,7 @@ export const CragHoverCardContent: React.FC<CragFeatureProperties> = ({ id, area
         className='text-base font-medium tracking-tight hover:underline'
         onClick={(e) => e.stopPropagation()}
       >
-        {areaName}
+        {decodeHtmlEntities(areaName)}
       </a>
       <Subheading id={id} totalClimbs={climbs.length} />
     </div>
