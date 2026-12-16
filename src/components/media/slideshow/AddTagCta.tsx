@@ -3,6 +3,7 @@ import { PlusIcon } from '@heroicons/react/24/outline'
 
 import { WithPermission } from '../../../js/types/User'
 import { Button, ButtonVariant } from '../../ui/BaseButton'
+import useMyProfileUrl from '../../../js/hooks/useMyProfileUrl'
 
 interface AddTagCtaProps {
   auth: WithPermission
@@ -10,6 +11,7 @@ interface AddTagCtaProps {
 }
 export default function AddTagCta ({ auth, tagCount }: AddTagCtaProps): JSX.Element | null {
   const { isAuthenticated, isAuthorized } = auth
+  const profileUrl = useMyProfileUrl()
   if (isAuthorized) return null // the user is looking their own page
 
   let message: any
@@ -17,7 +19,7 @@ export default function AddTagCta ({ auth, tagCount }: AddTagCtaProps): JSX.Elem
     message = Messages.TAG_YOUR_OWN
   } else if (isAuthenticated && !isAuthorized) {
     message = Messages.TO_YOUR_PROFILE
-    message.href = '/api/user/me'
+    message.href = profileUrl
   } else {
     message = Messages.LOGIN
   }

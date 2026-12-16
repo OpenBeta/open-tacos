@@ -3,11 +3,13 @@ import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { AccountLayout } from '../AccountLayout'
 
+jest.mock('../../../../js/graphql/Client')
 jest.mock('next/navigation', () => ({
   usePathname: jest.fn()
 }))
 
 jest.mock('next-auth/react', () => ({
+  useSession: jest.fn(() => ({ data: null })),
   signOut: jest.fn().mockResolvedValue(undefined)
 }))
 

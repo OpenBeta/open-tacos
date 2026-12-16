@@ -16,6 +16,7 @@ jest.mock('next-auth/react', () => ({
   signIn: jest.fn(),
   signOut: jest.fn()
 }))
+jest.mock('../../js/graphql/Client')
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn()
 }))
@@ -199,7 +200,6 @@ describe('app shell navigation', () => {
     rerender(<ProfileNavButton isMobile={false} />)
     const items = screen.getAllByTestId('dropdown-item')
     items.forEach(item => fireEvent.click(item))
-    expect(mockPush).toHaveBeenCalledWith('/api/user/me?preview=1')
     expect(mockPush).toHaveBeenCalledWith('/api/user/me')
     expect(mockPush).toHaveBeenCalledWith('/account/edit-profile')
     expect(mockPush).toHaveBeenCalledWith('/about')
@@ -231,7 +231,7 @@ describe('app shell navigation', () => {
     rerender(<AuthenticatedProfileNavButton isMobile={false} />)
     const items = screen.getAllByTestId('dropdown-item')
     items.forEach(item => fireEvent.click(item))
-    expect(mockPush).toHaveBeenCalledWith('/api/user/me?preview=1')
+    expect(mockPush).toHaveBeenCalledWith('/api/user/me')
     expect(mockPush).toHaveBeenCalledWith('/partner-with-us')
     expect(mockPush).toHaveBeenCalledWith('https://community.openbeta.io/')
     expect(sessionStorage.getItem('editMode')).toBe('false')

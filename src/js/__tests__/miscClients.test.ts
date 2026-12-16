@@ -191,7 +191,7 @@ describe('miscellaneous clients and helpers', () => {
     expect(result.areas).toHaveLength(2)
     expect(result.areas[0]).toMatchObject({ id: 'a1', highlightIndices: [2, 5], type: 'crag' })
     expect(result.areas[1]).toMatchObject({ id: 'a2', highlightIndices: [], type: 'area' })
-    expect(result.fa).toEqual([{ id: 'c2', climbName: 'FA Route' }])
+    expect(result.fa).toEqual([{ id: 'c2', climbName: 'FA Route', type: 'climb' }])
     expect(multiSearchPerform).toHaveBeenCalledWith(
       expect.objectContaining({ searches: expect.any(Array) }),
       {}

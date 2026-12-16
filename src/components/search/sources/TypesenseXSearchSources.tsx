@@ -12,7 +12,7 @@ export type OnSelectType = (props: TypesenseDocumentType | TypesenseAreaType) =>
  * @param faSearch true | false For media tagging we set this to false to simplify the search results
  * @see TypesenseClient.multiSearch()
  */
-export const xsearchTypesense = async (query: string, onSelect?: OnSelectType, faSearch: boolean = true): Promise<Array<AutocompleteSource<TypesenseDocumentType | TypesenseAreaType>>> => {
+export const xsearchTypesense = async (query: string, onSelect: OnSelectType, faSearch: boolean = true): Promise<Array<AutocompleteSource<TypesenseDocumentType | TypesenseAreaType>>> => {
   const rs = await multiSearch(query)
 
   const climbs: AutocompleteSource<TypesenseDocumentType> = {
@@ -21,16 +21,9 @@ export const xsearchTypesense = async (query: string, onSelect?: OnSelectType, f
     getItemInputValue: ({ item }) => {
       return item.climbName
     },
-    getItemUrl: entityToUrl,
-    onSelect: ({ item, setIsOpen, itemUrl }) => {
-      if (onSelect != null) {
-        setIsOpen(false)
-        onSelect(item)
-      } else {
-        if (itemUrl != null) {
-          location.href = itemUrl
-        }
-      }
+    onSelect: ({ item, setIsOpen }) => {
+      setIsOpen(false)
+      onSelect(item)
     },
     templates: {
       noResults: DefaultNoResult,
@@ -45,16 +38,9 @@ export const xsearchTypesense = async (query: string, onSelect?: OnSelectType, f
     getItemInputValue: ({ item }) => {
       return item.name
     },
-    getItemUrl: entityToUrl,
-    onSelect: ({ item, itemUrl, setIsOpen }) => {
-      if (onSelect != null) {
-        setIsOpen(false)
-        onSelect(item)
-      } else {
-        if (itemUrl != null) {
-          location.href = itemUrl
-        }
-      }
+    onSelect: ({ item, setIsOpen }) => {
+      setIsOpen(false)
+      onSelect(item)
     },
     templates: {
       noResults: DefaultNoResult,
@@ -66,20 +52,23 @@ export const xsearchTypesense = async (query: string, onSelect?: OnSelectType, f
   const sources = [climbs, areas]
 
   if (faSearch) { // don't include FA source
-    sources.push(makeFASource(rs))
+    sources.push(makeFASource(rs, onSelect))
   }
 
   // @ts-expect-error
   return sources
 }
 
-const makeFASource = (rs: MultisearchReturnType): AutocompleteSource<TypesenseDocumentType> => ({
+const makeFASource = (rs: MultisearchReturnType, onSelect: OnSelectType): AutocompleteSource<TypesenseDocumentType> => ({
   sourceId: 'FA',
   getItems: ({ query }) => rs.fa,
   getItemInputValue: ({ item }) => {
     return item.fa
   },
-  getItemUrl: entityToUrl,
+  onSelect: ({ item, setIsOpen }) => {
+    setIsOpen(false)
+    onSelect(item)
+  },
   templates: {
     noResults: DefaultNoResult,
     item: FAItem,
@@ -90,7 +79,7 @@ const makeFASource = (rs: MultisearchReturnType): AutocompleteSource<TypesenseDo
 /**
  * Typesense result item => OpenBeta entity URL
  */
-const entityToUrl = ({ item }: { item: TypesenseAreaType | TypesenseDocumentType }): string | undefined => {
+export const entityToUrl = (item: TypesenseAreaType | TypesenseDocumentType): string | undefined => {
   const { type } = item
   switch (type) {
     case EntityType.area:
