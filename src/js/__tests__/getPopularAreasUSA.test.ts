@@ -3,7 +3,7 @@ import {
   buildUSATableOfContent,
   DEFAULT_MAX_AREAS_PER_STATE,
   USAToCProps
-} from '../graphql/getPopularAreasUSA'
+} from '../graphql/usaTableOfContent'
 
 describe('buildUSATableOfContent', () => {
   const createMockArea = (name: string, state: string, uuid: string): AreaType => ({
@@ -36,12 +36,23 @@ describe('buildUSATableOfContent', () => {
     ]
   }
 
-  it('limits child areas per state to default max (5)', () => {
+  it('keeps all child areas per state when no limit is passed so UI toggle can expand them', () => {
     const stateMap = buildUSATableOfContent(mockData)
 
     const ca = stateMap.get('california')
     expect(ca).toBeDefined()
     expect(ca?.name).toEqual('California')
+    expect(ca?.areas.length).toBe(6)
+
+    const co = stateMap.get('colorado')
+    expect(co).toBeDefined()
+    expect(co?.areas.length).toBe(2)
+  })
+
+  it('limits child areas per state when maxAreasPerState is provided', () => {
+    const stateMap = buildUSATableOfContent(mockData, DEFAULT_MAX_AREAS_PER_STATE)
+
+    const ca = stateMap.get('california')
     expect(ca?.areas.length).toBe(DEFAULT_MAX_AREAS_PER_STATE)
     expect(ca?.areas.map(a => a.areaName)).toEqual([
       'Yosemite',
@@ -52,16 +63,7 @@ describe('buildUSATableOfContent', () => {
     ])
 
     const co = stateMap.get('colorado')
-    expect(co).toBeDefined()
     expect(co?.areas.length).toBe(2)
-  })
-
-  it('respects a custom limit when passed', () => {
-    const stateMap = buildUSATableOfContent(mockData, 2)
-
-    const ca = stateMap.get('california')
-    expect(ca?.areas.length).toBe(2)
-    expect(ca?.areas.map(a => a.areaName)).toEqual(['Yosemite', 'Joshua Tree'])
   })
 
   it('allows unlimited child areas when maxAreasPerState <= 0', () => {
