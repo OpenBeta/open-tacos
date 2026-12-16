@@ -16,6 +16,7 @@ jest.mock('next-auth/react', () => ({
   signIn: jest.fn(),
   signOut: jest.fn()
 }))
+jest.mock('../../js/graphql/Client')
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn()
 }))
