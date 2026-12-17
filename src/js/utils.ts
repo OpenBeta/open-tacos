@@ -330,7 +330,7 @@ export const getClimbPageFriendlyUrl = (uuid: string, climbName: string): string
  */
 export const invalidateAreaPageCache = async (uuid: string): Promise<void> => {
   try {
-    await fetch(`/api/invalidateAreaPageCache?uuid=${uuid}`)
+    await fetch(`/api/invalidateAreaPageCache?uuid=${uuid}`, { cache: 'no-store' })
   } catch (e) {
     console.log('Error invalidating area page cache', e)
   }
@@ -341,7 +341,7 @@ export const invalidateAreaPageCache = async (uuid: string): Promise<void> => {
  */
 export const invalidateClimbPageCache = async (uuid: string): Promise<void> => {
   try {
-    await fetch(`/api/invalidateClimbPageCache?uuid=${uuid}`)
+    await fetch(`/api/invalidateClimbPageCache?uuid=${uuid}`, { cache: 'no-store' })
   } catch (e) {
     console.log('Error invalidating climb page cache', e)
   }
@@ -352,7 +352,7 @@ export const invalidateClimbPageCache = async (uuid: string): Promise<void> => {
  */
 export const invalidateHomePageCache = async (): Promise<void> => {
   try {
-    await fetch('/api/invalidateHomePageCache')
+    await fetch('/api/invalidateHomePageCache', { cache: 'no-store' })
   } catch (e) {
     console.log('Error invalidating home page cache', e)
   }

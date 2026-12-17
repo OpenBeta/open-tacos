@@ -23,6 +23,7 @@ describe('GET /api/invalidateAreaPageCache', () => {
     ))
 
     expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await res.json()).toEqual({ message: 'OK' })
     expect(mockedRevalidateTag).toHaveBeenCalledWith(`areaId=${VALID_UUID}`)
   })

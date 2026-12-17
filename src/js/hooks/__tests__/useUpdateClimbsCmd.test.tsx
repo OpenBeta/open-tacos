@@ -99,6 +99,30 @@ describe('useUpdateClimbsCmd', () => {
     expect(onUpdateCompleted).toHaveBeenCalledWith(data)
   })
 
+  it('waits for cache invalidation before resolving the update', async () => {
+    updateClimbsApi.mockResolvedValue({ data: { updateClimbs: ['climb-1'] } })
+    let resolveInvalidation!: () => void
+    mockedInvalidateClimb.mockReturnValue(new Promise<void>(resolve => { resolveInvalidation = resolve }))
+
+    const { result } = setup()
+    let settled = false
+    const updatePromise = result.current
+      .updateClimbCmd({ parentId: 'parent-1', changes: [{ id: '1' }] } as any)
+      .then(() => { settled = true })
+
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(mockedInvalidateClimb).toHaveBeenCalledWith('climb-1')
+    expect(settled).toBe(false)
+    expect(onUpdateCompleted).not.toHaveBeenCalled()
+
+    resolveInvalidation()
+    await updatePromise
+
+    expect(settled).toBe(true)
+    expect(onUpdateCompleted).toHaveBeenCalled()
+  })
+
   it('reports GraphQL errors from updating climbs', async () => {
     updateClimbsApi.mockResolvedValue({ errors: [{ message: 'update failed' }] })
     const { result } = setup()
@@ -138,6 +162,30 @@ describe('useUpdateClimbsCmd', () => {
     expect(mockedToast).toHaveBeenCalledWith('Climbs deleted ✔️')
     expect(onDeleteCompleted).toHaveBeenCalledWith(data)
     expect(onDeleteError).not.toHaveBeenCalled()
+  })
+
+  it('waits for cache invalidation before resolving climb deletion', async () => {
+    deleteClimbsApi.mockResolvedValue({ data: { deleteClimbsApi: 1 } })
+    let resolveInvalidation!: () => void
+    mockedInvalidateArea.mockReturnValue(new Promise<void>(resolve => { resolveInvalidation = resolve }))
+
+    const { result } = setup()
+    let settled = false
+    const deletePromise = result.current
+      .deleteClimbsCmd(['climb-1'])
+      .then(() => { settled = true })
+
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(mockedInvalidateArea).toHaveBeenCalledWith('parent-1')
+    expect(settled).toBe(false)
+    expect(onDeleteCompleted).not.toHaveBeenCalled()
+
+    resolveInvalidation()
+    await deletePromise
+
+    expect(settled).toBe(true)
+    expect(onDeleteCompleted).toHaveBeenCalled()
   })
 
   it('surfaces GraphQL errors when deleting climbs', async () => {
