@@ -90,6 +90,21 @@
           39.7243542
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "firstName": "Ritchie",
+        "githubId": "ritchiep",
+        "favoriteCrag": "4be5c274-fae4-4451-88ca-faedbc9e02f2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.62385,
+          101.08914
+        ]
+      }
     }
   ]
 }
