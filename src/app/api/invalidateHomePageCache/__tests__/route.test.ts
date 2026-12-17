@@ -20,6 +20,7 @@ describe('GET /api/invalidateHomePageCache', () => {
     const res = await GET(new NextRequest('http://localhost:3000/api/invalidateHomePageCache'))
 
     expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await res.json()).toEqual({ message: 'OK' })
     expect(mockedRevalidateTag).toHaveBeenCalledWith('home-feed')
   })
