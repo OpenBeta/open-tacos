@@ -9,12 +9,9 @@ import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
 import { decodeHtmlEntities, getClimbPageFriendlyUrl } from '@/js/utils'
 import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
 
-import { PageContainer, SectionContainer } from '../../components/AreaAndClimb/EditAreaContainers'
+import { PageContainer } from '../../components/AreaAndClimb/EditAreaContainers'
 import { SidebarNav } from './components/SidebarNav'
-import { ClimbNameForm } from './components/ClimbNameForm'
-import { ClimbDescriptionForm } from './components/ClimbDescriptionForm'
-import { ClimbLocationForm } from './components/ClimbLocationForm'
-import { ClimbProtectionForm } from './components/ClimbProtectionForm'
+import { ClimbEditForms } from './components/ClimbEditForms'
 
 // Opt out of caching for all data requests in the route segment
 export const dynamic = 'force-dynamic'
@@ -49,6 +46,7 @@ export default async function ClimbEditPage ({ params }: DashboardPageProps): Pr
     id, name, content, ancestors, pathTokens, parent
   } = pageDataForEdit
 
+
   return (
     <div className='relative w-full h-full'>
       <div className='px-12 pt-8 pb-4'>
@@ -72,21 +70,14 @@ export default async function ClimbEditPage ({ params }: DashboardPageProps): Pr
           <SidebarNav uuid={id} pageDataForEdit={pageDataForEdit} parentId={parent.uuid} />
           <main className='relative h-full w-full px-2 lg:px-16'>
             <PageContainer>
-              <SectionContainer id='general'>
-                <ClimbNameForm initialValue={name} uuid={id} parentId={parent.uuid} />
-              </SectionContainer>
-
-              <SectionContainer id='description'>
-                <ClimbDescriptionForm initialValue={content?.description} uuid={id} parentId={parent.uuid} />
-              </SectionContainer>
-
-              <SectionContainer id='location'>
-                <ClimbLocationForm initialValue={content?.location} uuid={id} parentId={parent.uuid} />
-              </SectionContainer>
-
-              <SectionContainer id='protection'>
-                <ClimbProtectionForm initialValue={content?.protection} uuid={id} parentId={parent.uuid} />
-              </SectionContainer>
+              <ClimbEditForms
+                id={id}
+                parentId={parent.uuid}
+                name={name}
+                description={content?.description}
+                location={content?.location}
+                protection={content?.protection}
+              />
             </PageContainer>
           </main>
         </div>
