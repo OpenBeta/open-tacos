@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
-import { getAreaRSC } from '../../../js/graphql/getAreaRSC'
+import { getAreaPageRSC, getAreaRSC } from '../../../js/graphql/getAreaRSC'
 import { getClimbByIdRSC } from '../../../js/graphql/getClimbRSC'
 import AreaPage, { generateMetadata as generateAreaMetadata, revalidate as areaRevalidate } from '../area/[[...slug]]/page'
 import ClimbPage, { revalidate as climbRevalidate } from '../climb/[[...slug]]/page'
@@ -24,7 +24,8 @@ jest.mock('next/navigation', () => ({
   redirect: jest.fn()
 }))
 jest.mock('../../../js/graphql/getAreaRSC', () => ({
-  getAreaRSC: jest.fn()
+  getAreaRSC: jest.fn(),
+  getAreaPageRSC: jest.fn()
 }))
 jest.mock('../../../js/graphql/getClimbRSC', () => ({
   getClimbByIdRSC: jest.fn()
@@ -54,8 +55,13 @@ jest.mock('next/dynamic', () => ({
 }))
 jest.mock('../../../components/media/PhotoMontage', () => ({
   __esModule: true,
-  default: ({ entityUuid, entityType, photoList }: any) => (
-    <div data-testid='photo-montage' data-uuid={entityUuid} data-type={entityType}>
+  default: ({ entityUuid, entityType, photoList, totalPhotos }: any) => (
+    <div
+      data-testid='photo-montage'
+      data-uuid={entityUuid}
+      data-type={entityType}
+      data-total-photos={totalPhotos == null ? undefined : String(totalPhotos)}
+    >
       {photoList.length}
     </div>
   ),
@@ -200,6 +206,7 @@ const mockedNotFound = notFound as unknown as jest.Mock
 const mockedPermanentRedirect = permanentRedirect as unknown as jest.Mock
 const mockedRedirect = redirect as unknown as jest.Mock
 const mockedGetAreaRSC = getAreaRSC as unknown as jest.Mock
+const mockedGetAreaPageRSC = getAreaPageRSC as unknown as jest.Mock
 const mockedGetClimbByIdRSC = getClimbByIdRSC as unknown as jest.Mock
 const mockedUseUserProfileCmd = useUserProfileCmd as unknown as jest.Mock
 
@@ -277,6 +284,7 @@ describe('area and climb content pages', () => {
     mockedPermanentRedirect.mockImplementation(() => { throw new Error('NEXT_PERMANENT_REDIRECT') })
     mockedRedirect.mockImplementation(() => { throw new Error('NEXT_REDIRECT') })
     mockedGetAreaRSC.mockResolvedValue({ area: makeArea() })
+    mockedGetAreaPageRSC.mockResolvedValue({ area: makeArea(), mediaTotalCount: 1 })
     mockedGetClimbByIdRSC.mockResolvedValue(makeClimb())
     mockedUseUserProfileCmd.mockReturnValue({
       getUserPublicPage: jest.fn().mockResolvedValue({
@@ -293,6 +301,7 @@ describe('area and climb content pages', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Yosemite Valley' })).toBeInTheDocument()
     expect(screen.getByTestId('photo-montage')).toHaveTextContent('1')
     expect(screen.getByTestId('photo-montage')).toHaveAttribute('data-uuid', areaUuid)
+    expect(screen.getByTestId('photo-montage')).toHaveAttribute('data-total-photos', '1')
     expect(screen.getByTestId('page-actions')).toHaveAttribute('data-uuid', areaUuid)
     expect(screen.getByTestId('page-actions')).toHaveAttribute('data-name', 'Yosemite Valley')
     expect(screen.getByTestId('page-actions')).toHaveAttribute('data-parent', areaUuid)
@@ -314,8 +323,23 @@ describe('area and climb content pages', () => {
     expect(container.textContent).toContain('37.80000, -119.50000')
   })
 
+  it('renders area page with a bounded media preview and total photo count', async () => {
+    const previewMedia = Array.from({ length: 5 }, (_, i) => makeMedia(`preview-${i}`))
+    mockedGetAreaPageRSC.mockResolvedValueOnce({
+      area: makeArea({ media: previewMedia }),
+      mediaTotalCount: 3261
+    })
+    const element = await AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })
+    render(element)
+
+    const montage = screen.getByTestId('photo-montage')
+    expect(montage).toHaveTextContent('5')
+    expect(montage).toHaveAttribute('data-total-photos', '3261')
+    expect(mockedGetAreaPageRSC).toHaveBeenCalledWith(areaUuid)
+  })
+
   it('decodes HTML entities in area and climb names', async () => {
-    mockedGetAreaRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }) })
+    mockedGetAreaPageRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }), mediaTotalCount: 1 })
     const areaElement = await AreaPage({ params: { slug: [areaUuid, 'yosemite-and-valley'] } })
     const { unmount } = render(areaElement)
 
@@ -323,7 +347,7 @@ describe('area and climb content pages', () => {
     expect(screen.getByTestId('page-actions')).toHaveAttribute('data-name', 'Yosemite & Valley')
     unmount()
 
-    mockedGetAreaRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }) })
+    mockedGetAreaPageRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }), mediaTotalCount: 1 })
     const metadata = await generateAreaMetadata({ params: { slug: [areaUuid, 'yosemite-and-valley'] } })
     expect(metadata.title).toContain('Yosemite & Valley')
 
@@ -338,13 +362,14 @@ describe('area and climb content pages', () => {
   })
 
   it('renders area empty-description/location CTAs and no-media upload CTA', async () => {
-    mockedGetAreaRSC.mockResolvedValueOnce({
+    mockedGetAreaPageRSC.mockResolvedValueOnce({
       area: makeArea({
         metadata: { lat: 37.8, lng: -119.5, leaf: true, bbox: [-120, 37, -119, 38], polygon: null },
         media: [],
         content: { description: '', areaLocation: '   ' },
         children: []
-      })
+      }),
+      mediaTotalCount: 0
     })
     const element = await AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })
     render(element)
@@ -372,28 +397,29 @@ describe('area and climb content pages', () => {
         images: 'https://cdn.openbeta.test/media/m1.jpg?w=1200&q=75'
       }
     })
-    expect(mockedGetAreaRSC).toHaveBeenCalledWith(areaUuid, 'cache-first')
+    expect(mockedGetAreaPageRSC).toHaveBeenCalledWith(areaUuid, 'cache-first')
 
-    mockedGetAreaRSC.mockResolvedValueOnce({
+    mockedGetAreaPageRSC.mockResolvedValueOnce({
       area: makeArea({
         pathTokens: ['Yosemite Valley'],
         media: []
-      })
+      }),
+      mediaTotalCount: 0
     })
     const second = await generateAreaMetadata({ params: { slug: [areaUuid, 'yosemite-valley'] } })
     expect(second.description).toBe('Community knowledge • Yosemite Valley')
     expect(second.openGraph).toEqual({ description: 'Community knowledge • Yosemite Valley' })
 
-    mockedGetAreaRSC.mockResolvedValueOnce(null)
+    mockedGetAreaPageRSC.mockResolvedValueOnce(null)
     await expect(generateAreaMetadata({ params: { slug: [areaUuid] } })).resolves.toEqual({})
 
-    mockedGetAreaRSC.mockResolvedValueOnce({ area: null })
+    mockedGetAreaPageRSC.mockResolvedValueOnce({ area: null, mediaTotalCount: 0 })
     await expect(generateAreaMetadata({ params: { slug: [areaUuid] } })).resolves.toEqual({})
 
     await expect(AreaPage({ params: { slug: [areaUuid, 'wrong'] } })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
     expect(mockedPermanentRedirect).toHaveBeenCalledWith(`/area/${areaUuid}/yosemite-valley`)
 
-    mockedGetAreaRSC.mockResolvedValueOnce(null)
+    mockedGetAreaPageRSC.mockResolvedValueOnce(null)
     await expect(AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })).rejects.toThrow('NEXT_NOT_FOUND')
 
     await expect(AreaPage({ params: { slug: [] } })).rejects.toThrow('NEXT_NOT_FOUND')
