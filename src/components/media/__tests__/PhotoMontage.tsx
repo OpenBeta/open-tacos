@@ -4,6 +4,13 @@ import { mediaList } from './data'
 
 let PhotoMontage: typeof PhotoMontageType
 
+let mockIsMobile = false
+
+jest.mock('../../../js/hooks/useResponsive', () => ({
+  __esModule: true,
+  default: () => ({ isMobile: mockIsMobile, isDesktop: !mockIsMobile, isTablet: false })
+}))
+
 jest.mock('../BaseUploader', () => ({
   __esModule: true,
   BaseUploaderWithNext13Context: () => <div />
@@ -14,6 +21,10 @@ describe('PhotoMontage tests', () => {
     // why async import?  see https://github.com/facebook/jest/issues/10025#issuecomment-716789840
     const module = await import('../PhotoMontage')
     PhotoMontage = module.default
+  })
+
+  beforeEach(() => {
+    mockIsMobile = false
   })
 
   test('PhotoMontage can render 1 photo', async () => {
@@ -33,5 +44,34 @@ describe('PhotoMontage tests', () => {
     render(<PhotoMontage photoList={mediaList} />)
     const elements: HTMLImageElement[] = await screen.findAllByRole('img')
     expect(elements.length).toBe(5) // should be 5
+  })
+
+  test('PhotoMontage shows totalPhotos when given a truncated preview', async () => {
+    render(
+      <PhotoMontage
+        photoList={mediaList.slice(0, 5)}
+        totalPhotos={3261}
+        entityUuid='area-1'
+        entityType='area'
+      />
+    )
+    const elements: HTMLImageElement[] = await screen.findAllByRole('img')
+    expect(elements.length).toBe(5)
+    const galleryLink = screen.getByRole('link', { name: /See 3261 photos in gallery/ })
+    expect(galleryLink).toHaveAttribute('href', '/gallery/area-1?type=area')
+  })
+
+  test('PhotoMontage shows totalPhotos in the mobile gallery link', async () => {
+    mockIsMobile = true
+    render(
+      <PhotoMontage
+        photoList={mediaList.slice(0, 5)}
+        totalPhotos={3261}
+        entityUuid='area-1'
+        entityType='area'
+      />
+    )
+    const galleryLink = await screen.findByRole('link', { name: /See all 3261 photos/ })
+    expect(galleryLink).toHaveAttribute('href', '/gallery/area-1?type=area')
   })
 })

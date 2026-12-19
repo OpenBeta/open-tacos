@@ -5,7 +5,7 @@ import { MapPinLine, Lightbulb, ArrowRight } from '@phosphor-icons/react/dist/ss
 import Markdown from 'react-markdown'
 
 import PhotoMontage, { UploadPhotoCTA } from '@/components/media/PhotoMontage'
-import { getAreaRSC } from '@/js/graphql/getAreaRSC'
+import { getAreaPageRSC } from '@/js/graphql/getAreaRSC'
 import { StickyHeaderContainer } from '@/app/(default)/components/ui/StickyHeaderContainer'
 import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
 import { ArticleLastUpdate } from '@/components/edit/ArticleLastUpdate'
@@ -29,14 +29,14 @@ export const revalidate = 2592000 // 30 days
  */
 export default async function Page ({ params }: PageWithCatchAllUuidProps): Promise<any> {
   const areaUuid = parseUuidAsFirstParam({ params })
-  const pageData = await getAreaRSC(areaUuid)
+  const pageData = await getAreaPageRSC(areaUuid)
   if (pageData == null || pageData.area == null) {
     notFound()
   }
 
   const userProvidedSlug = getFriendlySlug(params.slug?.[1] ?? '')
 
-  const { area } = pageData
+  const { area, mediaTotalCount } = pageData
 
   const photoList = area?.media ?? []
   const { uuid, pathTokens, ancestors, areaName, content, authorMetadata, metadata, organizations } = area
@@ -55,7 +55,7 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
       photoGallery={
         photoList.length === 0
           ? <UploadPhotoCTA />
-          : <PhotoMontage photoList={photoList} entityUuid={uuid} entityType='area' />
+          : <PhotoMontage photoList={photoList} totalPhotos={mediaTotalCount} entityUuid={uuid} entityType='area' />
       }
       pageActions={<AreaAndClimbPageActions name={displayAreaName} uuid={uuid} targetType={TagTargetType.area} parentUuid={uuid} area={area} />}
       breadcrumbs={
@@ -218,7 +218,7 @@ const AreaData: React.FC<{ areaName: string, lat: number, lng: number, authorMet
 // Page metadata
 export async function generateMetadata ({ params }: PageWithCatchAllUuidProps): Promise<Metadata> {
   const areaUuid = parseUuidAsFirstParam({ params })
-  const area = await getAreaRSC(areaUuid, 'cache-first')
+  const area = await getAreaPageRSC(areaUuid, 'cache-first')
 
   if (area == null || area.area == null) {
     return {}
