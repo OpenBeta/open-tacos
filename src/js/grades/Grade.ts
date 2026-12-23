@@ -25,7 +25,7 @@ export enum GradeContexts {
   US = 'US'
 }
 
-export type ClimbGradeContextType = Record<keyof ClimbDisciplineRecord, GradeScalesTypes>
+export type ClimbGradeContextType = Partial<Record<keyof ClimbDisciplineRecord, GradeScalesTypes>>
 
 export type GradeContextType = Partial<Record<GradeContexts, ClimbGradeContextType>>
 
@@ -105,15 +105,97 @@ export const gradeContextToGradeScales: GradeContextType = {
     ice: GradeScales.WI,
     // whenever it snows in brazil, you see it in the news
     snow: GradeScales.WI
+  },
+  [GradeContexts.ALSK]: {
+    trad: GradeScales.YDS,
+    sport: GradeScales.YDS,
+    bouldering: GradeScales.VSCALE,
+    tr: GradeScales.YDS,
+    deepwatersolo: GradeScales.YDS,
+    alpine: GradeScales.YDS,
+    mixed: GradeScales.YDS,
+    aid: GradeScales.AID,
+    snow: GradeScales.YDS,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.NWG]: {
+    trad: GradeScales.NORWEGIAN,
+    sport: GradeScales.NORWEGIAN,
+    bouldering: GradeScales.FONT,
+    tr: GradeScales.NORWEGIAN,
+    deepwatersolo: GradeScales.NORWEGIAN,
+    alpine: GradeScales.NORWEGIAN,
+    mixed: GradeScales.NORWEGIAN,
+    aid: GradeScales.AID,
+    snow: GradeScales.NORWEGIAN,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.SX]: {
+    trad: GradeScales.SAXON,
+    sport: GradeScales.SAXON,
+    bouldering: GradeScales.FONT,
+    tr: GradeScales.SAXON,
+    deepwatersolo: GradeScales.SAXON,
+    alpine: GradeScales.SAXON,
+    mixed: GradeScales.SAXON,
+    aid: GradeScales.AID,
+    snow: GradeScales.SAXON,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.FIN]: {
+    // Finnish route grades aren't available in sandbag yet.
+    bouldering: GradeScales.FONT,
+    aid: GradeScales.AID,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.HK]: {
+    // Hong Kong sport climbs use French grades and boulder problems use Font.
+    sport: GradeScales.FRENCH,
+    bouldering: GradeScales.FONT,
+    tr: GradeScales.FRENCH,
+    deepwatersolo: GradeScales.FRENCH,
+    aid: GradeScales.AID,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.POL]: {
+    // Kurtyka route grades aren't available in sandbag yet.
+    bouldering: GradeScales.FONT,
+    aid: GradeScales.AID,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.SWE]: {
+    // Swedish route grades aren't available in sandbag yet.
+    bouldering: GradeScales.FONT,
+    aid: GradeScales.AID,
+    ice: GradeScales.WI
+  },
+  [GradeContexts.UK]: {
+    // British trad grades aren't available in sandbag yet. Sport and bouldering can still be added.
+    sport: GradeScales.FRENCH,
+    bouldering: GradeScales.FONT,
+    aid: GradeScales.AID,
+    ice: GradeScales.WI
   }
 }
+
+const ROUTE_DISCIPLINE_PRIORITY: Array<keyof ClimbDisciplineRecord> = [
+  'tr',
+  'sport',
+  'trad',
+  'deepwatersolo',
+  'alpine',
+  'snow',
+  'mixed',
+  'ice',
+  'aid'
+]
 
 export default class Grade {
   context: GradeContexts
   values: GradeValuesType
   disciplines: Partial<ClimbDisciplineRecord>
   isBoulder: boolean
-  gradescales: any
+  gradescales: ClimbGradeContextType
 
   constructor (gradeContext: GradeContexts, values: GradeValuesType, disciplines: Partial<ClimbDisciplineRecord>, isBoulder: boolean) {
     if (gradeContext == null) throw new Error('Missing grade context')
@@ -121,14 +203,26 @@ export default class Grade {
     this.values = values
     this.isBoulder = isBoulder
     this.disciplines = disciplines
-    this.gradescales = gradeContextToGradeScales?.[gradeContext]
+    this.gradescales = gradeContextToGradeScales?.[gradeContext] ?? {}
   }
 
   toString (): string | undefined {
-    if (this.isBouldering()) return this.toStringVScale()
-    if (this.isYDS()) return this.toStringYDS()
-    if (this.isIce()) return this.toStringWI()
+    const disciplineOrder: Array<keyof ClimbDisciplineRecord> = this.isBouldering()
+      ? ['bouldering']
+      : ROUTE_DISCIPLINE_PRIORITY
+    for (const discipline of disciplineOrder) {
+      if (discipline === 'bouldering' || this.disciplines?.[discipline] === true) {
+        const grade = this.getGradeForDiscipline(discipline)
+        if (grade != null) return grade
+      }
+    }
     return undefined
+  }
+
+  getGradeForDiscipline (discipline: keyof ClimbDisciplineRecord): string | undefined {
+    const scale = this.gradescales?.[discipline]
+    if (scale == null) return undefined
+    return this.values?.[scale] ?? undefined
   }
 
   isBouldering (): boolean {
@@ -144,35 +238,34 @@ export default class Grade {
   }
 
   toStringWI (): string | undefined {
-    const key = this.gradescales.ice
-    // @ts-expect-error
-    return this.values?.[key] ?? undefined
+    return this.getGradeForDiscipline('ice')
   }
 
   toStringVScale (): string | undefined {
-    const key: string = this.gradescales.bouldering
-    // @ts-expect-error
-    return this.values?.[key] ?? undefined
+    return this.getGradeForDiscipline('bouldering')
   }
 
   toStringYDS (): string | undefined {
-    const key = this.gradescales.sport
-    // @ts-expect-error
-    return this.values?.[key] ?? undefined
+    return this.getGradeForDiscipline('sport')
   }
 
   get boulderingScaleName (): string {
-    return getScale(this.gradescales.bouldering)?.name ?? ''
+    const scale = this.gradescales?.bouldering
+    return scale != null ? (getScale(scale)?.name ?? '') : ''
   }
 
   get routeScaleName (): string {
-    return getScale(this.gradescales.sport)?.name.toUpperCase() ?? ''
+    const discipline = ROUTE_DISCIPLINE_PRIORITY.find(d => this.disciplines?.[d] === true) ?? 'sport'
+    const scale = this.gradescales?.[discipline]
+    return scale != null ? (getScale(scale)?.name.toUpperCase() ?? '') : ''
   }
 
   get boulderingValidationRules (): RulesType {
+    const scale = this.gradescales?.bouldering != null ? getScale(this.gradescales.bouldering) : undefined
     const isValidGrade = (userInput: string): string | undefined => {
       if (userInput == null || userInput === '') return undefined
-      const score = getScale(this.gradescales.bouldering)?.getScore(userInput) ?? -1
+      if (scale == null) return 'Grade scale not supported for this context'
+      const score = scale.getScore(userInput)
       return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
     }
     return {
@@ -183,9 +276,12 @@ export default class Grade {
   }
 
   getSportTradValidationRules (discipline: 'sport' | 'trad' | 'tr' = 'trad'): RulesType {
+    const scaleId = this.gradescales?.[discipline]
+    const scale = scaleId != null ? getScale(scaleId) : undefined
     const isValidGrade = (userInput: string): string | undefined => {
       if (userInput == null || userInput === '') return undefined // possible to have unknown grade (Ex: route under development)
-      const score = getScale(this.gradescales[discipline])?.getScore(userInput) ?? -1
+      if (scale == null) return 'Grade scale not supported for this context'
+      const score = scale.getScore(userInput)
       return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
     }
     return {
@@ -197,11 +293,11 @@ export default class Grade {
 }
 
 export class GradeHelper {
-  gradeScales: any
+  gradeScales: ClimbGradeContextType
   isBoulder: boolean
 
   constructor (gradeContext: GradeContexts, isBoulder: boolean) {
-    this.gradeScales = gradeContextToGradeScales?.[gradeContext]
+    this.gradeScales = gradeContextToGradeScales?.[gradeContext] ?? {}
     this.isBoulder = isBoulder
   }
 
@@ -218,7 +314,9 @@ export class GradeHelper {
     const isValidGrade = (userInput: string): string | undefined => {
       if (userInput == null || userInput === '') return 'Missing grade'
       const _d = discipline ?? (this.isBoulder ? 'bouldering' : 'trad')
-      const score = getScale(this.gradeScales[_d])?.getScore(userInput) ?? -1
+      const scaleId = this.gradeScales?.[_d]
+      if (scaleId == null) return 'Grade scale not supported for this context'
+      const score = getScale(scaleId)?.getScore(userInput) ?? -1
       return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
     }
     return {
