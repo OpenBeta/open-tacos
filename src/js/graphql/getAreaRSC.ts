@@ -1,6 +1,6 @@
 import { FetchPolicy } from '@apollo/client'
 
-import { QUERY_AREA_BY_ID, QUERY_AREA_PAGE_BY_ID } from './gql/areaById'
+import { QUERY_AREA_BY_ID, QUERY_AREA_EDIT, QUERY_AREA_PAGE_BY_ID } from './gql/areaById'
 import { getClient } from './ServerClient'
 import { AreaType, MediaWithTags } from '../types'
 
@@ -49,6 +49,26 @@ export const getAreaRSC = async (uuid: string, fetchPolicy: FetchPolicy = 'no-ca
     console.error(error)
     return { area: null }
   }
+}
+
+/**
+ * Get area data for the edit dashboard without fetching the full media payload.
+ * Errors propagate so transient API failures are handled by the error boundary
+ * instead of being treated as a missing area (404).
+ * @param uuid area uuid
+ */
+export const getAreaForEdit = async (uuid: string): Promise<AreaPageDataProps> => {
+  const rs = await getClient().query<AreaPageDataProps>({
+    query: QUERY_AREA_EDIT,
+    variables: {
+      uuid
+    },
+    context: {
+      dynamicTag: `areaId=${uuid}`
+    },
+    fetchPolicy: 'no-cache'
+  })
+  return rs.data
 }
 
 /**

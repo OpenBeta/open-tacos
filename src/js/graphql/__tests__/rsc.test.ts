@@ -1,5 +1,5 @@
 import { getClient } from '../ServerClient'
-import { getAreaPageRSC, getAreaRSC } from '../getAreaRSC'
+import { getAreaForEdit, getAreaPageRSC, getAreaRSC } from '../getAreaRSC'
 import { getClimbByIdRSC } from '../getClimbRSC'
 
 jest.mock('../ServerClient', () => ({
@@ -42,6 +42,31 @@ describe('Server Component GraphQL helpers', () => {
 
       await expect(getAreaRSC('area-1')).resolves.toEqual({ area: null })
       expect(consoleErrorSpy).toHaveBeenCalled()
+    })
+  })
+
+  describe('getAreaForEdit', () => {
+    it('fetches editable area fields without the media payload', async () => {
+      const data = { area: { uuid: 'area-1', areaName: 'Yosemite' } }
+      queryMock.mockResolvedValue({ data })
+
+      await expect(getAreaForEdit('area-1')).resolves.toEqual(data)
+      expect(queryMock).toHaveBeenCalledWith({
+        query: expect.anything(),
+        variables: { uuid: 'area-1' },
+        context: { dynamicTag: 'areaId=area-1' },
+        fetchPolicy: 'no-cache'
+      })
+
+      const queryText = queryMock.mock.calls[0][0].query.loc?.source.body ?? ''
+      expect(queryText).toContain('fragment AreaFields')
+      expect(queryText).not.toMatch(/\bmedia\s*\{/)
+    })
+
+    it('propagates transient API failures instead of returning a null area', async () => {
+      queryMock.mockRejectedValue(new Error('API timeout'))
+
+      await expect(getAreaForEdit('area-1')).rejects.toThrow('API timeout')
     })
   })
 
