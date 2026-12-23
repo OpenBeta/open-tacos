@@ -77,5 +77,3 @@ export const userMedia: UserMedia = {
     }
   }
 }
-
-it.skip('Test data', () => {})

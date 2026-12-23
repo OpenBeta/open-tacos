@@ -2,7 +2,7 @@ import Link from 'next/link'
 import * as React from 'react'
 import useResponsive from '../../js/hooks/useResponsive'
 import { AreaType } from '../../js/types'
-import { getSlug } from '../../js/utils'
+import { decodeHtmlEntities, getSlug } from '../../js/utils'
 
 interface SubAreaItemProps {
   subArea: AreaType
@@ -42,7 +42,7 @@ SubAreaItemProps): JSX.Element {
       >
         <div className='flex flex-wrap items-baseline'>
           <h4 className='w-full flex-1 text-lg font-semibold whitespace-nowrap truncate'>
-            {subArea.areaName}
+            {decodeHtmlEntities(subArea.areaName)}
           </h4>
           <div className=''>
             {subArea.totalClimbs !== 0 ? subArea.totalClimbs : 'No'} Climbs <span className='hidden sm:inline'>in Area</span>
@@ -82,7 +82,7 @@ SubAreaItemProps): JSX.Element {
     >
       <div className={`${selected ? '' : 'flex'} flex-wrap items-baseline`}>
         <h4 className={`w-full flex-1 text-lg font-semibold ${selected ? '' : 'whitespace-nowrap truncate'}`}>
-          {subArea.areaName}
+          {decodeHtmlEntities(subArea.areaName)}
         </h4>
         <div className=''>
           {subArea.totalClimbs !== 0 ? subArea.totalClimbs : 'No'} Climbs <span className='hidden sm:inline'>in Area</span>

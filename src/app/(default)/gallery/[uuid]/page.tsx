@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { fetchGalleryData } from '../util/galleryUtils'
 import GalleryModalOpener from '../components/GalleryModalOpener'
+import { decodeHtmlEntities } from '@/js/utils'
 
 export const revalidate = 3600 // Revalidate every hour
 
@@ -96,7 +97,8 @@ export default async function GalleryPage ({
           {/* Gallery Grid */}
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
             {gallery.mediaList.map((media, index) => {
-              const mediaTitle = media.entityTags?.[0]?.climbName ?? media.entityTags?.[0]?.areaName
+              const rawMediaTitle = media.entityTags?.[0]?.climbName ?? media.entityTags?.[0]?.areaName
+              const mediaTitle = rawMediaTitle == null ? undefined : decodeHtmlEntities(rawMediaTitle)
               return (
                 <Link
                   key={media.id}

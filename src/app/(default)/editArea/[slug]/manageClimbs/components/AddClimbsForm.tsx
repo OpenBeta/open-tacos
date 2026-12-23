@@ -8,6 +8,7 @@ import { DynamicClimbInputList } from './DynamicClimbInputList'
 import { GradeContexts } from '@/js/grades/Grade'
 import { defaultDisciplines } from '@/js/grades/util'
 import { IndividualClimbChangeInput } from '@/js/graphql/gql/contribs'
+import { decodeHtmlEntities } from '@/js/utils'
 
 export type QuickAddNewClimbProps =
   Partial<IndividualClimbChangeInput> &
@@ -32,7 +33,7 @@ export const AddClimbsForm: React.FC<{ parentAreaName: string, parentAreaUuid: s
 
   return (
     <SingleEntryForm<AddClimbsFormData>
-      title={`Add climbs to ${parentAreaName} area`}
+      title={`Add climbs to ${decodeHtmlEntities(parentAreaName)} area`}
       initialValues={{ climbList: [{ name: '', disciplines: defaultDisciplines() }] }}
       validationMode='onSubmit'
       alwaysEnableSubmit

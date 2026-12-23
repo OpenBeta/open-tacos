@@ -5,6 +5,7 @@ import ModalContent from '@/app/(default)/gallery/components/ModalContent'
 import { usePhotoData } from '@/app/(default)/gallery/hooks/usePhotoData'
 import { fetchGalleryData } from '@/app/(default)/gallery/util/galleryUtils'
 import type { GalleryPageProps } from '@/app/(default)/gallery/types'
+import { decodeHtmlEntities } from '@/js/utils'
 
 export default async function Modal ({ params, searchParams }: GalleryPageProps): Promise<JSX.Element | null> {
   const { uuid, photoId } = await params
@@ -58,7 +59,8 @@ export default async function Modal ({ params, searchParams }: GalleryPageProps)
           {/* Gallery Grid */}
           <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4'>
             {gallery.mediaList.map((media, idx) => {
-              const mediaTitle = media.entityTags?.[0]?.climbName ?? media.entityTags?.[0]?.areaName
+              const rawMediaTitle = media.entityTags?.[0]?.climbName ?? media.entityTags?.[0]?.areaName
+              const mediaTitle = rawMediaTitle == null ? undefined : decodeHtmlEntities(rawMediaTitle)
               return (
                 <Link
                   key={media.id}

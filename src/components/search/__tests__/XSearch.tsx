@@ -8,6 +8,7 @@ jest.mock('../../../js/typesense/TypesenseClient')
 
 jest.mock('../../../js/mapbox/MapboxClient')
 jest.mock('../../../js/graphql/Client')
+jest.mock('next/navigation', () => require('../../../../__mocks__/next/router'))
 
 const mockTypesenseClient = jest.requireMock('../../../js/typesense/TypesenseClient')
 

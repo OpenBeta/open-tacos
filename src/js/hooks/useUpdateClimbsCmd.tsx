@@ -4,6 +4,7 @@ import { toast } from 'react-toastify'
 import { graphqlClient } from '../graphql/Client'
 import { MUTATION_UPDATE_CLIMBS, MUTATION_DELETE_CLIMBS, UpdateClimbsInput, DeleteManyClimbsInputType } from '../graphql/gql/contribs'
 import { invalidateAreaPageCache, invalidateClimbPageCache } from '../utils'
+import { getFreshAccessToken } from '../auth/getFreshAccessToken'
 
 type UpdateClimbCmdType = (input: UpdateClimbsInput) => Promise<void>
 type DeleteClimbsCmdType = (idList: string[]) => Promise<number>
@@ -44,13 +45,14 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
       return
     }
     try {
+      const token = await getFreshAccessToken(accessToken)
       const res = await updateClimbsApi({
         variables: {
           input
         },
         context: {
           headers: {
-            authorization: `Bearer ${accessToken ?? ''}`
+            authorization: `Bearer ${token}`
           }
         }
       })
@@ -68,12 +70,12 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
         const { updateClimbs } = res.data
         const idList = Array.isArray(updateClimbs) ? updateClimbs : []
 
-        idList.forEach(climbId => {
-          void invalidateClimbPageCache(climbId)
-        })
-
-        // Rebuild the parent area page
-        void invalidateAreaPageCache(parentId)
+        // Wait for cache invalidation before resolving so callers can safely refresh
+        await Promise.all([
+          ...idList.map(async climbId => await invalidateClimbPageCache(climbId)),
+          // Rebuild the parent area page
+          invalidateAreaPageCache(parentId)
+        ])
 
         toast('Climbs updated ✨')
 
@@ -101,6 +103,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
 
   const deleteClimbsCmd: DeleteClimbsCmdType = async (idList) => {
     try {
+      const token = await getFreshAccessToken(accessToken)
       const rs = await deleteClimbsApi({
         variables: {
           input: {
@@ -110,7 +113,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
         },
         context: {
           headers: {
-            authorization: `Bearer ${accessToken ?? ''}`
+            authorization: `Bearer ${token}`
           }
         }
       })
@@ -127,7 +130,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
         throw new GraphQLError('Error running deleteClimbsApi()')
       }
 
-      void invalidateAreaPageCache(parentId)
+      await invalidateAreaPageCache(parentId)
       toast('Climbs deleted ✔️')
       if (onDeleteCompleted != null) {
         onDeleteCompleted(rs.data)
