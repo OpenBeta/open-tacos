@@ -4,6 +4,7 @@
 import axios from 'axios'
 import { NextRequest } from 'next/server'
 import { graphqlClient } from '../../../../../js/graphql/Client'
+import { MUTATION_IMPORT_TICKS, MUTATION_IMPORT_TICKS_APPEND } from '../../../../../js/graphql/gql/fragments'
 import { updateUser } from '../../../../../js/auth/ManagementClient'
 import { PREDEFINED_HEADERS } from '../../../../../js/auth/withUserAuth'
 import { POST } from '../route'
@@ -40,6 +41,15 @@ function buildRequest (profileUrl: string): NextRequest {
   })
 }
 
+function buildCsv (rowCount: number): string {
+  const header = 'Date,Route,Rating,Notes,URL,Pitches,Location,Avg Stars,Your Stars,Style,Lead Style,Route Type,Your Rating,Length,Rating Code'
+  const rows = Array.from({ length: rowCount }, (_, i) => {
+    const day = String((i % 28) + 1).padStart(2, '0')
+    return `2026-04-${day},Route ${i},5.9,,https://www.mountainproject.com/route/${105000000 + i}/route-${i},1,Crag,3,3,Send,Redpoint,Sport,5.9,60,900`
+  })
+  return [header, ...rows].join('\n')
+}
+
 describe('POST /api/user/bulkImportTicks – regression tests for Issue #1456', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -60,7 +70,8 @@ describe('POST /api/user/bulkImportTicks – regression tests for Issue #1456', 
     expect(await response.json()).toEqual({ count: 1 })
 
     expect(graphqlClient.mutate).toHaveBeenCalledTimes(1)
-    const { variables: { input: importedTicks } } = (graphqlClient.mutate as jest.Mock).mock.calls[0][0]
+    const { mutation, variables: { input: importedTicks } } = (graphqlClient.mutate as jest.Mock).mock.calls[0][0]
+    expect(mutation).toBe(MUTATION_IMPORT_TICKS)
 
     expect(importedTicks).toHaveLength(1)
     const tick = importedTicks[0]
@@ -110,6 +121,57 @@ describe('POST /api/user/bulkImportTicks – regression tests for Issue #1456', 
     expect(importedTicks[0].name).toBe('I Am The Walrus')
     expect(importedTicks[0].dateClimbed.toISOString()).toBe('2026-04-03T12:00:00.000Z')
     expect(importedTicks[0].dateClimbed.toLocaleDateString('en-US', { timeZone: 'America/Denver' })).toBe('4/3/2026')
+  })
+
+  it('splits large imports into sequential replace-first then append batches', async () => {
+    const totalTicks = 1001
+    ;(axios.create as jest.Mock).mockReturnValue({
+      get: jest.fn().mockResolvedValue({ status: 200, data: buildCsv(totalTicks) })
+    })
+
+    const response = await POST(buildRequest('105748490/user-name'))
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ count: totalTicks })
+
+    const calls = (graphqlClient.mutate as jest.Mock).mock.calls
+    expect(calls).toHaveLength(3)
+    expect(calls[0][0].mutation).toBe(MUTATION_IMPORT_TICKS)
+    expect(calls[1][0].mutation).toBe(MUTATION_IMPORT_TICKS_APPEND)
+    expect(calls[2][0].mutation).toBe(MUTATION_IMPORT_TICKS_APPEND)
+
+    const batches = calls.map(call => call[0].variables.input)
+    expect(batches.map((b: any[]) => b.length)).toEqual([500, 500, 1])
+    expect(batches.flat()).toHaveLength(totalTicks)
+    expect(batches.flat().map((t: any) => t.name)).toEqual(
+      Array.from({ length: totalTicks }, (_, i) => `Route ${i}`)
+    )
+    expect(batches.flat().every((t: any) => t.source === 'MP')).toBe(true)
+    expect(updateUser).toHaveBeenCalledTimes(1)
+    expect(updateUser).toHaveBeenCalledWith('auth0|123456', { ticksImported: true })
+  })
+
+  it('stops remaining batches on failure without marking ticksImported, and retry starts with replace', async () => {
+    ;(axios.create as jest.Mock).mockReturnValue({
+      get: jest.fn().mockResolvedValue({ status: 200, data: buildCsv(501) })
+    })
+    ;(graphqlClient.mutate as jest.Mock)
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error('chunk failed'))
+
+    await expect(POST(buildRequest('105748490/user-name'))).rejects.toThrow('chunk failed')
+    expect(graphqlClient.mutate).toHaveBeenCalledTimes(2)
+    expect(updateUser).not.toHaveBeenCalled()
+
+    // Retry starts from the replace mutation again.
+    ;(graphqlClient.mutate as jest.Mock).mockClear()
+    ;(graphqlClient.mutate as jest.Mock).mockResolvedValue({})
+    const retryResponse = await POST(buildRequest('105748490/user-name'))
+    expect(retryResponse.status).toBe(200)
+    const retryCalls = (graphqlClient.mutate as jest.Mock).mock.calls
+    expect(retryCalls).toHaveLength(2)
+    expect(retryCalls[0][0].mutation).toBe(MUTATION_IMPORT_TICKS)
+    expect(retryCalls[1][0].mutation).toBe(MUTATION_IMPORT_TICKS_APPEND)
+    expect(updateUser).toHaveBeenCalledTimes(1)
   })
 
   it('returns 500 if required headers or payload are missing', async () => {
