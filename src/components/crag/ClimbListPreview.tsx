@@ -6,6 +6,7 @@ import clx from 'classnames'
 import { EditableClimbType, SummaryHTMLFormProps } from './cragSummary'
 import { ClimbDisciplineRecord } from '../../js/types'
 import { disciplineTypeToDisplay } from '../../js/grades/util'
+import { decodeHtmlEntities } from '../../js/utils'
 
 type EditableClimbTypeWithFieldId = EditableClimbType & { id: string }
 interface Props {
@@ -119,7 +120,7 @@ const RowContent: React.FC<ClimbEntryProps> = ({ name, disciplines, gradeStr, er
     <>
       <div className='flex flex-col items-start items-stretch grow gap-y-1'>
         <div className={clx('font-semibold uppercase', dirtyFlags?.name ?? false ? 'italic text-accent' : '')}>
-          {name}
+          {decodeHtmlEntities(name)}
         </div>
         <div className={clx('flex gap-2 items-center', dirtyFlags?.disciplines)}>
           <DisciplinesInfo disciplines={disciplines} />

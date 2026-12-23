@@ -38,7 +38,7 @@ export interface EditableClimbType {
   name: string
   gradeStr?: string
   leftRightIndex: number
-  errors?: Record<'gradeStr' | 'disciplines', string | undefined>
+  errors?: Partial<Record<'uuid' | 'gradeStr' | 'disciplines', string | undefined>>
   isNew?: boolean
   disciplines: Partial<ClimbDisciplineRecord>
 }

@@ -42,16 +42,24 @@ const parseLine = (line: TextNode, index: number, defaultClimbDict: Dictionary<E
   return csvToClimb(tokens, index, defaultClimbDict, gradeHelper)
 }
 
+export const UNKNOWN_CLIMB_UUID_ERROR = 'Unknown climb ID. Remove UUID to create a new climb.'
+
 export const csvToClimb = (tokens: string[], index: number, defaultClimbDict: Dictionary<EditableClimbType>, gradeHelper: GradeHelper): EditableClimbType | null => {
   if (tokens.length >= 2) {
     const firstToken = tokens[0].trim()
     const climbIdValidFormat = isUuid(firstToken)
+    const isKnownClimb = climbIdValidFormat && defaultClimbDict?.[firstToken] != null
 
     let climbId = uuidV4()
+    let uuidError: string | undefined
 
     if (climbIdValidFormat) {
-      climbId = firstToken
       tokens.shift()
+      if (isKnownClimb) {
+        climbId = firstToken
+      } else {
+        uuidError = UNKNOWN_CLIMB_UUID_ERROR
+      }
     }
     let name = tokens[0].trim()
     if (name === '') { name = 'Untitled' }
@@ -75,8 +83,9 @@ export const csvToClimb = (tokens: string[], index: number, defaultClimbDict: Di
       name,
       leftRightIndex: index,
       gradeStr,
-      isNew: !climbIdValidFormat,
+      isNew: !isKnownClimb,
       errors: {
+        uuid: uuidError,
         gradeStr: gradeHelper.validate(gradeStr),
         disciplines: disciplinesError
       },
@@ -86,16 +95,34 @@ export const csvToClimb = (tokens: string[], index: number, defaultClimbDict: Di
 
   // ONLY 1 TOKEN
   if (tokens.length === 1) {
-    if (isUuid(tokens[0].trim())) {
+    const firstToken = tokens[0].trim()
+    if (isUuid(firstToken)) {
       // first token is a valid UUID
-      const climbId = tokens[0].trim()
+      if (defaultClimbDict?.[firstToken] != null) {
+        return {
+          id: index.toString(),
+          climbId: firstToken,
+          name: `Untitled ${index + 1}`,
+          leftRightIndex: index,
+          isNew: false,
+          gradeStr: defaultClimbDict[firstToken].gradeStr,
+          disciplines: defaultClimbDict[firstToken].disciplines
+        }
+      }
+
       return {
         id: index.toString(),
-        climbId,
+        climbId: uuidV4(),
         name: `Untitled ${index + 1}`,
         leftRightIndex: index,
-        gradeStr: climbId != null && defaultClimbDict?.[climbId] != null ? defaultClimbDict?.[climbId].gradeStr : undefined,
-        disciplines: defaultClimbDict?.[climbId] != null ? defaultClimbDict[climbId].disciplines : defaultDisciplines()
+        isNew: true,
+        gradeStr: '',
+        disciplines: defaultDisciplines(),
+        errors: {
+          uuid: UNKNOWN_CLIMB_UUID_ERROR,
+          gradeStr: 'Grade not set',
+          disciplines: 'Disciplines not set'
+        }
       }
     }
 

@@ -6,7 +6,7 @@ import { formatDistanceToNowStrict } from 'date-fns'
 import clx from 'classnames'
 
 import { ChangesetType, ChangeType, AreaType, ClimbType, OrganizationType, DocumentTypeName } from '../../js/types'
-import { getAreaPageFriendlyUrl, getClimbPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getAreaPageFriendlyUrl, getClimbPageFriendlyUrl } from '@/js/utils'
 
 export interface RecentChangeHistoryProps {
   history: ChangesetType[]
@@ -94,7 +94,7 @@ const ClimbChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX
     return null
   }
 
-  const climbName = (fullDocument as ClimbType).name
+  const climbName = decodeHtmlEntities((fullDocument as ClimbType).name)
   const climbPageUrl = getClimbPageFriendlyUrl((fullDocument as ClimbType).id, climbName)
   // @ts-expect-error
   const icon = dbOpIcon[dbOp]
@@ -105,7 +105,7 @@ const ClimbChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX
       <div className=''>
         <div className=''>
           {dbOp === 'delete'
-            ? <span>{(fullDocument as ClimbType).name}</span>
+            ? <span>{climbName}</span>
             : (
               <Link
                 href={climbPageUrl}
@@ -127,6 +127,7 @@ const AreaChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.
     return null
   }
   const { uuid, areaName } = fullDocument as AreaType
+  const displayAreaName = decodeHtmlEntities(areaName)
   const url = getAreaPageFriendlyUrl(uuid, areaName)
   // @ts-expect-error
   const icon = dbOpIcon[dbOp]
@@ -137,8 +138,8 @@ const AreaChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.
       <div className=''>
         <div className=''>
           {dbOp === 'delete'
-            ? <span>{(fullDocument as AreaType).areaName}</span>
-            : (<Link href={url} className='link link-hover'>{(fullDocument as AreaType).areaName}</Link>)}
+            ? <span>{displayAreaName}</span>
+            : (<Link href={url} className='link link-hover'>{displayAreaName}</Link>)}
         </div>
         <div className='text-xs text-base-300'>
           <UpdatedFields fields={updateDescription?.updatedFields} doc={fullDocument as AreaType} />
