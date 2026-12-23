@@ -24,7 +24,7 @@
 
 <p align="center">
 The project is currently in MVP stage.<br>
-<b>We'd love to hear your feedback.</b>  Chat with the dev team on <a href="https://discord.gg/ptpnWWNkJx">Discord</a>.
+<b>We'd love to hear your feedback.</b>  Chat with the dev team on <a href="https://discord.gg/a6vuuTQxS8">Discord</a>.
 </p>
 
 <p align="center">
