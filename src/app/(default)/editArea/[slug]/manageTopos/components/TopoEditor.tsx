@@ -6,6 +6,7 @@ import testImage1 from './topo2.jpg'
 import testImage2 from './topo3.jpg'
 import testImage3 from './topo.jpg'
 import { Topo } from '@/app/(default)/components/Topo/Topo'
+import { decodeHtmlEntities } from '@/js/utils'
 import { ArrowCounterClockwise, ArrowUp, Check, Circle, NumberCircleZero, Pencil } from '@phosphor-icons/react'
 import { ANCHOR, ARROW, RouteInfo, resetRouteTopo, setTerminationStyle, toggleDrawing, setActiveRoute, removeLastPoint, scaleTopo, BELAY } from '@/app/(default)/components/Topo/paperFunctions'
 import clx from 'classnames'
@@ -19,7 +20,7 @@ export const TopoEditor: React.FC<{ area: AreaType }> = ({ area }) => {
   const [scaleState, setScaleState] = useState(1)
 
   const handleClimbClick = (climb: ClimbType, index: number): void => {
-    const activeRouteInfo: RouteInfo = ({ id: climb.id, routeNumber: index, routeName: climb.name })
+    const activeRouteInfo: RouteInfo = ({ id: climb.id, routeNumber: index, routeName: decodeHtmlEntities(climb.name) })
     if (drawingState) setDrawingState(false)
     setActiveRouteState(activeRouteInfo)
   }

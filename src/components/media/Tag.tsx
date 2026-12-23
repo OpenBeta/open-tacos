@@ -6,7 +6,7 @@ import clx from 'classnames'
 import { EntityTag, TagTargetType } from '../../js/types'
 import { OnDeleteCallback } from './TagList'
 import { MouseEventHandler } from 'react'
-import { getAreaPageFriendlyUrl, getClimbPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getAreaPageFriendlyUrl, getClimbPageFriendlyUrl } from '@/js/utils'
 
 interface PhotoTagProps {
   mediaId: string
@@ -20,6 +20,7 @@ interface PhotoTagProps {
 export default function Tag ({ mediaId, tag, onDelete, size = 'md', showDelete = false, isAuthorized = false }: PhotoTagProps): JSX.Element | null {
   const [url, name] = resolver(tag)
   if (url == null || name == null) return null
+  const displayName = decodeHtmlEntities(name)
   const isArea = tag.type === TagTargetType.area
 
   return (
@@ -33,11 +34,11 @@ export default function Tag ({ mediaId, tag, onDelete, size = 'md', showDelete =
           size === 'lg' ? 'badge-lg gap-2' : 'gap-1')
       }
         onClick={stopPropagation}
-        title={name}
+        title={displayName}
       >
 
         {isArea && <div className='h-6 w-6 grid place-content-center'><NetworkSquareIcon className='w-6 h-6' /></div>}
-        <div className='mt-0.5 whitespace-nowrap truncate text-sm'>{name}</div>
+        <div className='mt-0.5 whitespace-nowrap truncate text-sm'>{displayName}</div>
         {isAuthorized && showDelete &&
           <button
             onClick={(e) => {

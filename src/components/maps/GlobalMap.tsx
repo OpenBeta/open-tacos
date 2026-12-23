@@ -113,7 +113,10 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({
     const feature = event?.features?.[0]
     handleOnClick?.(event)
     if (feature === undefined) {
-      setClickInfo(null)
+      setClickInfo(prev => {
+        setActiveFeatureVisual(prev, { selected: false, hover: false })
+        return null
+      })
     } else {
       const { layer, geometry, properties } = feature
       setClickInfo(prev => {

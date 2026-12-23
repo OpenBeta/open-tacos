@@ -2,14 +2,14 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { Metadata } from 'next'
 import { MapPinLine, Lightbulb, ArrowRight } from '@phosphor-icons/react/dist/ssr'
-import Markdown from 'react-markdown'
+import { WikiMarkdown } from '@/components/ui/WikiMarkdown'
 
 import PhotoMontage, { UploadPhotoCTA } from '@/components/media/PhotoMontage'
-import { getAreaRSC } from '@/js/graphql/getAreaRSC'
+import { getAreaPageRSC } from '@/js/graphql/getAreaRSC'
 import { StickyHeaderContainer } from '@/app/(default)/components/ui/StickyHeaderContainer'
 import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
 import { ArticleLastUpdate } from '@/components/edit/ArticleLastUpdate'
-import { getMapHref, getFriendlySlug, getAreaPageFriendlyUrl, sanitizeName, parseUuidAsFirstParam } from '@/js/utils'
+import { getMapHref, getFriendlySlug, getAreaPageFriendlyUrl, sanitizeName, parseUuidAsFirstParam, decodeHtmlEntities } from '@/js/utils'
 import { LazyAreaMap } from '@/components/maps/AreaMap'
 import { DefaultPageContainer } from '@/app/(default)/components/ui/DefaultPageContainer'
 import { AreaAndClimbPageActions } from '../../components/AreaAndClimb/AreaAndClimbPageActions'
@@ -29,17 +29,18 @@ export const revalidate = 2592000 // 30 days
  */
 export default async function Page ({ params }: PageWithCatchAllUuidProps): Promise<any> {
   const areaUuid = parseUuidAsFirstParam({ params })
-  const pageData = await getAreaRSC(areaUuid)
+  const pageData = await getAreaPageRSC(areaUuid)
   if (pageData == null || pageData.area == null) {
     notFound()
   }
 
   const userProvidedSlug = getFriendlySlug(params.slug?.[1] ?? '')
 
-  const { area } = pageData
+  const { area, mediaTotalCount } = pageData
 
   const photoList = area?.media ?? []
   const { uuid, pathTokens, ancestors, areaName, content, authorMetadata, metadata, organizations } = area
+  const displayAreaName = decodeHtmlEntities(areaName)
   const { description, areaLocation } = content
   const { lat, lng, leaf } = metadata
 
@@ -54,9 +55,9 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
       photoGallery={
         photoList.length === 0
           ? <UploadPhotoCTA />
-          : <PhotoMontage photoList={photoList} entityUuid={uuid} entityType='area' />
+          : <PhotoMontage photoList={photoList} totalPhotos={mediaTotalCount} entityUuid={uuid} entityType='area' />
       }
-      pageActions={<AreaAndClimbPageActions name={areaName} uuid={uuid} targetType={TagTargetType.area} parentUuid={uuid} area={area} />}
+      pageActions={<AreaAndClimbPageActions name={displayAreaName} uuid={uuid} targetType={TagTargetType.area} parentUuid={uuid} area={area} />}
       breadcrumbs={
         <StickyHeaderContainer>
           <AreaCrumbs pathTokens={pathTokens} ancestors={ancestors} />
@@ -73,7 +74,7 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
       summary={{
         left: (
           <AreaData
-            areaName={areaName}
+            areaName={displayAreaName}
             lat={lat}
             lng={lng}
             authorMetadata={authorMetadata}
@@ -143,7 +144,7 @@ const DescriptionSection: React.FC<{ uuid: string, description: string, organiza
         </span>
       </div>
       {(description == null || description.trim() === '') && <EditDescriptionCTA uuid={uuid} />}
-      <Markdown className='wiki-content'>{description}</Markdown>
+      <WikiMarkdown>{description}</WikiMarkdown>
 
       <hr className='border-1 mt-8 mb-4' />
 
@@ -179,7 +180,7 @@ const AreaLocationSection: React.FC<{ uuid: string, areaLocation?: string }> = (
       </div>
 
       {(areaLocation == null || areaLocation.trim() === '') && <EditAreaLocationCTA uuid={uuid} />}
-      <Markdown className='wiki-content'>{areaLocation}</Markdown>
+      <WikiMarkdown>{areaLocation}</WikiMarkdown>
     </>
   )
 }
@@ -217,7 +218,7 @@ const AreaData: React.FC<{ areaName: string, lat: number, lng: number, authorMet
 // Page metadata
 export async function generateMetadata ({ params }: PageWithCatchAllUuidProps): Promise<Metadata> {
   const areaUuid = parseUuidAsFirstParam({ params })
-  const area = await getAreaRSC(areaUuid, 'cache-first')
+  const area = await getAreaPageRSC(areaUuid, 'cache-first')
 
   if (area == null || area.area == null) {
     return {}

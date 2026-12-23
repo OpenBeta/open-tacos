@@ -1,8 +1,15 @@
 import { gql } from '@apollo/client'
 
 import { getClient } from './ServerClient'
+import {
+  buildUSATableOfContent,
+  DEFAULT_MAX_AREAS_PER_STATE,
+  StateDataProps,
+  USAToCProps
+} from './usaTableOfContent'
 
-import { AreaType } from '../types'
+export { buildUSATableOfContent, DEFAULT_MAX_AREAS_PER_STATE }
+export type { StateDataProps, USAToCProps }
 
 /**
  * - Get all US states
@@ -60,20 +67,6 @@ const query = gql`
     }
   }`
 
-interface StateSimpleStatsProps {
-  /** State name */
-  areaName: string
-  uuid: string
-  totalClimbs: number
-}
-export interface USAToCProps {
-  area: {
-    uuid: string
-    children: StateSimpleStatsProps[]
-  }
-  areas: AreaType[]
-}
-
 export const getPopularAreasInUSA = async (): Promise<USAToCProps> => {
   const rs = await getClient().query<USAToCProps>({
     query,
@@ -94,40 +87,9 @@ export const getPopularAreasInUSA = async (): Promise<USAToCProps> => {
   return rs.data
 }
 
-export interface StateDataProps {
-  name: string
-  uuid: string
-  totalClimbs: number
-  areas: AreaType[]
-}
-
-export const getUSATableOfContent = async (): Promise<Map<string, StateDataProps>> => {
+export const getUSATableOfContent = async (
+  maxAreasPerState?: number
+): Promise<Map<string, StateDataProps>> => {
   const highDensityList = await getPopularAreasInUSA()
-
-  const stateMap = new Map<string, StateDataProps>()
-
-  for (const state of highDensityList.area.children) {
-    const { areaName, totalClimbs, uuid } = state
-    if (process.env.NEXT_PUBLIC_TEST_AREA_IDS?.match(uuid) != null) {
-      continue
-    }
-    stateMap.set(state.areaName.toLowerCase(), {
-      name: areaName,
-      totalClimbs,
-      uuid,
-      areas: []
-    })
-  }
-
-  for (const area of highDensityList.areas) {
-    const { pathTokens, ancestors } = area
-    if (pathTokens.length < 2) continue
-    const state = pathTokens[1]
-    const stateData = stateMap.get(state.toLowerCase())
-    if (stateData != null) {
-      stateData.uuid = ancestors[1]
-      stateData.areas.push(area)
-    }
-  }
-  return stateMap
+  return buildUSATableOfContent(highDensityList, maxAreasPerState)
 }

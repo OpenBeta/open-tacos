@@ -13,3 +13,5 @@ export const Auth0Config = {
   audience: 'https://git-gateway',
   scope: 'profile openid read:current_user'
 }
+
+export const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE ?? 'https://discord.gg/a6vuuTQxS8'

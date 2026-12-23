@@ -5,8 +5,9 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { updateUser } from '@/js/auth/ManagementClient'
 import { graphqlClient } from '@/js/graphql/Client'
-import { MUTATION_IMPORT_TICKS } from '@/js/graphql/gql/fragments'
+import { MUTATION_IMPORT_TICKS, MUTATION_IMPORT_TICKS_APPEND } from '@/js/graphql/gql/fragments'
 import { withUserAuth, PREDEFINED_HEADERS } from '@/js/auth/withUserAuth'
+import { chunkTicks, parseMPDate } from './utils'
 
 export interface Tick {
   name: string
@@ -124,6 +125,13 @@ const postHandler = async (req: NextRequest): Promise<any> => {
   const ret = await getMPTicks(profileUrl)
 
   for (const tick of ret) {
+    const dateClimbed = parseMPDate(tick.Date)
+    if (dateClimbed == null) {
+      // Skip rows with an unrecognised or impossible date (e.g. '2026-02-31').
+      // This mirrors the existing behaviour for rows with an unresolvable route URL.
+      console.warn(`bulkImportTicks: skipping tick "${tick.Route}" – unrecognised date "${tick.Date}"`)
+      continue
+    }
     const newTick: Tick = {
       name: tick.Route,
       notes: tick.Notes,
@@ -131,7 +139,7 @@ const postHandler = async (req: NextRequest): Promise<any> => {
       userId: uuid,
       style: convertMPTickStyle(tick.Style, tick['Lead Style'], tick['Route Type']),
       attemptType: convertMPattemptType(tick.Style, tick['Lead Style'], tick['Route Type']),
-      dateClimbed: new Date(Date.parse(`${tick.Date}T00:00:00`)), // Date.parse without timezone specified converts date to user's present timezone.
+      dateClimbed,
       grade: tick.Rating,
       source: 'MP'
     }
@@ -139,13 +147,17 @@ const postHandler = async (req: NextRequest): Promise<any> => {
   }
 
   if (tickCollection.length > 0) {
-    // send ticks to OB backend
-    await graphqlClient.mutate<any, { input: Tick[] }>({
-      mutation: MUTATION_IMPORT_TICKS,
-      variables: {
-        input: tickCollection
-      }
-    })
+    // send ticks to OB backend in sequential chunks:
+    // first chunk replaces previous MP imports, subsequent chunks append.
+    const batches = chunkTicks(tickCollection)
+    for (const [index, batch] of batches.entries()) {
+      await graphqlClient.mutate<any, { input: Tick[] }>({
+        mutation: index === 0 ? MUTATION_IMPORT_TICKS : MUTATION_IMPORT_TICKS_APPEND,
+        variables: {
+          input: batch
+        }
+      })
+    }
   }
 
   // set the user flag to true, so the popup doesn't show anymore and

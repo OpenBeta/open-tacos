@@ -5,6 +5,8 @@ import { UserCircleIcon, ChatCircleDotsIcon, GearIcon, ChartBarIcon, GiftIcon } 
 
 import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownItem, DropdownSeparator } from '@/components/ui/DropdownMenu'
 import GitHubIcon from '@/assets/icons/github.inline.svg'
+import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
+import { DISCORD_INVITE_URL } from '@/js/constants'
 
 interface ProfileNavButtonProps {
   isMobile?: boolean
@@ -17,10 +19,11 @@ interface ProfileNavButtonProps {
 export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonProps): JSX.Element | null {
   const router = useRouter()
   const { status } = useSession()
+  const profileUrl = useMyProfileUrl()
   if (status === 'authenticated') {
     if (isMobile) {
       return (
-        <Link href='/api/user/me' legacyBehavior>
+        <Link href={profileUrl} legacyBehavior>
           <button className='inline-flex btn btn-ghost btn-square'>
             <UserCircleIcon className='stroke-1 stroke-white w-8 h-8' />
           </button>
@@ -41,13 +44,13 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
             <DropdownItem
               icon={<ChartBarIcon className='w-4 h-4' />}
               text={<><span className='font-medium'>Dashboard </span><sup className='badge badge-sm badge-primary'>Beta</sup></>}
-              onSelect={() => { void router.push('/api/user/me?preview=1') }}
+              onSelect={() => { void router.push(profileUrl) }}
             />
 
             <DropdownItem
               icon={<UserCircleIcon className='w-4 h-4' />}
               text='Profile'
-              onSelect={() => { void router.push('/api/user/me') }}
+              onSelect={() => { void router.push(profileUrl) }}
             />
 
             <DropdownSeparator />
@@ -89,7 +92,7 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
             <DropdownItem
               icon={<ChatCircleDotsIcon className='w-4 h-4' />}
               text='Discord community'
-              onSelect={() => { void router.push('https://discord.gg/ptpnWWNkJx') }}
+              onSelect={() => { void router.push(DISCORD_INVITE_URL) }}
             />
           </DropdownContent>
         </DropdownMenu>

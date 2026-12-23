@@ -13,6 +13,8 @@ import HikingIllustration from '@/assets/icons/hiking'
 
 export interface PhotoMontageProps {
   photoList: MediaWithTags[]
+  /** Total number of photos, when photoList is a truncated preview. */
+  totalPhotos?: number
   entityUuid?: string
   entityType?: 'area' | 'climb'
 }
@@ -25,10 +27,11 @@ export interface PhotoMontageProps {
  *
  * @see https://nextjs.org/docs/api-reference/next/image
  */
-const PhotoMontage = ({ photoList: initialList, entityUuid, entityType = 'area' }: PhotoMontageProps): JSX.Element | null => {
+const PhotoMontage = ({ photoList: initialList, totalPhotos, entityUuid, entityType = 'area' }: PhotoMontageProps): JSX.Element | null => {
   const { isMobile } = useResponsive()
   const [hover, setHover] = useState(false)
   const shuffledList = initialList
+  const totalPhotoCount = totalPhotos ?? shuffledList?.length ?? 0
 
   if (shuffledList == null || shuffledList?.length === 0) { return null }
 
@@ -54,7 +57,7 @@ const PhotoMontage = ({ photoList: initialList, entityUuid, entityType = 'area' 
             href={`/gallery/${entityUuid}?type=${entityType}`}
             className='btn btn-sm btn-outline w-full'
           >
-            <SquaresFour size={16} />See all {shuffledList.length} photos
+            <SquaresFour size={16} />See all {totalPhotoCount} photos
           </Link>
         )}
       </div>
@@ -103,7 +106,7 @@ const PhotoMontage = ({ photoList: initialList, entityUuid, entityType = 'area' 
         </div>
         {shuffledList.length === 1
           ? (<div className='absolute bottom-8 right-8 z-50'><UploadPhotoTextOnlyButton /></div>)
-          : (<OpenGalleryButton count={shuffledList.length} entityUuid={entityUuid} entityType={entityType} />)}
+          : (<OpenGalleryButton count={totalPhotoCount} entityUuid={entityUuid} entityType={entityType} />)}
       </div>
     )
   }
@@ -152,7 +155,7 @@ const PhotoMontage = ({ photoList: initialList, entityUuid, entityType = 'area' 
           )
         })}
       </div>
-      <OpenGalleryButton count={shuffledList.length} entityUuid={entityUuid} entityType={entityType} />
+      <OpenGalleryButton count={totalPhotoCount} entityUuid={entityUuid} entityType={entityType} />
     </div>
   )
 }
