@@ -68,7 +68,9 @@ mutation ($uuid: String!, $areaName: String, $isDestination: Boolean, $isLeaf: B
 
 export const MUTATION_UPDATE_CLIMBS = gql`
 mutation ($input: UpdateClimbsInput) {
-  updateClimbs(input: $input)
+  updateClimbs(input: $input) {
+    id
+  }
 }
 `
 export const MUTATION_DELETE_CLIMBS = gql`

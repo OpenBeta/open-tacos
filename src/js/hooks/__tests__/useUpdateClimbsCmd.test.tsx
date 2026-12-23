@@ -81,7 +81,7 @@ describe('useUpdateClimbsCmd', () => {
   })
 
   it('updates climbs, invalidates caches and calls completion callbacks', async () => {
-    const data = { updateClimbs: ['climb-1', 'climb-2'] }
+    const data = { updateClimbs: [{ id: 'climb-1' }, { id: 'climb-2' }] }
     updateClimbsApi.mockResolvedValue({ data })
     const { result } = setup()
     const input = { parentId: 'parent-1', changes: [{ id: '1' }] } as any
@@ -99,8 +99,21 @@ describe('useUpdateClimbsCmd', () => {
     expect(onUpdateCompleted).toHaveBeenCalledWith(data)
   })
 
+  it('handles null or malformed climb entries without failing invalidation', async () => {
+    const data = { updateClimbs: [{ id: 'climb-1' }, null, {}, { id: 42 }] as any }
+    updateClimbsApi.mockResolvedValue({ data })
+    const { result } = setup()
+
+    await result.current.updateClimbCmd({ parentId: 'parent-1', changes: [{ id: '1' }] } as any)
+
+    expect(mockedInvalidateClimb).toHaveBeenCalledTimes(1)
+    expect(mockedInvalidateClimb).toHaveBeenCalledWith('climb-1')
+    expect(mockedInvalidateArea).toHaveBeenCalledWith('parent-1')
+    expect(mockedToast).toHaveBeenCalledWith('Climbs updated ✨')
+  })
+
   it('waits for cache invalidation before resolving the update', async () => {
-    updateClimbsApi.mockResolvedValue({ data: { updateClimbs: ['climb-1'] } })
+    updateClimbsApi.mockResolvedValue({ data: { updateClimbs: [{ id: 'climb-1' }] } })
     let resolveInvalidation!: () => void
     mockedInvalidateClimb.mockReturnValue(new Promise<void>(resolve => { resolveInvalidation = resolve }))
 
