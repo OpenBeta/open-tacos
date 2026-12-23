@@ -139,7 +139,7 @@ export const decodeHtmlEntities = (value: string | null | undefined): string => 
  * @param {String} s
  */
 export const sanitizeName = (s: string): string =>
-  decodeHtmlEntities(s).replace(/^(\(.{1,3}\) *)|((\d?[1-9]|[1-9]0)[:])|[a-zA-Z]{1,2}\./, '')
+  decodeHtmlEntities(s).replace(/^(?:(?:\(.{1,3}\)\s*)|(?:(?:\d?[1-9]|[1-9]0):\s*)|(?:[a-z]{1,2}\.\s+)|(?:[A-Z]\.(?![A-Za-z]\.)\s*))/, '')
 
 export const getSlug = (areaID: string, isLeaf: boolean, childAreasCount: number = -1): string => {
   const type = isLeaf || childAreasCount === 0 ? 'crag' : 'areas'
