@@ -121,10 +121,9 @@ const Checkbox: React.FC<{ label: string, discipline: keyof ClimbDisciplineRecor
  * Grade textbox
  */
 const GradeInput: React.FC<FieldArrayInputProps> = ({ formContext, index, gradeContext }) => {
-  const [validationRules, setValidationRules] = useState<RulesType | undefined>()
-  const [gradeScale, setGradeScale] = useState<ReturnType<typeof getScale>>()
+  const [inputState, setInputState] = useState<GradeInputState>({})
 
-  const { control, formState: { errors } } = formContext
+  const { control, formState: { errors }, setValue, getValues, clearErrors } = formContext
 
   const fieldName = `${CLIMB_ARRAY_FIELD_NAME}.${index}.grade` as FieldPath<AddClimbsFormData>
   const disciplines = useWatch({
@@ -133,14 +132,19 @@ const GradeInput: React.FC<FieldArrayInputProps> = ({ formContext, index, gradeC
   }) as ClimbDisciplineRecord
 
   useEffect(() => {
-    const rules = getGradeValationRules(gradeContext, disciplines)
-    setValidationRules(rules?.rules)
-    setGradeScale(rules?.scale)
-  }, [gradeContext, disciplines])
+    const nextState = getGradeInputState(gradeContext, disciplines)
+    setInputState(nextState)
+    if (nextState.unsupportedMessage != null) {
+      if (getValues(fieldName) !== '') setValue(fieldName, '')
+      clearErrors(fieldName)
+    }
+  }, [gradeContext, disciplines, fieldName, setValue, getValues, clearErrors])
 
   const disciplinesError = errors?.climbList?.[index]?.grade?.message as string
-
-  const gradeScaleDisplay = gradeScale?.displayName?.toUpperCase() ?? 'Unknown'
+  const { rules: validationRules, scale: gradeScale, unsupportedMessage } = inputState
+  const gradeScaleDisplay = unsupportedMessage != null
+    ? 'Unsupported'
+    : gradeScale?.displayName?.toUpperCase() ?? 'Unknown'
   return (
     <div>
       <label className='label' htmlFor='grade'>
@@ -154,88 +158,74 @@ const GradeInput: React.FC<FieldArrayInputProps> = ({ formContext, index, gradeC
         name={fieldName}
         formContext={formContext as unknown as UseFormReturn}
         registerOptions={validationRules}
+        disabled={unsupportedMessage != null}
       />
       <label className='label'>
         {disciplinesError != null
           ? (
             <div className='label-text-alt text-error'>
-              {disciplinesError != null && disciplinesError}
+              {disciplinesError}
             </div>)
-          : null}
+          : unsupportedMessage != null
+            ? (
+              <div className='label-text-alt text-warning'>
+                {unsupportedMessage}
+              </div>
+              )
+            : null}
       </label>
     </div>
   )
 }
 
-interface ValidationRules {
-  rules: RulesType
-  scale: ReturnType<typeof getScale>
+interface GradeInputState {
+  rules?: RulesType
+  scale?: ReturnType<typeof getScale>
+  unsupportedMessage?: string
 }
 
-const getGradeValationRules = (gradeContext: GradeContexts, disciplines: Partial<ClimbDisciplineRecord>): ValidationRules | undefined => {
+const GRADE_DISCIPLINE_PRIORITY: Array<keyof ClimbDisciplineRecord> = [
+  'tr',
+  'sport',
+  'trad',
+  'bouldering',
+  'deepwatersolo',
+  'aid',
+  'ice',
+  'mixed',
+  'alpine',
+  'snow'
+]
+
+const getGradeInputState = (gradeContext: GradeContexts, disciplines: Partial<ClimbDisciplineRecord>): GradeInputState => {
   const gradescales = gradeContextToGradeScales?.[gradeContext]
   if (gradescales == null) {
-    throw new Error('Unknown grade context')
+    return { unsupportedMessage: `Grades are not available for context ${String(gradeContext)} yet.` }
   }
 
-  const getValidationRules = (discipline: keyof ClimbDisciplineRecord): ValidationRules => {
-    const gradeScale = getScale(gradescales[discipline])
+  const selectedDiscipline = GRADE_DISCIPLINE_PRIORITY.find(discipline => disciplines?.[discipline] === true)
+  if (selectedDiscipline == null) {
+    return {}
+  }
 
-    const isValidGrade = (userInput: string): string | undefined => {
-      if (userInput == null || userInput === '') return undefined // possible to have unknown grade (Ex: route under development)
-      const score = gradeScale?.getScore(userInput) ?? -1
-      return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
-    }
-    return {
-      scale: gradeScale,
-      rules: {
-        validate: {
-          isValidGrade
-        }
+  const scaleId = gradescales[selectedDiscipline]
+  const gradeScale = scaleId != null ? getScale(scaleId) : undefined
+  if (gradeScale == null) {
+    return { unsupportedMessage: `Grades for ${selectedDiscipline} are not available in ${gradeContext} yet.` }
+  }
+
+  const isValidGrade = (userInput: string): string | undefined => {
+    if (userInput == null || userInput === '') return undefined // possible to have unknown grade (Ex: route under development)
+    const score = gradeScale.getScore(userInput)
+    return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
+  }
+
+  return {
+    scale: gradeScale,
+    rules: {
+      validate: {
+        isValidGrade
       }
     }
   }
-
-  //  Processing priority
-  if (disciplines?.tr ?? false) {
-    return getValidationRules('tr')
-  }
-
-  if (disciplines?.sport ?? false) {
-    return getValidationRules('sport')
-  }
-
-  if (disciplines?.trad ?? false) {
-    return getValidationRules('trad')
-  }
-
-  if (disciplines?.bouldering ?? false) {
-    return getValidationRules('bouldering')
-  }
-
-  if (disciplines?.deepwatersolo ?? false) {
-    return getValidationRules('deepwatersolo')
-  }
-
-  if (disciplines?.aid ?? false) {
-    return getValidationRules('aid')
-  }
-
-  if (disciplines?.ice ?? false) {
-    return getValidationRules('ice')
-  }
-
-  if (disciplines?.mixed ?? false) {
-    return getValidationRules('mixed')
-  }
-
-  if (disciplines?.alpine ?? false) {
-    return getValidationRules('alpine')
-  }
-
-  if (disciplines?.snow ?? false) {
-    return getValidationRules('snow')
-  }
-
-  return undefined
 }

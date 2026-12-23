@@ -8,9 +8,14 @@ import { FRAGMENT_AUTHOR_METADATA } from './contribs'
  */
 export const FRAGMENT_CLIMB_DISCIPLINES = gql`
  fragment ClimbDisciplineFields on GradeType {
+    ai
+    aid
+    brazilian_crux: brazilianCrux
     ewbank
     font
     french
+    norwegian
+    saxon
     vscale
     yds
     uiaa
