@@ -40,7 +40,7 @@ export const initAnalytics = (): void => {
     property_denylist: ['$referrer', '$initial_referrer', '$initial_current_url', '$session_entry_url'],
     before_send: (event) => {
       // Apply the same protection to SDK-enriched custom events, not just pageviews.
-      const currentUrl = event.properties.$current_url
+      const currentUrl = event?.properties?.$current_url
       if (typeof currentUrl !== 'string') return null
       try {
         const url = new URL(currentUrl)

@@ -73,6 +73,7 @@ describe('analytics', () => {
     })
     expect(beforeSend({ properties: { $current_url: 'invalid' } })).toBeNull()
     expect(beforeSend({ properties: {} })).toBeNull()
+    expect(beforeSend({})).toBeNull()
   })
 
   it.each([
