@@ -94,7 +94,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
 
       if (res.data != null) {
         toast.info('Area updated successfully ✔️')
-        void invalidateAreaPageCache(res.data.updateArea.uuid)
+        await invalidateAreaPageCache(res.data.updateArea.uuid)
         if (onUpdateCompleted != null) onUpdateCompleted(res.data)
       }
     } catch (error) {
@@ -131,7 +131,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         return
       }
 
-      void invalidateAreaPageCache(areaId)
+      await invalidateAreaPageCache(areaId)
       toast.info('Areas sorting order updated successfully.')
     } catch (error) {
       toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
@@ -171,13 +171,16 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       }
 
       if (res.data != null) {
+        toast.info('Area added 🔥')
+
+        await Promise.all([
+          invalidateAreaPageCache(areaId), // parent page
+          invalidateAreaPageCache(res.data.addArea.uuid) // new page
+        ])
+
         if (onAddCompleted != null) {
           void onAddCompleted(res.data.addArea)
         }
-        toast.info('Area added 🔥')
-
-        void invalidateAreaPageCache(areaId) // parent page
-        void invalidateAreaPageCache(res.data.addArea.uuid) // new page
       }
     } catch (error) {
       toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
@@ -215,7 +218,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         return
       }
 
-      void invalidateAreaPageCache(areaId) // update parent page
+      await invalidateAreaPageCache(areaId) // update parent page
 
       if (onDeleteCompleted != null) {
         onDeleteCompleted(res.data)

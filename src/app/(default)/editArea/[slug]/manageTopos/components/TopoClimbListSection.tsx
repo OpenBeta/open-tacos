@@ -1,6 +1,6 @@
 'use client'
 import { AreaType, ClimbType } from '@/js/types'
-import { climbLeftRightIndexComparator } from '@/js/utils'
+import { climbLeftRightIndexComparator, decodeHtmlEntities } from '@/js/utils'
 import clx from 'classnames'
 
 import { RouteInfo, highlightRoute, unHighlightRoute } from '@/app/(default)/components/Topo/paperFunctions'
@@ -35,7 +35,7 @@ const TopoClimbRow: React.FC<{ index: number, climb: ClimbType, activeRouteId: s
       <div className='rounded-full h-6 w-6 grid place-content-center text-sm text-neutral-content bg-neutral flex-shrink-0'>
         {index}
       </div>
-      <div className='text-base font-semibold uppercase tracking-tight'>{climb.name}</div>
+      <div className='text-base font-semibold uppercase tracking-tight'>{decodeHtmlEntities(climb.name)}</div>
     </li>
   )
 }

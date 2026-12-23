@@ -61,7 +61,7 @@ export async function POST (request: NextRequest): Promise<NextResponse> {
 
   // Revoke token at Auth0
   try {
-    const response = await fetch(`${issuer}oauth/revoke`, {
+    const response = await fetch(`${issuer.replace(/\/+$/, '')}/oauth/revoke`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

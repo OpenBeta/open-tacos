@@ -17,7 +17,7 @@ import { DotsSixVertical } from '@phosphor-icons/react/dist/ssr'
 
 import { SingleEntryForm } from '@/app/(default)/components/AreaAndClimb/SingleEntryForm'
 import { AreaType } from '@/js/types'
-import { areaLeftRightIndexComparator } from '@/js/utils'
+import { areaLeftRightIndexComparator, decodeHtmlEntities } from '@/js/utils'
 import { SortableClimbItem } from '../../../manageClimbs/components/sorting/SortableClimbItem'
 import useUpdateAreasCmd from '@/js/hooks/useUpdateAreasCmd'
 import { AreaSortingInput } from '@/js/graphql/gql/contribs'
@@ -145,7 +145,7 @@ export const SortAreasForm: React.FC<{ parentAreaId: string, areas: AreaType[], 
                           {index + 1}
                         </td>
                         <td className='max-w-sm flex gap-x-4 items-center nowrap overflow-hidden'>
-                          <span className='pl-2 truncate max-w-xs overflow-hidden font-medium'>{areaName}</span>
+                          <span className='pl-2 truncate max-w-xs overflow-hidden font-medium'>{decodeHtmlEntities(areaName)}</span>
                         </td>
                         <td>
                           <DotsSixVertical />

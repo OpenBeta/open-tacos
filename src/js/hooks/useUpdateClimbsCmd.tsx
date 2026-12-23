@@ -70,12 +70,12 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
         const { updateClimbs } = res.data
         const idList = Array.isArray(updateClimbs) ? updateClimbs : []
 
-        idList.forEach(climbId => {
-          void invalidateClimbPageCache(climbId)
-        })
-
-        // Rebuild the parent area page
-        void invalidateAreaPageCache(parentId)
+        // Wait for cache invalidation before resolving so callers can safely refresh
+        await Promise.all([
+          ...idList.map(async climbId => await invalidateClimbPageCache(climbId)),
+          // Rebuild the parent area page
+          invalidateAreaPageCache(parentId)
+        ])
 
         toast('Climbs updated ✨')
 
@@ -130,7 +130,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
         throw new GraphQLError('Error running deleteClimbsApi()')
       }
 
-      void invalidateAreaPageCache(parentId)
+      await invalidateAreaPageCache(parentId)
       toast('Climbs deleted ✔️')
       if (onDeleteCompleted != null) {
         onDeleteCompleted(rs.data)

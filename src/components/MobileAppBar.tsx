@@ -11,6 +11,7 @@ import { Button, ButtonVariant } from '@/components/ui/BaseButton'
 import { signIn, signOut, useSession } from 'next-auth/react'
 import ProfileNavButton from '@/components/ProfileNavButton'
 import { XSearchMobile } from '@/components/search/XSearch'
+import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
 
 interface HeaderProps {
   includeFilters: boolean
@@ -64,6 +65,7 @@ const Branding = (): JSX.Element => {
 
 export const More = (): JSX.Element => {
   const { status } = useSession()
+  const profileUrl = useMyProfileUrl()
   return (
     <Popover>
       <Popover.Button as='div' className='z-50 flex center-items'>
@@ -75,7 +77,7 @@ export const More = (): JSX.Element => {
           {status === 'authenticated'
             ? (
               <>
-                <a className='btn btn-ghost no-animation btn-block' href='/api/user/me?preview=1'><span className='pl-10'>Dashboard</span> <sup className='ml-2 badge badge-sm badge-primary'>Beta</sup></a>
+                <Link className='btn btn-ghost no-animation btn-block' href={profileUrl}><span className='pl-10'>Dashboard</span> <sup className='ml-2 badge badge-sm badge-primary'>Beta</sup></Link>
                 <a className='btn btn-ghost no-animation btn-block' href='/account/edit-profile'>Account settings</a>
                 <a className='btn btn-ghost no-animation btn-block' href='/' onClick={logoutHandler}>Logout</a>
               </>)

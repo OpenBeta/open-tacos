@@ -2,6 +2,7 @@ import { PlusCircleIcon } from '@heroicons/react/20/solid'
 
 import { TextOnlyCrumbs } from '../../ui/BreadCrumbs'
 import { TypesenseDocumentType, TypesenseAreaType } from '../../../js/types'
+import { decodeHtmlEntities } from '@/js/utils'
 
 interface ItemProps {
   item: TypesenseDocumentType
@@ -17,14 +18,14 @@ export const ClimbItem = ({ item }: ItemProps): JSX.Element => {
 
       <div className='pt-1 text-sm flex flex-wrap items-center'>
         <div className='flex-1 my-1'>
-          <div className='text-base whitespace-nowrap'>{climbName}</div>
+          <div className='text-base whitespace-nowrap'>{decodeHtmlEntities(climbName)}</div>
         </div>
 
         <div className='flex-1 flex justify-end whitespace-nowrap'>
           <div className='rounded-lg p-1 px-3 bg-area-cue text-base-100 text-xs
               flex justify-center items-center mr-2'
           >
-            {item.areaNames[item.areaNames.length - 1]}
+            {decodeHtmlEntities(item.areaNames[item.areaNames.length - 1])}
           </div>
 
           <div className='rounded-full p-1 px-3 bg-slate-700 text-white text-xs
@@ -54,7 +55,7 @@ export const AreaItem = ({ item }: AreaItemProps): JSX.Element => {
     <div className='py-4 text-xs flex flex-row justify-between gap-2'>
       {pathTokens.length === 1 &&
         <>
-          <div className='badge badge-outline badge-lg'>{name} →</div>
+          <div className='badge badge-outline badge-lg'>{decodeHtmlEntities(name)} →</div>
           <div className='rounded-lg p-1 px-3 bg-area-cue bg-opacity-40 text-xs mr-2 self-center h-fit'>country</div>
         </>}
       {pathTokens.length > 1 &&
@@ -69,15 +70,15 @@ export const AreaItem = ({ item }: AreaItemProps): JSX.Element => {
 export const FAItem = ({ item }: ItemProps): JSX.Element => {
   const { climbName, areaNames, fa } = item
   return (
-    <a className='py-4 text-xs' href={`/climb/${item.climbUUID}`}>
+    <div className='py-4 text-xs'>
       <TextOnlyCrumbs pathTokens={areaNames} highlightIndices={[]} />
       <div>
-        Route: <b>{climbName}</b>
+        Route: <b>{decodeHtmlEntities(climbName)}</b>
       </div>
       <div>
         First Ascent: <b>{fa}</b>
       </div>
-    </a>
+    </div>
   )
 }
 

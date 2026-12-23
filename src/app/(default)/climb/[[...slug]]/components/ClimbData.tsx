@@ -6,10 +6,11 @@ import RouteTypeChips from '@/components/ui/RouteTypeChips'
 import { ArticleLastUpdate } from '@/components/edit/ArticleLastUpdate'
 import { ClimbType, AreaType } from '@/js/types'
 import Grade from '@/js/grades/Grade'
-import { removeTypenameFromDisciplines, getDisciplineList } from '@/js/utils'
+import { removeTypenameFromDisciplines, getDisciplineList, decodeHtmlEntities } from '@/js/utils'
 
 export const ClimbData: React.FC<ClimbType & Pick<AreaType, 'gradeContext'> & { isBoulder: boolean }> = (props) => {
   const { id, name, type, safety, length, grades, fa: legacyFA, authorMetadata, gradeContext, isBoulder } = props
+  const displayName = decodeHtmlEntities(name)
   const sanitizedDisciplines = removeTypenameFromDisciplines(type)
 
   const gradeStr = new Grade(
@@ -21,7 +22,7 @@ export const ClimbData: React.FC<ClimbType & Pick<AreaType, 'gradeContext'> & { 
   return (
     <>
       <h1 className='text-4xl md:text-5xl mr-10'>
-        {name}
+        {displayName}
       </h1>
       <div className='mt-6'>
         <div className='flex items-center space-x-2 w-full'>
@@ -51,7 +52,7 @@ export const ClimbData: React.FC<ClimbType & Pick<AreaType, 'gradeContext'> & { 
 
         {/* TODO: Hide the TickButton in editMode */}
         <div className='mt-8'>
-          <TickButton climbId={id} name={name} grade={gradeStr} climbType={sanitizedDisciplines} />
+          <TickButton climbId={id} name={displayName} grade={gradeStr} climbType={sanitizedDisciplines} />
         </div>
       </div>
     </>

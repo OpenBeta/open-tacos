@@ -1,0 +1,100 @@
+# CodeRabbit configuration for OpenBeta/open-tacos (web frontend)
+# Docs: https://docs.coderabbit.ai/reference/configuration
+
+language: en-US
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  changed_files_summary: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  sequence_diagrams: false
+  in_progress_fortune: false
+  poem: false
+
+  auto_approvals:
+    enabled: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
+    base_branches:
+      - "^develop$"
+
+  path_filters:
+    - "!yarn.lock"
+    - "!.next/**"
+    - "!node_modules/**"
+
+  path_instructions:
+    - path: "src/app/api/mobile/**"
+      instructions: |
+        These Next.js API routes are consumed by the mobile app for authentication
+        (login/refreshToken). Treat changes as high risk:
+        - Verify the Auth0 password-grant/refresh flow, scopes, audience
+          (https://api.openbeta.io), and offline_access behavior.
+        - Check secret/token handling: never log or expose secrets or tokens.
+        - Flag breaking changes to request/response shapes; mobile clients depend on them.
+
+    - path: "src/app/api/user/**"
+      instructions: |
+        These routes are used by web and mobile (signed upload URLs, bulk tick import,
+        email verification). Check:
+        - Auth0 authentication/authorization and input validation.
+        - GCS signed URL scoping/expiry and content-type restrictions.
+        - Tick import edge cases: timezone/date normalization, invalid-row handling,
+          and avoiding partial writes.
+
+    - path: "src/app/**"
+      instructions: |
+        Next.js App Router code. Watch for server/client component boundary mistakes,
+        data fetching/caching issues, auth-gated pages, metadata, and layout shift or
+        hydration issues. Note when a change needs manual visual verification.
+
+    - path: "src/components/**"
+      instructions: |
+        React UI components. Check behavior regressions, form validation and state
+        edge cases, loading/error states, and accessibility (labels, keyboard, aria).
+        Avoid purely stylistic nitpicks; focus on correctness and UX regressions.
+
+    - path: "src/components/editor/**"
+      instructions: |
+        CSV climb editor: data-integrity sensitive. Verify UUID validation prevents
+        overwriting climbs belonging to other crags, new-vs-existing climb handling
+        is correct, validation errors are surfaced, and CSV round-tripping is safe.
+
+    - path: "src/js/**"
+      instructions: |
+        Shared utilities, GraphQL client/hooks, auth helpers, and types. Check token
+        refresh/expiry handling, Apollo cache correctness, date/timezone utilities,
+        validation logic, and type safety.
+
+    - path: "src/assets/contributors-map.geojson"
+      instructions: |
+        GeoJSON feature collection. Coordinates must be [longitude, latitude] (not
+        [latitude, longitude]); validate JSON and check insertion/append conflicts at
+        the end of the features list.
+
+    - path: "**/__tests__/**"
+      instructions: |
+        Tests use Jest + Testing Library. Prefer behavior-focused assertions over
+        snapshots; for bug-fix PRs check that regression coverage targets the reported
+        edge case. Flag flaky or overly mocked tests.
+
+    - path: "package.json"
+      instructions: |
+        Flag unrelated dependency, engine, or script changes as out of scope.
+        Engines currently allow Node 20 or 22; note security/bundle implications of
+        new dependencies. Keep yarn.lock in sync when dependencies change.
+
+  tools:
+    eslint:
+      enabled: false
+    biome:
+      enabled: false

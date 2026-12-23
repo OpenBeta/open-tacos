@@ -3,6 +3,7 @@ import { NextRouter } from 'next/router'
 
 import RouteCard from '../ui/RouteCard'
 import { TypesenseDocumentType } from '../../js/types'
+import { decodeHtmlEntities } from '../../js/utils'
 
 interface ClimbTemplateType extends TypesenseDocumentType {
   router: NextRouter
@@ -49,7 +50,7 @@ const ClimbTemplate = (props: ClimbTemplateType): JSX.Element => {
   return (
     <div className='py-2' onClick={() => { void router.push(url) }}>
       <RouteCard
-        routeName={climbName}
+        routeName={decodeHtmlEntities(climbName)}
         type={disciplines}
         yds={grade}
         safety={safety}
