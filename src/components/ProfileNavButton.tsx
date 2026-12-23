@@ -6,6 +6,7 @@ import { UserCircleIcon, ChatCircleDotsIcon, GearIcon, ChartBarIcon, GiftIcon } 
 import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownItem, DropdownSeparator } from '@/components/ui/DropdownMenu'
 import GitHubIcon from '@/assets/icons/github.inline.svg'
 import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
+import { DISCORD_INVITE_URL } from '@/js/constants'
 
 interface ProfileNavButtonProps {
   isMobile?: boolean
@@ -91,7 +92,7 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
             <DropdownItem
               icon={<ChatCircleDotsIcon className='w-4 h-4' />}
               text='Discord community'
-              onSelect={() => { void router.push('https://discord.gg/ptpnWWNkJx') }}
+              onSelect={() => { void router.push(DISCORD_INVITE_URL) }}
             />
           </DropdownContent>
         </DropdownMenu>
