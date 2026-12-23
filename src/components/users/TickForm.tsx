@@ -97,6 +97,16 @@ function attemptTypesForStyle (styleName: string): Array<{ id: number, name: str
   }
 }
 
+function defaultAttemptTypeForStyle (
+  styleName: string,
+  attemptTypes: Array<{ id: number, name: string }>
+): { id: number, name: string } {
+  if (styleName === 'Boulder') {
+    return attemptTypes.find(type => type.name === 'Send') ?? attemptTypes[0]
+  }
+  return attemptTypes[0]
+}
+
 interface Props {
   open: boolean
   setOpen: Function
@@ -112,9 +122,8 @@ interface Props {
 export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, climbId, name, grade, climbType }: Props): JSX.Element {
   const styles = stylesForClimbType(climbType)
   const [style, setStyle] = useState(styles[0])
-
   const [attemptTypes, setAttemptTypes] = useState(attemptTypesForStyle(style.name))
-  const [attemptType, setAttemptType] = useState(attemptTypes[0])
+  const [attemptType, setAttemptType] = useState(defaultAttemptTypeForStyle(style.name, attemptTypes))
   const [dateClimbed, setDateClimbed] = useState<string>(new Date().toLocaleDateString('fr-CA')) // Default is today, use fr-CA to get YYYY-MM-DD format.
   const [notes, setNotes] = useState<string>('')
   const [errors, setErrors] = useState<string[]>()
@@ -133,7 +142,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
     setDateClimbed(new Date().toLocaleDateString('fr-CA'))
     const newAttemptTypes = attemptTypesForStyle(styles[0].name)
     setAttemptTypes(newAttemptTypes)
-    setAttemptType(newAttemptTypes[0])
+    setAttemptType(defaultAttemptTypeForStyle(styles[0].name, newAttemptTypes))
     setNotes('')
     setStyle(styles[0])
   }
@@ -142,7 +151,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
     setStyle(newStyle)
     const newAttemptTypes = attemptTypesForStyle(newStyle.name)
     setAttemptTypes(newAttemptTypes)
-    setAttemptType(newAttemptTypes[0])
+    setAttemptType(defaultAttemptTypeForStyle(newStyle.name, newAttemptTypes))
   }
 
   async function submitTick (): Promise<void> {
