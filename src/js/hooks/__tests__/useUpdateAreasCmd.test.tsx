@@ -120,6 +120,30 @@ describe('useUpdateAreasCmd', () => {
     expect(onUpdateCompleted).toHaveBeenCalledWith(data)
   })
 
+  it('waits for cache invalidation before resolving the update', async () => {
+    updateAreaApi.mockResolvedValue({ data: { updateArea: { uuid: 'area-1' } } })
+    let resolveInvalidation!: () => void
+    mockedInvalidateArea.mockReturnValue(new Promise<void>(resolve => { resolveInvalidation = resolve }))
+
+    const { result } = setup()
+    let settled = false
+    const updatePromise = result.current
+      .updateOneAreaCmd({ name: 'Updated Area' } as any)
+      .then(() => { settled = true })
+
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(mockedInvalidateArea).toHaveBeenCalledWith('area-1')
+    expect(settled).toBe(false)
+    expect(onUpdateCompleted).not.toHaveBeenCalled()
+
+    resolveInvalidation()
+    await updatePromise
+
+    expect(settled).toBe(true)
+    expect(onUpdateCompleted).toHaveBeenCalled()
+  })
+
   it('handles update area errors and exceptions', async () => {
     updateAreaApi.mockResolvedValue({ errors: [{ message: 'bad area' }] })
     const { result } = setup()
@@ -189,6 +213,32 @@ describe('useUpdateAreasCmd', () => {
     expect(mockedToast.info).toHaveBeenCalledWith('Area added 🔥')
     expect(mockedInvalidateArea).toHaveBeenNthCalledWith(1, 'area-1')
     expect(mockedInvalidateArea).toHaveBeenNthCalledWith(2, 'new-area')
+  })
+
+  it('waits for parent and new area invalidations before resolving area creation', async () => {
+    addAreaApi.mockResolvedValue({ data: { addArea: { uuid: 'new-area' } } })
+    const resolvers: Array<() => void> = []
+    mockedInvalidateArea.mockImplementation(async () => await new Promise<void>(resolve => {
+      resolvers.push(resolve)
+    }))
+
+    const { result } = setup()
+    let settled = false
+    const addPromise = result.current
+      .addOneAreaCmd({ name: 'New Area', parentUuid: 'area-1' })
+      .then(() => { settled = true })
+
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(mockedInvalidateArea).toHaveBeenCalledTimes(2)
+    expect(settled).toBe(false)
+    expect(onAddCompleted).not.toHaveBeenCalled()
+
+    resolvers.forEach(resolve => resolve())
+    await addPromise
+
+    expect(settled).toBe(true)
+    expect(onAddCompleted).toHaveBeenCalledWith({ uuid: 'new-area' })
   })
 
   it('omits optional add area fields and reports add errors', async () => {

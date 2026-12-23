@@ -284,6 +284,35 @@ describe('usePhotoUploader', () => {
     expect(refresh).toHaveBeenCalled()
   })
 
+  it('waits for cache invalidation before refreshing after a tagged upload', async () => {
+    const media = {
+      id: 'media-1',
+      entityTags: [
+        { targetId: 'climb-1', type: TagTargetType.climb, ancestors: 'anc-1' }
+      ]
+    }
+    mockAddMediaObjects.mockResolvedValue([media])
+    let resolveInvalidation!: () => void
+    let signalInvalidationStarted!: () => void
+    const invalidationStarted = new Promise<void>(resolve => {
+      signalInvalidationStarted = resolve
+    })
+    mockInvalidateAncestorPages.mockImplementation(async () => await new Promise<void>(resolve => {
+      resolveInvalidation = resolve
+      signalInvalidationStarted()
+    }))
+
+    renderHook(() => usePhotoUploader({ tagType: TagTargetType.climb, uuid: 'climb-1' }))
+    const uploadPromise = dropOptions().onDrop([makeFile('climb.jpg')], [])
+
+    await invalidationStarted
+
+    expect(refresh).not.toHaveBeenCalled()
+    resolveInvalidation()
+    await uploadPromise
+    expect(refresh).toHaveBeenCalled()
+  })
+
   it('rejects files over 30MB without uploading', async () => {
     const file = makeFile('huge.jpg', 'image/jpeg', 30 * 1024 * 1024)
 

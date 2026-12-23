@@ -98,6 +98,21 @@ mutation ImportTicks($input: [Tick]) {
   }
 }`
 
+export const MUTATION_IMPORT_TICKS_APPEND = gql`
+mutation ImportTicksAppend($input: [Tick]) {
+  importTicks(input: $input, append: true) {
+    _id
+    userId
+    name
+    notes
+    climbId
+    style
+    attemptType
+    dateClimbed
+    grade
+  }
+}`
+
 export const MUTATION_ADD_TICK = gql`
 mutation AddTick($input: Tick) {
   addTick(input: $input) {

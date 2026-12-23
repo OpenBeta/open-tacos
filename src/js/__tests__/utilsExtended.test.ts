@@ -211,9 +211,9 @@ describe('utils extended coverage', () => {
       await invalidateClimbPageCache('climb-1')
       await invalidateHomePageCache()
 
-      expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/invalidateAreaPageCache?uuid=area-1')
-      expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/invalidateClimbPageCache?uuid=climb-1')
-      expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/invalidateHomePageCache')
+      expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/invalidateAreaPageCache?uuid=area-1', { cache: 'no-store' })
+      expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/invalidateClimbPageCache?uuid=climb-1', { cache: 'no-store' })
+      expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/invalidateHomePageCache', { cache: 'no-store' })
     })
 
     it('swallows cache invalidation fetch errors', async () => {

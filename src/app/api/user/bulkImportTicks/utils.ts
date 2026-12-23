@@ -1,3 +1,42 @@
+export const MAX_IMPORT_TICKS_PER_BATCH = 500
+export const MAX_IMPORT_TICKS_BATCH_BYTES = 2 * 1024 * 1024
+
+export interface ChunkTicksOptions {
+  maxBatchSize?: number
+  maxBatchBytes?: number
+}
+
+/**
+ * Split imported ticks into sequential batches that stay under the backend's
+ * request size limit. Order is preserved and an individual oversized tick is
+ * kept as its own batch.
+ */
+export function chunkTicks<T> (ticks: T[], options: ChunkTicksOptions = {}): T[][] {
+  const maxBatchSize = options.maxBatchSize ?? MAX_IMPORT_TICKS_PER_BATCH
+  const maxBatchBytes = options.maxBatchBytes ?? MAX_IMPORT_TICKS_BATCH_BYTES
+  if (maxBatchSize < 1) throw new Error('maxBatchSize must be at least 1')
+  if (maxBatchBytes < 1) throw new Error('maxBatchBytes must be at least 1')
+
+  const batches: T[][] = []
+  let currentBatch: T[] = []
+  let currentBytes = 0
+
+  for (const tick of ticks) {
+    const tickBytes = Buffer.byteLength(JSON.stringify(tick) ?? '', 'utf8')
+    const nextBytes = currentBatch.length === 0 ? tickBytes : currentBytes + 1 + tickBytes
+    if (currentBatch.length > 0 && (currentBatch.length >= maxBatchSize || nextBytes > maxBatchBytes)) {
+      batches.push(currentBatch)
+      currentBatch = []
+      currentBytes = 0
+    }
+    currentBatch.push(tick)
+    currentBytes = currentBatch.length === 1 ? tickBytes : currentBytes + 1 + tickBytes
+  }
+
+  if (currentBatch.length > 0) batches.push(currentBatch)
+  return batches
+}
+
 /**
  * Parses a Mountain Project date-only string (e.g. 'YYYY-MM-DD' or 'YYYY/MM/DD')
  * and returns a Date at noon UTC (12:00:00.000Z), or null if the input is not a
