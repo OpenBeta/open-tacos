@@ -207,7 +207,7 @@ describe('app shell navigation', () => {
     expect(mockPush).toHaveBeenCalledWith('https://openbeta.io/blog')
     expect(mockPush).toHaveBeenCalledWith('https://opencollective.com/openbeta/contribute/t-shirt-31745')
     expect(mockPush).toHaveBeenCalledWith('https://github.com/OpenBeta/open-tacos')
-    expect(mockPush).toHaveBeenCalledWith('https://discord.gg/ptpnWWNkJx')
+    expect(mockPush).toHaveBeenCalledWith(process.env.NEXT_PUBLIC_DISCORD_INVITE ?? 'https://discord.gg/a6vuuTQxS8')
     expect(sessionStorage.getItem('editMode')).toBe('false')
     expect(mockedSignOut).toHaveBeenCalledWith({
       callbackUrl: `${window.origin}/api/auth/logout`
