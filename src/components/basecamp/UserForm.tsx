@@ -32,7 +32,10 @@ export default function UserForm ({ user, onClose }: UserFormProps): JSX.Element
   }
   const { data: roles, error, mutate } = useSWR<UserInfoResponse[]>(`/api/basecamp/userRoles?userId=${userId}`, fetcher)
   if (error != null) {
-    return <div>{error}</div>
+    const message = error instanceof Error
+      ? error.message
+      : 'Failed to load user roles. Please try again.'
+    return <div>{message}</div>
   }
   const defaultValues = {
     roles: roles?.map(r => r.name),

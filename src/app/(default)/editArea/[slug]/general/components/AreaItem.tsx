@@ -5,7 +5,7 @@ import { Icon, IconProps } from '@phosphor-icons/react'
 
 import { AreaType } from '@/js/types'
 import { DeleteAreaTrigger, DeleteAreaTriggerButtonSm } from '@/components/edit/Triggers'
-import { getFriendlySlug } from '@/js/utils'
+import { decodeHtmlEntities, getFriendlySlug } from '@/js/utils'
 
 export type EType = 'area' | 'crag' | 'boulder' | 'climb' | 'topo'
 
@@ -40,6 +40,7 @@ export const AreaItem: React.FC<{
   editMode: boolean
 }> = ({ area, index, parentUuid, editMode = false }) => {
   const { uuid, areaName, children, climbs } = area
+  const displayAreaName = decodeHtmlEntities(areaName)
 
   // undefined array can mean we forget to include the field in GQL so let's make it not editable
   const canDelete = (children?.length ?? 1) === 0 && (climbs?.length ?? 1) === 0
@@ -54,7 +55,7 @@ export const AreaItem: React.FC<{
               <div className='area-entity-box'>{index}</div>
             </div>
             <div className='grow uppercase'>
-              {areaName}
+              {displayAreaName}
               <div className='flex items-center justify-between'>
                 <AreaIcon area={area} />
               </div>
@@ -64,7 +65,7 @@ export const AreaItem: React.FC<{
       </Link>
       {editMode &&
         <div className='flex justify-end py-1'>
-          <Actions uuid={uuid} areaName={areaName} parentUuid={parentUuid} canDelete={canDelete} />
+          <Actions uuid={uuid} areaName={displayAreaName} parentUuid={parentUuid} canDelete={canDelete} />
         </div>}
     </div>
   )

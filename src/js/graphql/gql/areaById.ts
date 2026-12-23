@@ -4,114 +4,148 @@ import { FRAGMENT_AUTHOR_METADATA } from './contribs'
 import { FRAGMENT_MEDIA_WITH_TAGS } from './tags'
 import { FRAGMENT_CLIMB_DISCIPLINES, FRAGMENT_CLIMB_TYPES } from './climbById'
 
-export const QUERY_AREA_BY_ID = gql`
+const FRAGMENT_AREA_FIELDS = gql`
   ${FRAGMENT_CLIMB_DISCIPLINES}
   ${FRAGMENT_CLIMB_TYPES}
-  ${FRAGMENT_MEDIA_WITH_TAGS}
   ${FRAGMENT_AUTHOR_METADATA}
-  query ($uuid: ID) {
-    area(uuid: $uuid) {
+  fragment AreaFields on Area {
+    id
+    uuid
+    areaName
+    gradeContext
+    totalClimbs
+    aggregate {
+      byGrade {
+        count
+        label
+      }
+      byDiscipline {
+          sport {
+            total
+          }
+          trad {
+            total
+          }
+          boulder {
+            total
+          }
+          aid {
+            total
+          }
+        }
+    }
+    metadata {
+      areaId
+      leaf
+      isBoulder
+      lat
+      lng
+      leftRightIndex
+      polygon
+      bbox
+    }
+    pathTokens
+    ancestors
+    organizations {
+      orgId
+      orgType
+      associatedAreaIds
+      displayName
+      content {
+        description
+        donationLink
+        email
+        facebookLink
+        hardwareReportLink
+        instagramLink
+        website
+      }
+    }
+    climbs {
       id
+      name
+      fa
+      grades {
+        ...ClimbDisciplineFields
+      }
+      safety
+      type {
+        ...ClimbTypeFields
+      }
+      metadata {
+        climbId
+        leftRightIndex
+      }
+      content {
+        description
+      }
+    }
+    children {
       uuid
       areaName
-      gradeContext
-      media {
-        ... MediaWithTagsFields
-      }
       totalClimbs
-      aggregate {
-        byGrade {
-          count
-          label
-        }
-        byDiscipline {
-            sport {
-              total
-            }
-            trad {
-              total
-            }
-            boulder {
-              total
-            }
-            aid {
-              total
-            }
-          }
-      }
       metadata {
         areaId
         leaf
         isBoulder
+        leftRightIndex
         lat
         lng
-        leftRightIndex
-        polygon
         bbox
-      }
-      pathTokens
-      ancestors
-      organizations {
-        orgId
-        orgType
-        associatedAreaIds
-        displayName
-        content {
-          description
-          donationLink
-          email
-          facebookLink
-          hardwareReportLink
-          instagramLink
-          website
-        }
-      }
-      climbs {
-        id
-        name
-        fa
-        grades {
-          ...ClimbDisciplineFields
-        }
-        safety
-        type {
-          ...ClimbTypeFields
-        }
-        metadata {
-          climbId
-          leftRightIndex
-        }
-        content {
-          description
-        }
+        polygon
       }
       children {
         uuid
-        areaName
-        totalClimbs
-        metadata {
-          areaId
-          leaf
-          isBoulder
-          leftRightIndex
-          lat
-          lng
-          bbox
-          polygon
-        }
-        children {
-          uuid
-        }
-        climbs {
-          id
-        }
       }
-      content {
-        description
-        areaLocation
+      climbs {
+        id
       }
-      authorMetadata {
-        ... AuthorMetadataFields
+    }
+    content {
+      description
+      areaLocation
+    }
+    authorMetadata {
+      ... AuthorMetadataFields
+    }
+  }
+`
+
+export const QUERY_AREA_BY_ID = gql`
+  ${FRAGMENT_MEDIA_WITH_TAGS}
+  ${FRAGMENT_AREA_FIELDS}
+  query ($uuid: ID) {
+    area(uuid: $uuid) {
+      ...AreaFields
+      media {
+        ... MediaWithTagsFields
+      }
+    }
+  }
+  `
+
+/**
+ * Area query for the area page: fetch only 5 preview photos plus the total count
+ * instead of every photo in the area subtree.
+ */
+export const QUERY_AREA_PAGE_BY_ID = gql`
+  ${FRAGMENT_MEDIA_WITH_TAGS}
+  ${FRAGMENT_AREA_FIELDS}
+  query ($uuid: ID) {
+    area(uuid: $uuid) {
+      ...AreaFields
+      mediaPagination(input: { first: 5 }) {
+        mediaConnection {
+          edges {
+            node {
+              ... MediaWithTagsFields
+            }
+          }
+          pageInfo {
+            totalItems
+            hasNextPage
+          }
+        }
       }
     }
   }

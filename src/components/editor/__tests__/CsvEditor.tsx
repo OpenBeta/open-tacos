@@ -1,6 +1,7 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { validate as isUuid } from 'uuid'
 import CSVEditor from '../CsvEditor'
 import { CSVFormHelper } from './FormHelper'
 import { EditableClimbType } from '../../crag/cragSummary'
@@ -116,5 +117,54 @@ describe('Inplace CSV editor tests', () => {
     const actualClimbs = actual.climbs as EditableClimbType[]
 
     expect(actualClimbs[1].gradeStr).toEqual('5b')
+  })
+
+  test('Blocks submission on unknown UUID and restores submission once corrected', async () => {
+    const user = userEvent.setup()
+    const submitHandlerFn = jest.fn()
+    const singleInitialClimb = [initialClimbs[0]]
+
+    render(
+      <CSVFormHelper initialClimbs={singleInitialClimb} submitHandler={submitHandlerFn}>
+        <CSVEditor
+          name='climbs'
+          editable={false}
+          initialClimbs={singleInitialClimb}
+          resetSignal={0}
+          gradeHelper={frenchGradeHelper}
+        />
+      </CSVFormHelper>
+    )
+
+    const editor = screen.getByRole('textbox')
+    const lineText = individualClimbToTokenDelimitedStr(singleInitialClimb[0])
+
+    await user.click(editor)
+    // Move to the start of the first UUID character and replace '6' with '9' (foreign UUID)
+    await user.keyboard(`{ArrowLeft>${lineText.length - 1}}{Backspace}9`)
+
+    expect(await screen.findByText('Please fix formatting errors')).toBeInTheDocument()
+    const submitButton = screen.getByRole('button', { name: 'Submit' })
+    await waitFor(() => expect(submitButton).toBeDisabled())
+
+    fireEvent.submit(submitButton.closest('form') as HTMLFormElement)
+    expect(submitHandlerFn).not.toHaveBeenCalled()
+
+    // Remove the foreign UUID prefix ("98003e52-4c6c-4051-bd3e-349dbebc3205 | ") to add as a new climb
+    await user.keyboard('{Backspace}{Delete>38}')
+
+    await waitFor(() => expect(screen.queryByText('Please fix formatting errors')).not.toBeInTheDocument())
+    await waitFor(() => expect(submitButton).toBeEnabled())
+
+    await user.click(submitButton)
+    expect(submitHandlerFn).toHaveBeenCalledTimes(1)
+
+    const actual = submitHandlerFn.mock.calls[0][0]
+    const actualClimbs = actual.climbs as EditableClimbType[]
+    expect(actualClimbs[0].climbId).not.toBe('98003e52-4c6c-4051-bd3e-349dbebc3205')
+    expect(actualClimbs[0].climbId).not.toBe(singleInitialClimb[0].climbId)
+    expect(isUuid(actualClimbs[0].climbId)).toBe(true)
+    expect(actualClimbs[0].isNew).toBe(true)
+    expect(actualClimbs[0].name).toBe('Apple')
   })
 })

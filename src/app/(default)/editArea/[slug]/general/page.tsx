@@ -13,6 +13,7 @@ import { AddAreaForm } from './components/AddAreaForm'
 import { AreaListForm } from './components/AreaList'
 import { AreaTypeForm } from './components/AreaTypeForm'
 import { PageContainer, SectionContainer } from '../../../components/AreaAndClimb/EditAreaContainers'
+import { decodeHtmlEntities } from '@/js/utils'
 
 // Opt out of caching for all data requests in the route segment
 export const dynamic = 'force-dynamic'
@@ -27,7 +28,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
 
   const { area: { areaName } } = pageDataForEdit
   return {
-    title: `Editing area ${areaName}`
+    title: `Editing area ${decodeHtmlEntities(areaName)}`
   }
 }
 

@@ -25,9 +25,9 @@ jobs:
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
     steps:
       - name: Setup Node.js environment
-        uses: actions/setup-node@v2.5.0
+        uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: 'Checkout Project'
         uses: 'actions/checkout@v4'
@@ -41,8 +41,19 @@ jobs:
         run: yarn lint
 
       - name: Run unit tests
-        run: yarn test
+        run: yarn test --ci --coverage
         if: ${{ github.event_name == 'pull_request' }}
+
+      - name: Upload coverage report
+        if: ${{ github.event_name == 'pull_request' && always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: |
+            coverage/lcov.info
+            coverage/coverage-summary.json
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Build project
         run: yarn build

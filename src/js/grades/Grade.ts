@@ -217,7 +217,7 @@ export class GradeHelper {
   getValidationRules (discipline?: 'bouldering' | 'sport' | 'trad' | 'tr'): RulesType {
     const isValidGrade = (userInput: string): string | undefined => {
       if (userInput == null || userInput === '') return 'Missing grade'
-      const _d = discipline == null && this.isBoulder ? 'bouldering' : 'trad'
+      const _d = discipline ?? (this.isBoulder ? 'bouldering' : 'trad')
       const score = getScale(this.gradeScales[_d])?.getScore(userInput) ?? -1
       return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
     }
