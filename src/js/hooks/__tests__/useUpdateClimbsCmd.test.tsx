@@ -112,6 +112,17 @@ describe('useUpdateClimbsCmd', () => {
     expect(mockedToast).toHaveBeenCalledWith('Climbs updated ✨')
   })
 
+  it('handles a null updateClimbs response by invalidating only the parent area', async () => {
+    updateClimbsApi.mockResolvedValue({ data: { updateClimbs: null } })
+    const { result } = setup()
+
+    await result.current.updateClimbCmd({ parentId: 'parent-1', changes: [{ id: '1' }] } as any)
+
+    expect(mockedInvalidateClimb).not.toHaveBeenCalled()
+    expect(mockedInvalidateArea).toHaveBeenCalledWith('parent-1')
+    expect(mockedToast).toHaveBeenCalledWith('Climbs updated ✨')
+  })
+
   it('waits for cache invalidation before resolving the update', async () => {
     updateClimbsApi.mockResolvedValue({ data: { updateClimbs: [{ id: 'climb-1' }] } })
     let resolveInvalidation!: () => void
