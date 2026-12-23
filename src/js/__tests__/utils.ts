@@ -60,7 +60,6 @@ it('removes __typename from disciplines obj', () => {
   })
 })
 
-
 describe('sanitizeName', () => {
   it('strips leading parenthetical index markers and removes trailing spaces', () => {
     expect(sanitizeName('(6) North Face')).toEqual('North Face')
@@ -81,6 +80,7 @@ describe('sanitizeName', () => {
     expect(sanitizeName('aa. Left Variation')).toEqual('Left Variation')
     expect(sanitizeName('A. First Ascent Route')).toEqual('First Ascent Route')
     expect(sanitizeName('B. Alternate Start')).toEqual('Alternate Start')
+    expect(sanitizeName('A.Route')).toEqual('Route')
   })
 
   it('preserves location abbreviations and mid-string colons or abbreviations', () => {
@@ -102,7 +102,9 @@ describe('sanitizeName', () => {
     expect(sanitizeName(null as unknown as string)).toEqual('')
     expect(sanitizeName(undefined as unknown as string)).toEqual('')
   })
+
+  it('decodes HTML entities after stripping prefixes', () => {
+    expect(sanitizeName('(6) Yosemite &amp; Valley')).toEqual('Yosemite & Valley')
+  })
 })
-
 export {}
-
