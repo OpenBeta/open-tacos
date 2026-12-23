@@ -6,6 +6,7 @@ import {
   auth0ManagementClient,
   getAllUsersMetadata,
   getUserRoles,
+  migratePasswordlessUser,
   sendEmailVerification,
   setUserRoles,
   updateUser
@@ -22,14 +23,27 @@ jest.mock('../../../Config', () => ({
   }
 }))
 
+jest.mock('nanoid', () => ({
+  customAlphabet: jest.fn(() => () => 'safe-password-123')
+}))
+
+jest.mock('nanoid-dictionary', () => ({
+  nolookalikesSafe: 'abcdefghijklmnopqrstuvwxyz'
+}))
+
 jest.mock('auth0', () => ({
   ManagementClient: jest.fn().mockImplementation(() => ({
     users: {
       getAll: jest.fn(),
+      get: jest.fn(),
+      create: jest.fn(),
       getRoles: jest.fn(),
       deleteRoles: jest.fn(),
       assignRoles: jest.fn(),
       update: jest.fn()
+    },
+    roles: {
+      getAll: jest.fn()
     },
     jobs: {
       verifyEmail: jest.fn()
@@ -39,21 +53,27 @@ jest.mock('auth0', () => ({
 
 const usersApi = auth0ManagementClient.users as unknown as {
   getAll: jest.Mock
+  get: jest.Mock
+  create: jest.Mock
   getRoles: jest.Mock
   deleteRoles: jest.Mock
   assignRoles: jest.Mock
   update: jest.Mock
 }
+const rolesApi = auth0ManagementClient.roles as unknown as { getAll: jest.Mock }
 const jobsApi = auth0ManagementClient.jobs as unknown as { verifyEmail: jest.Mock }
 const initialConstructorArg = (Auth0MgmtClient as jest.Mock).mock.calls[0]?.[0] as Record<string, unknown>
 
 describe('ManagementClient', () => {
   beforeEach(() => {
     usersApi.getAll.mockReset()
+    usersApi.get.mockReset()
+    usersApi.create.mockReset()
     usersApi.getRoles.mockReset()
     usersApi.deleteRoles.mockReset()
     usersApi.assignRoles.mockReset()
     usersApi.update.mockReset()
+    rolesApi.getAll.mockReset()
     jobsApi.verifyEmail.mockReset()
   })
 
@@ -148,7 +168,7 @@ describe('ManagementClient', () => {
   })
 
   it('removes stale role ids and assigns requested roles', async () => {
-    usersApi.getRoles.mockResolvedValue({
+    rolesApi.getAll.mockResolvedValue({
       data: [
         { id: 'rol_1', name: 'editor' },
         { id: 'rol_2', name: 'user_admin' }
@@ -159,6 +179,8 @@ describe('ManagementClient', () => {
 
     await setUserRoles('auth0|1', ['editor'])
 
+    expect(rolesApi.getAll).toHaveBeenCalledWith({ page: 0, per_page: 100 })
+    expect(usersApi.getRoles).not.toHaveBeenCalled()
     expect(usersApi.deleteRoles).toHaveBeenCalledWith(
       { id: 'auth0|1' },
       { roles: ['rol_2'] }
@@ -170,7 +192,7 @@ describe('ManagementClient', () => {
   })
 
   it('does not remove roles when every current role is requested', async () => {
-    usersApi.getRoles.mockResolvedValue({
+    rolesApi.getAll.mockResolvedValue({
       data: [{ id: 'rol_1', name: 'editor' }]
     })
     usersApi.assignRoles.mockResolvedValue(undefined)
@@ -185,7 +207,7 @@ describe('ManagementClient', () => {
   })
 
   it('skips malformed role entries and skips assignment when no role matches', async () => {
-    usersApi.getRoles.mockResolvedValue({
+    rolesApi.getAll.mockResolvedValue({
       data: [
         { id: 'rol_9', name: 'viewer' },
         { id: null, name: 'editor' },
@@ -215,5 +237,56 @@ describe('ManagementClient', () => {
       { id: 'auth0|1' },
       { user_metadata: metadata }
     )
+  })
+
+  it('migrates a passwordless user and records the migrated date', async () => {
+    usersApi.get.mockResolvedValue({
+      data: {
+        user_id: 'email|1',
+        email: 'climber@example.com',
+        user_metadata: {
+          uuid: 'area-1',
+          migrated: true,
+          migratedDate: '2024-01-01T00:00:00.000Z',
+          nick: 'climber'
+        }
+      }
+    })
+    usersApi.create.mockResolvedValue({ data: {} })
+    usersApi.update.mockResolvedValue({ data: {} })
+
+    await migratePasswordlessUser('email|1')
+
+    expect(usersApi.get).toHaveBeenCalledWith({ id: 'email|1' })
+    expect(usersApi.create).toHaveBeenCalledWith(expect.objectContaining({
+      connection: 'Username-Password-Authentication',
+      email: 'climber@example.com',
+      email_verified: true,
+      password: expect.any(String),
+      user_metadata: {
+        uuid: 'area-1',
+        nick: 'climber'
+      }
+    }))
+    expect(usersApi.update).toHaveBeenCalledWith(
+      { id: 'email|1' },
+      {
+        user_metadata: expect.objectContaining({
+          uuid: 'area-1',
+          nick: 'climber',
+          migrated: true,
+          migratedDate: expect.any(String)
+        })
+      }
+    )
+  })
+
+  it('rejects passwordless users missing email or metadata', async () => {
+    usersApi.get.mockResolvedValue({
+      data: { user_id: 'email|1', email: null, user_metadata: {} }
+    })
+
+    await expect(migratePasswordlessUser('email|1')).rejects.toThrow('Missing email/user_metadata in Auth0.')
+    expect(usersApi.create).not.toHaveBeenCalled()
   })
 })
