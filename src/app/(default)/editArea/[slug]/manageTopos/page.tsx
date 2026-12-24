@@ -11,15 +11,19 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug, 'cache-first')
-  if (pageDataForEdit == null || pageDataForEdit.area == null) {
-    return {}
-  }
+  try {
+    const pageDataForEdit = await getPageDataForEdit(params.slug)
+    if (pageDataForEdit == null || pageDataForEdit.area == null) {
+      return {}
+    }
 
-  const { area: { areaName } } = pageDataForEdit
-  const displayAreaName = decodeHtmlEntities(areaName)
-  return {
-    title: `Manage topos in area ${displayAreaName}`
+    const { area: { areaName } } = pageDataForEdit
+    const displayAreaName = decodeHtmlEntities(areaName)
+    return {
+      title: `Manage topos in area ${displayAreaName}`
+    }
+  } catch {
+    return {}
   }
 }
 
