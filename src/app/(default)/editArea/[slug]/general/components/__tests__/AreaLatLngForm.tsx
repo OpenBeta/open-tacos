@@ -10,7 +10,9 @@ jest.mock('next-auth/react', () => ({
 }))
 jest.mock('../../../../../../../js/graphql/Client.ts')
 jest.mock('../../../../../../../components/maps/CoordinatePickerMap.tsx', () => ({
-  CoordinatePickerMap: () => <div data-testid='coordinate-picker-map' />
+  CoordinatePickerMap: ({ currentAreaId }: { currentAreaId?: string }) => (
+    <div data-testid='coordinate-picker-map' data-current-area-id={currentAreaId} />
+  )
 }))
 
 const renderWithForm = (component: React.ReactElement): RenderResult => {
@@ -53,5 +55,6 @@ describe('AreaLatLngForm', () => {
     await waitFor(() => {
       expect(screen.getByTestId('coordinate-picker-map')).toBeInTheDocument()
     })
+    expect(screen.getByTestId('coordinate-picker-map')).toHaveAttribute('data-current-area-id', 'test-uuid')
   })
 })

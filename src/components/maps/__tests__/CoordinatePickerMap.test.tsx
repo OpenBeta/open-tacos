@@ -8,6 +8,8 @@ import { mapMockState, resetMapMockState } from '../../../tests/mapsMocks'
 const mockUseResponsive = jest.fn(() => ({ isMobile: false, isTablet: false, isDesktop: true }))
 
 jest.mock('react-map-gl/maplibre', () => jest.requireActual('../../../tests/mapsMocks').createMapMock())
+// OBCustomLayers imports Source/Layer from the base package path.
+jest.mock('react-map-gl', () => jest.requireActual('../../../tests/mapsMocks').createMapMock())
 jest.mock('next/dynamic', () => ({
   __esModule: true,
   default: () => () => <div data-testid='lazy-component' />
@@ -58,14 +60,17 @@ function FormValue (): JSX.Element {
   return <span data-testid='form-value'>{value ?? 'undefined'}</span>
 }
 
-function renderPicker (props: { latlngStr?: string, onCoordinateConfirmed?: jest.Mock } = {}): void {
+function renderPicker (props: { latlngStr?: string, onCoordinateConfirmed?: jest.Mock, currentAreaId?: string } = {}): void {
   const { onCoordinateConfirmed = jest.fn() } = props
   render(
     <FormWrapper latlngStr={props.latlngStr}>
-      <CoordinatePickerMap onCoordinateConfirmed={onCoordinateConfirmed} />
+      <CoordinatePickerMap onCoordinateConfirmed={onCoordinateConfirmed} currentAreaId={props.currentAreaId} />
     </FormWrapper>
   )
 }
+
+const latestLayer = (id: string): Record<string, any> | undefined =>
+  [...mapMockState.layers].reverse().find(layer => layer.id === id)
 
 describe('CoordinatePickerMap', () => {
   beforeEach(() => {
@@ -198,6 +203,50 @@ describe('CoordinatePickerMap', () => {
     })
     await waitFor(() => expect(screen.getAllByTestId('mock-marker')).toHaveLength(2))
     expect(screen.getByTestId('dialog-body')).toHaveTextContent('Coordinates: 37.90000, -119.60000')
+  })
+
+  it('shows nearby crags as a read-only reference layer', () => {
+    renderPicker({ latlngStr: '37.80000,-119.50000' })
+
+    expect(screen.getByTestId('source-crags')).toBeInTheDocument()
+    expect(latestLayer('crag-markers')?.layout.visibility).toBe('visible')
+    expect(latestLayer('crag-name-labels')?.layout.visibility).toBe('visible')
+    expect(latestLayer('area-boundaries')?.layout.visibility).toBe('none')
+    expect(latestLayer('area-background')?.layout.visibility).toBe('none')
+    expect(latestLayer('crag-markers')).not.toHaveProperty('filter')
+    expect(mapMockState.mapProps).not.toHaveProperty('interactiveLayerIds')
+  })
+
+  it('hides the area being edited from the reference layer', () => {
+    renderPicker({ latlngStr: '37.80000,-119.50000', currentAreaId: 'area-123' })
+
+    const expectedFilter = ['!=', ['get', 'id'], 'area-123']
+    expect(latestLayer('crag-markers')?.filter).toEqual(expectedFilter)
+    expect(latestLayer('crag-name-labels')?.filter).toEqual(expectedFilter)
+  })
+
+  it('still picks a coordinate when clicking on a reference crag', () => {
+    renderPicker({ latlngStr: '37.80000,-119.50000', currentAreaId: 'area-123' })
+
+    act(() => {
+      mapMockState.mapProps.onClick({
+        lngLat: { lng: -119.51, lat: 37.81 },
+        features: [{ layer: { id: 'crag-markers' }, properties: { id: 'nearby-boulder' } }]
+      })
+    })
+
+    expect(screen.getAllByTestId('mock-marker')).toHaveLength(2)
+    expect(screen.getByTestId('dialog-body')).toHaveTextContent('Coordinates: 37.81000, -119.51000')
+  })
+
+  it('matches reference label colors to the selected map style', async () => {
+    const user = userEvent.setup()
+    renderPicker({ latlngStr: '37.80000,-119.50000' })
+    expect(latestLayer('crag-name-labels')?.paint['text-halo-color']).toBe('#ffffff')
+
+    await user.click(screen.getByRole('button', { name: 'Emit Satellite Style' }))
+    expect(latestLayer('crag-name-labels')?.paint['text-color']).toBe('#ffffff')
+    expect(latestLayer('crag-name-labels')?.paint['text-halo-color']).toBe('#1a1a1a')
   })
 
   it('changes the map style when the layers selector emits', async () => {
