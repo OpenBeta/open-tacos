@@ -133,6 +133,25 @@ describe('map ui components', () => {
     expect(mapMockState.layers.find(layer => layer.id === 'crag-name-labels')?.paint['text-color'][3]).toBe('#0c4a6e')
   })
 
+  it('filters an excluded area out of crag layers only when requested', () => {
+    const { rerender } = render(<OBCustomLayers layersState={defaultLayers} mapType='light' />)
+    for (const layer of mapMockState.layers) {
+      expect(layer).not.toHaveProperty('filter')
+    }
+
+    mapMockState.layers = []
+    rerender(<OBCustomLayers layersState={defaultLayers} mapType='light' excludeAreaId='area-1' />)
+    const byId = (id: string): Record<string, any> | undefined => mapMockState.layers.find(layer => layer.id === id)
+    expect(byId('crag-markers')?.filter).toEqual(['!=', ['get', 'id'], 'area-1'])
+    expect(byId('crag-name-labels')?.filter).toEqual(['!=', ['get', 'id'], 'area-1'])
+    expect(byId('area-boundaries')).not.toHaveProperty('filter')
+    expect(byId('area-background')).not.toHaveProperty('filter')
+
+    mapMockState.layers = []
+    rerender(<OBCustomLayers layersState={defaultLayers} mapType='light' excludeAreaId='' />)
+    expect(byId('crag-markers')).not.toHaveProperty('filter')
+  })
+
   it('renders SelectedFeature only for crag features', () => {
     const base = {
       point: { x: 0, y: 0 },
