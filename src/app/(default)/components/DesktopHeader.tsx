@@ -1,4 +1,5 @@
 'use client'
+import { useNavigationLanguage } from '@/js/navigation/NavigationLanguage'
 import Link from 'next/link'
 import React from 'react'
 import { signIn, useSession } from 'next-auth/react'
@@ -12,10 +13,11 @@ import AuthenticatedProfileNavButton from '../../../components/AuthenticatedProf
 import googlePlay from '@/public/GetItOnGooglePlay_Badge_Web_color.png'
 
 export const DesktopHeader: React.FC = () => {
+  const { text, language } = useNavigationLanguage()
   const navListDefault: NavMenuItemProps[] = [
     {
       to: 'https://community.openbeta.io',
-      label: 'Forums'
+      label: text.forums
     },
     {
       to: process.env.NEXT_PUBLIC_DISCORD_INVITE ?? '',
@@ -23,20 +25,20 @@ export const DesktopHeader: React.FC = () => {
     },
     {
       to: 'https://opencollective.com/openbeta/contribute/t-shirt-31745',
-      label: 'T-shirts'
+      label: text.shirts
     },
     {
       to: '/about',
-      label: 'About us'
+      label: text.aboutUs
     },
 
     {
       to: '/partner-with-us',
-      label: 'Become a Partner'
+      label: text.partner
     },
     {
       to: 'https://docs.openbeta.io',
-      label: 'Docs'
+      label: text.docs
     }
   ]
 
@@ -54,7 +56,7 @@ export const DesktopHeader: React.FC = () => {
   topLevelNav.push(<GitHubStars key='github-stars' />)
 
   return (
-    <header className='hidden lg:block'>
+    <header lang={language} className='hidden lg:block'>
       <div className='my-2 flex flex-col items-center'>
         <div className='self-end flex items-center gap-6 py-2'>{topLevelNav}</div>
         <div className='flex items-center justify-between gap-6 w-full py-4'>
@@ -62,10 +64,10 @@ export const DesktopHeader: React.FC = () => {
             <Logo />
             <XSearchMinimal />
             <div className='text-base-300/50 font-thin text-xl'>|</div>
-            <Link href='/maps' className='text-sm flex items-center whitespace-nowrap hover:underline hover:decoration-1 font-semibold gap-2'><MapTrifold size={18} />Maps</Link>
+            <Link href='/maps' className='text-sm flex items-center whitespace-nowrap hover:underline hover:decoration-1 font-semibold gap-2'><MapTrifold size={18} />{text.maps}</Link>
             <MobileLink
               link='https://play.google.com/store/apps/details?id=io.openbeta'
-              description='Get it on Google Play'
+              description={text.play}
               image={googlePlay}
             />
           </div>
@@ -84,6 +86,7 @@ export const DesktopHeader: React.FC = () => {
 }
 
 const QuickLinks: React.FC = () => {
+  const { text } = useNavigationLanguage()
   return (
     <div className='flex items-center gap-8 py-3'>
       {[
@@ -94,27 +97,27 @@ const QuickLinks: React.FC = () => {
         },
         {
           href: '/area/1d33c773-e381-5b8a-a13f-3dfd7991732b/south-africa',
-          label: 'S.Africa',
+          label: text.southAfrica,
           icon: <LineSegments size={16} />
         },
         {
           href: '/area/2996145f-e1ba-5b56-9da8-30c64ccc3776/canada',
-          label: 'Canada',
+          label: text.canada,
           icon: <LineSegments size={16} />
         },
         {
           href: '/area/be9733db-21a2-53ec-86a2-3fb6fab552d9/germany',
-          label: 'Germany',
+          label: text.germany,
           icon: <LineSegments size={16} />
         },
         {
           href: '/area/1db1e8ba-a40e-587c-88a4-64f5ea814b8e/usa',
-          label: 'USA',
+          label: text.usa,
           icon: <LineSegments size={16} />
         },
         {
           href: '/a',
-          label: 'All',
+          label: text.all,
           icon: <Planet size={16} />
         }
       ].map(({ href, label, icon }) => (
@@ -133,9 +136,10 @@ const QuickLinks: React.FC = () => {
 }
 
 const SignupOrLogin: React.FC = () => {
+  const { text } = useNavigationLanguage()
   const { status } = useSession()
   if (status === 'loading') {
-    return (<button className='btn btn-disabled' disabled>Please wait...</button>)
+    return (<button className='btn btn-disabled' disabled>{text.wait}</button>)
   }
   if (status === 'authenticated') {
     return <AuthenticatedProfileNavButton isMobile={false} />
@@ -150,20 +154,22 @@ const SignupOrLogin: React.FC = () => {
 }
 
 export const LoginButton: React.FC = () => {
+  const { text } = useNavigationLanguage()
   return (
     <>
       <button className='btn btn-primary btn-outline' onClick={() => { void signIn() }}>
-        Login
+        {text.login}
       </button>
     </>
   )
 }
 
 export const SignupButton: React.FC = () => {
+  const { text } = useNavigationLanguage()
   return (
     <>
       <button className='btn btn-accent border-b-2 border-b-neutral' onClick={() => { void signIn('auth0', undefined, { screen_hint: 'signup' }) }}>
-        Sign up
+        {text.signup}
       </button>
     </>
   )
