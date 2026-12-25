@@ -1,3 +1,4 @@
+import { useNavigationLanguage } from '@/js/navigation/NavigationLanguage'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useSession, signIn, signOut } from 'next-auth/react'
@@ -16,6 +17,7 @@ interface ProfileNavButtonProps {
  * Render user dropdown menu if the user has logged in.  Return null otherwise.
  */
 export default function AuthenticatedProfileNavButton ({ isMobile = true }: ProfileNavButtonProps): JSX.Element | null {
+  const { text } = useNavigationLanguage()
   const router = useRouter()
   const { status } = useSession()
   const profileUrl = useMyProfileUrl()
@@ -35,20 +37,20 @@ export default function AuthenticatedProfileNavButton ({ isMobile = true }: Prof
           <DropdownTrigger asChild>
             <button className='btn btn-primary btn-solid no-animation border-2 shadow-md'>
               <UserCircleIcon size={24} weight='fill' className='text-accent' />
-              Profile
+              {text.profile}
             </button>
           </DropdownTrigger>
 
           <DropdownContent>
             <DropdownItem
               icon={<ChartBarIcon className='w-4 h-4' />}
-              text={<><span className='font-medium'>Dashboard </span><sup className='badge badge-sm badge-primary'>Beta</sup></>}
+              text={<><span className='font-medium'>{text.dashboard} </span><sup className='badge badge-sm badge-primary'>Beta</sup></>}
               onSelect={() => { void router.push(profileUrl) }}
             />
 
             <DropdownItem
               icon={<UserCircleIcon className='w-4 h-4' />}
-              text='Profile'
+              text={text.profile}
               onSelect={() => { void router.push(profileUrl) }}
             />
 
@@ -56,12 +58,12 @@ export default function AuthenticatedProfileNavButton ({ isMobile = true }: Prof
 
             <DropdownItem
               icon={<GearIcon className='w-4 h-4' />}
-              text='Account settings'
+              text={text.account}
               onSelect={() => { void router.push('/account/edit-profile') }}
             />
 
             <DropdownItem
-              text='Logout'
+              text={text.logout}
               className='font-semibold'
               onSelect={() => {
                 sessionStorage.setItem('editMode', 'false')
@@ -70,23 +72,23 @@ export default function AuthenticatedProfileNavButton ({ isMobile = true }: Prof
             />
             <DropdownSeparator />
 
-            <DropdownItem text='About' onSelect={() => { void router.push('/about') }} />
-            <DropdownItem text='Forums' onSelect={() => { void router.push('https://community.openbeta.io/') }} />
-            <DropdownItem text='Documentation' onSelect={() => { void router.push('https://docs.openbeta.io') }} />
+            <DropdownItem text={text.about} onSelect={() => { void router.push('/about') }} />
+            <DropdownItem text={text.forums} onSelect={() => { void router.push('https://community.openbeta.io/') }} />
+            <DropdownItem text={text.documentation} onSelect={() => { void router.push('https://docs.openbeta.io') }} />
             <DropdownItem text='Blog' onSelect={() => { void router.push('https://openbeta.io/blog') }} />
 
             <DropdownSeparator />
 
             <DropdownItem
               icon={<GiftIcon className='w-4 h-4' />}
-              text='Get your OpenBeta T-shirts'
+              text={text.buyShirts}
               className='text-accent'
               onSelect={() => { void router.push('https://opencollective.com/openbeta/contribute/t-shirt-31745') }}
             />
 
             <DropdownItem
               icon={<HandHeartIcon />}
-              text='Become a Partner'
+              text={text.partner}
               className='font-semibold'
               onSelect={() => { void router.push('/partner-with-us') }}
             />
@@ -100,7 +102,7 @@ export default function AuthenticatedProfileNavButton ({ isMobile = true }: Prof
             />
             <DropdownItem
               icon={<ChatCircleDotsIcon className='w-4 h-4' />}
-              text='Discord community'
+              text={text.discord}
               onSelect={() => { void router.push(DISCORD_INVITE_URL) }}
             />
           </DropdownContent>

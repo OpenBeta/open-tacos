@@ -2,6 +2,7 @@
 import { AutocompleteClassNames } from '@algolia/autocomplete-js'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/navigation'
+import { useNavigationLanguage } from '@/js/navigation/NavigationLanguage'
 import { Autocomplete2 } from './Autocomplete2'
 import { xsearchTypesense } from './sources'
 import { entityToUrl, OnSelectType } from './sources/TypesenseXSearchSources'
@@ -32,14 +33,15 @@ export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las V
 
 export function XSearchMinimal ({ placeholder = 'Try "Cat In the Hat" or "Las Vegas"' }: XSearchProps): JSX.Element {
   const openEntity = useOpenEntity()
+  const { text } = useNavigationLanguage()
   return (
     <Autocomplete2
       id={CUSTOM_CLASSES.root}
       placeholder={placeholder}
       open={false}
       label={
-        <button className='btn btn-outline btn-md rounded-full no-animation border-2 shadow-md'>
-          <MagnifyingGlassIcon className='w-5 h-5 stroke-2' /> <span className='hidden md:block text-xs md:pr-1.5'>Climb search</span>
+        <button className='btn btn-outline btn-md rounded-full no-animation border-2 shadow-md' aria-label={text.search}>
+          <MagnifyingGlassIcon className='w-5 h-5 stroke-2' /> <span className='hidden md:block text-xs md:pr-1.5'>{text.search}</span>
         </button>
       }
       getSources={async ({ query }) => {

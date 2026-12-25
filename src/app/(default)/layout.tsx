@@ -3,6 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import '@/public/fonts/fonts.css'
 import '../global.css'
+import { NavigationLanguageProvider } from '@/js/navigation/NavigationLanguage'
 import Header from './header'
 import { PageFooter } from './components/PageFooter'
 import { NextAuthProvider } from '@/components/auth/NextAuthProvider'
@@ -29,11 +30,13 @@ export default function DefaultLayout ({
 }): any {
   return (
     <NextAuthProvider>
-      <Header />
-      <div>
-        {children}
-      </div>
-      <PageFooter />
+      <NavigationLanguageProvider>
+        <Header />
+        <div>
+          {children}
+        </div>
+        <PageFooter />
+      </NavigationLanguageProvider>
       <ReactToastifyProvider />
       <BlockingAlertUploadingInProgress />
     </NextAuthProvider>
