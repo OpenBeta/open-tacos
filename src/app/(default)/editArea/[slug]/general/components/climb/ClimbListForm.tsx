@@ -4,10 +4,12 @@ import { AreaMetadataType, ClimbDisciplineRecord, ClimbType } from '@/js/types'
 import { disciplineTypeToDisplay } from '@/js/grades/util'
 import { decodeHtmlEntities, removeTypenameFromDisciplines, climbLeftRightIndexComparator, getClimbPageFriendlyUrl } from '@/js/utils'
 import Grade, { GradeContexts } from '@/js/grades/Grade'
+import { ClimbSortBy, sortClimbs } from '@/js/grades/climbSort'
 import { ClimbListMiniToolbar } from '../../../manageClimbs/components/ClimbListMiniToolbar'
 
-export const ClimbList: React.FC<{ gradeContext: GradeContexts, climbs: ClimbType[], areaMetadata: AreaMetadataType, editMode: boolean, routePageId?: string }> = ({ gradeContext, climbs, areaMetadata, editMode, routePageId }) => {
-  const sortedClimbs = [...climbs].sort(climbLeftRightIndexComparator)
+export const ClimbList: React.FC<{ gradeContext: GradeContexts, climbs: ClimbType[], areaMetadata: AreaMetadataType, editMode: boolean, routePageId?: string, sortBy?: ClimbSortBy }> = ({ gradeContext, climbs, areaMetadata, editMode, routePageId, sortBy = 'leftToRight' }) => {
+  const leftToRightClimbs = [...climbs].sort(climbLeftRightIndexComparator)
+  const sortedClimbs = sortClimbs(climbs, sortBy, gradeContext, areaMetadata.isBoulder)
   return (
     <div>
       {climbs.length === 0
@@ -18,7 +20,7 @@ export const ClimbList: React.FC<{ gradeContext: GradeContexts, climbs: ClimbTyp
           )
         : null}
       <ol className={routePageId === undefined ? clx(climbs.length < 5 ? 'block max-w-sm' : 'three-column-table', 'divide-y divide-base-200') : ''}>
-        {sortedClimbs.map((climb, index) => {
+        {sortedClimbs.map((climb) => {
           const isThisRoute = climb.id === routePageId
           return (
             <ClimbRow
@@ -26,7 +28,7 @@ export const ClimbList: React.FC<{ gradeContext: GradeContexts, climbs: ClimbTyp
               gradeContext={gradeContext}
               areaMetadata={areaMetadata}
               {...climb}
-              index={index + 1}
+              index={leftToRightClimbs.indexOf(climb) + 1} // always the left-to-right position
               editMode={editMode}
               isThisRoute={isThisRoute}
             />
