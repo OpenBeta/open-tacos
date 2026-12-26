@@ -6,7 +6,7 @@ import { Autocomplete2 } from './Autocomplete2'
 import { xsearchTypesense } from './sources'
 import { entityToUrl, OnSelectType } from './sources/TypesenseXSearchSources'
 import { AddNewButton } from './templates/ClimbResultXSearch'
-import { ReactNode } from 'react'
+import { ReactNode, type JSX } from 'react'
 interface XSearchProps {
   placeholder?: string
 }

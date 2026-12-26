@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react'
+import { useRef, useState, useCallback, type JSX } from 'react'
 import { PencilIcon, PencilSquareIcon, FolderPlusIcon, ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/router'
 

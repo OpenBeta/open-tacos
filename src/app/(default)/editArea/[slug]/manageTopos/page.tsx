@@ -12,7 +12,8 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
   try {
-    const pageDataForEdit = await getPageDataForEdit(params.slug)
+    const { slug } = await params
+    const pageDataForEdit = await getPageDataForEdit(slug)
     if (pageDataForEdit == null || pageDataForEdit.area == null) {
       return {}
     }
@@ -27,7 +28,8 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
   }
 }
 
-export default async function EditToposPage ({ params: { slug } }: DashboardPageProps): Promise<any> {
+export default async function EditToposPage ({ params }: DashboardPageProps): Promise<any> {
+  const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
     notFound()

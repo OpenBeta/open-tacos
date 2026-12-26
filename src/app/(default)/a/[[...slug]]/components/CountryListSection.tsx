@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, ChangeEventHandler, ChangeEvent, useMemo } from 'react'
+import { useState, useEffect, ChangeEventHandler, ChangeEvent, useMemo, type JSX } from 'react'
 import Fuse from 'fuse.js'
 import clx from 'classnames'
 import Link from 'next/link'

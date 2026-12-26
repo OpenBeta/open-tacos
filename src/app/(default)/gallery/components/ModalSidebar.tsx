@@ -1,5 +1,4 @@
 'use client'
-
 import Link from 'next/link'
 import { ArrowDownTrayIcon, CameraIcon } from '@heroicons/react/24/outline'
 import TagList from '@/components/media/TagList'
@@ -8,6 +7,8 @@ import { BaseUploader } from '@/components/media/BaseUploader'
 import { downloadPhoto } from '@/app/(default)/gallery/util/downloadPhoto'
 import type { MediaWithTags, TagTargetType } from '@/js/types'
 import type { GalleryData } from '@/app/(default)/gallery/util/galleryUtils'
+
+import type { JSX } from 'react'
 
 interface ModalSidebarProps {
   entityData: GalleryData

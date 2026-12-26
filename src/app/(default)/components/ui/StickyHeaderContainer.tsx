@@ -8,12 +8,12 @@ import clx from 'classnames'
  * Useful for wrapper nav bar.
  */
 export const StickyHeaderContainer: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const intersectionRef = useRef(null)
+  const intersectionRef = useRef<HTMLDivElement>(null)
   /**
    * Creating an intersection hook to be notified when div reaches become 'sticky'
    * aka reaches the top.
    */
-  const intersection = useIntersection(intersectionRef, {
+  const intersection = useIntersection(intersectionRef as React.RefObject<HTMLElement>, {
     root: null,
     rootMargin: '0px 0px -100% 0px'
   })

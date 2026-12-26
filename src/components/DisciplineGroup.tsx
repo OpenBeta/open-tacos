@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type JSX } from 'react'
 import { ClimbDisciplineRecord } from '../js/types'
 import TableView from './ui/TableView'
 import Toggle from './ui/Toggle'

@@ -6,6 +6,8 @@ import { xsearchTypesense } from './sources'
 import { CUSTOM_CLASSES, ResultContainer } from '../search/XSearch'
 import { OnSelectType } from '../search/sources/TypesenseXSearchSources'
 
+import type { JSX } from 'react'
+
 interface XSearchProps {
   label?: JSX.Element
   openSearch?: boolean

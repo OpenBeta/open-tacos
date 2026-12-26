@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Card from './Card'
 import RouteTypeChips from './RouteTypeChips'
 import RouteGradeChip from './RouteGradeChip'

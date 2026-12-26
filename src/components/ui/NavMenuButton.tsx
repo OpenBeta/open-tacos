@@ -1,5 +1,5 @@
 'use client'
-import React from 'react'
+import React, { type JSX } from 'react'
 import clz from 'classnames'
 import { Button, ButtonVariant } from './BaseButton'
 

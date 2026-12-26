@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import Image from 'next/image'
 import clx from 'classnames'
 import MediaCard from '../../../components/ui/MediaCard'
