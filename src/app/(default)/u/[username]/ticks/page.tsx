@@ -5,15 +5,11 @@ import { TickType } from '@/js/types'
 import { UserTicksContent } from './UserTicksContent'
 
 interface PageProps {
-  params: { username: string } | Promise<{ username: string }>
-}
-
-async function getParams (params: PageProps['params']): Promise<{ username: string }> {
-  return params instanceof Promise ? await params : params
+  params: Promise<{ username: string }>
 }
 
 export async function generateMetadata ({ params }: PageProps): Promise<Metadata> {
-  const { username } = await getParams(params)
+  const { username } = await params
 
   return {
     title: `${username}'s Ticks - OpenBeta`,
@@ -22,7 +18,7 @@ export async function generateMetadata ({ params }: PageProps): Promise<Metadata
 }
 
 export default async function UserTicksPage ({ params }: PageProps): Promise<React.JSX.Element> {
-  const { username } = await getParams(params)
+  const { username } = await params
 
   let ticks: TickType[] = []
   try {

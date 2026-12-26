@@ -1,8 +1,9 @@
 'use client'
-
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { MediaWithTags } from '@/js/types'
+
+import type { JSX } from 'react'
 
 interface ThumbnailStripProps {
   photos: MediaWithTags[]

@@ -1,6 +1,8 @@
 import { cragFiltersStore } from '../../js/stores'
 import { CountByDisciplineType } from '../../js/types'
 
+import type { JSX } from 'react'
+
 const DISCIPLINES = [
   'sport',
   'trad',

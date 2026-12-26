@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef, useState, type JSX } from 'react'
 
 interface Props { cont: string, maxLength: number }
 

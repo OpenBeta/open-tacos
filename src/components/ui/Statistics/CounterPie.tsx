@@ -1,5 +1,7 @@
 import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 
+import type { JSX } from 'react'
+
 export interface CounterPieProps {
   total: number
   forYou: number

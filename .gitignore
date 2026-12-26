@@ -87,3 +87,6 @@ content
 
 .lighthouseci
 .idea/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

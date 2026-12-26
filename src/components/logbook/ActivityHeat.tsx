@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, type JSX } from 'react'
 import { XAxis, YAxis, ZAxis, Tooltip, ScatterChart, Scatter } from 'recharts'
 import { groupBy } from 'underscore'
 import { getWeek, format, eachYearOfInterval, eachWeekOfInterval, addDays } from 'date-fns'
@@ -111,7 +111,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
     )
   }
 
-  const renderToolTip: React.FC<any> = ({ active, payload }) => {
+  const renderToolTip = ({ active, payload }: any): JSX.Element | null => {
     if (active === true && payload != null && payload.length > 0) {
       const dateStr = format(payload[0].payload.ts, 'PPPP')
       const count = payload?.[2]?.value ?? 0

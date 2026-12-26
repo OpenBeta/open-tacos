@@ -1,6 +1,8 @@
 import { CSS } from '@dnd-kit/utilities'
 import { useSortable } from '@dnd-kit/sortable'
 
+import type { JSX } from 'react'
+
 interface SortableItemProps {
   id: string
   children: JSX.Element

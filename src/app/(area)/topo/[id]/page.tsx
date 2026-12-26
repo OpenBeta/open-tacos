@@ -3,11 +3,14 @@ import { getArea } from '@/js/graphql/getArea'
 import { decodeHtmlEntities } from '@/js/utils'
 import { GalleryThumbnails } from './components/GalleryThumbnails'
 
+import type { JSX } from 'react'
+
 interface TopoPageParams {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
-export default async function TopoPage ({ params: { id } }: TopoPageParams): Promise<JSX.Element> {
+export default async function TopoPage ({ params }: TopoPageParams): Promise<JSX.Element> {
+  const { id } = await params
   const pageData = await getArea(id)
   if (pageData == null || pageData.area == null) {
     notFound()

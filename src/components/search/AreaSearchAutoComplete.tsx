@@ -4,6 +4,8 @@ import { Controller, useFormContext } from 'react-hook-form'
 import { Autocomplete } from './Autocomplete'
 import { searchAreas } from './sources/AreaSource'
 
+import type { JSX } from 'react'
+
 export interface QueryProps<T=any> {
   text: string
   data: T

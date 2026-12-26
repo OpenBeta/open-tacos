@@ -24,13 +24,14 @@ export const revalidate = 2592000 // 30 days
  * Climb page
  */
 export default async function Page ({ params }: PageWithCatchAllUuidProps): Promise<any> {
-  const climbId = parseUuidAsFirstParam({ params })
+  const resolvedParams = await params
+  const climbId = parseUuidAsFirstParam({ params: resolvedParams })
   const climb = await getClimbByIdRSC(climbId)
   if (climb == null) {
     notFound()
   }
 
-  const userProvidedSlug = getFriendlySlug(params.slug?.[1] ?? '')
+  const userProvidedSlug = getFriendlySlug(resolvedParams.slug?.[1] ?? '')
 
   const photoList = climb.media
 

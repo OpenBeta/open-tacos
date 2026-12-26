@@ -1,5 +1,7 @@
 import { DefaultPageContainer } from '@/app/(default)/components/ui/DefaultPageContainer'
 
+import type { JSX } from 'react'
+
 /**
  * Loading skeleton for /area/<id> page.
  */

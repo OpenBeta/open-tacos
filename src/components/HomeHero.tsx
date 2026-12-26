@@ -1,4 +1,5 @@
 import StatsPanel, { StatsPanelProps } from './ui/StatsPanel'
+import type { JSX } from 'react'
 interface HomeHeroProps {
   statsProps: StatsPanelProps
 }

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, type JSX } from 'react'
 
 interface TinyHistogramProps {
   /** There is no hard limit for the lenght of this data,

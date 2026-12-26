@@ -4,6 +4,8 @@ import TagList, { MobilePopupTagList } from './TagList'
 import { MediaWithTags } from '../../js/types'
 import { getUploadDateSummary } from '../../js/utils'
 
+import type { JSX } from 'react'
+
 const MOBILE_IMAGE_MAX = 914
 
 export interface MobileMediaCardProps {

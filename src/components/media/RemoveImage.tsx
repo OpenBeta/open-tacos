@@ -4,6 +4,8 @@ import { MediaWithTags } from '../../js/types'
 import AlertDialogue from '../ui/micro/AlertDialogue'
 import useMediaCmd from '../../js/hooks/useMediaCmd'
 
+import type { JSX } from 'react'
+
 interface RemoveImageProps {
   imageInfo: MediaWithTags
 }

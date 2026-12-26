@@ -1,7 +1,8 @@
 'use client'
-
 import { useRouter } from 'next/navigation'
 import type { MediaWithTags } from '@/js/types'
+
+import type { JSX } from 'react'
 
 interface PhotoNavButtonsProps {
   prevPhoto: MediaWithTags | null

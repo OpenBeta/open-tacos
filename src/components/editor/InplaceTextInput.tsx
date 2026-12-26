@@ -16,6 +16,8 @@ import { Placeholder } from './InplaceEditor'
 import { RulesType } from '../../js/types'
 import { EditorState, LexicalEditor } from 'lexical'
 
+import type { JSX } from 'react'
+
 interface EditorProps {
   initialValue?: string
   editable?: boolean

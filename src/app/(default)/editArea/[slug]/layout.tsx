@@ -15,9 +15,10 @@ export default async function EditAreaDashboardLayout ({
   children, params
 }: {
   children: React.ReactNode
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }): Promise<any> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug)
+  const { slug } = await params
+  const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
     return <div />
   }
@@ -40,7 +41,7 @@ export default async function EditAreaDashboardLayout ({
         </div>
         <div className='flex bg-base-200 flex-col lg:flex-row py-12'>
           <SidebarNav
-            slug={params.slug}
+            slug={slug}
             canAddAreas={!leaf}
             canAddClimbs={leaf}
             areaCount={subAreas.length}

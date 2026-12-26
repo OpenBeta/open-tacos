@@ -2,6 +2,8 @@ import { MediaWithTags } from '../../js/types'
 import UserMedia, { ImagePlaceholder } from './UserMedia'
 import { ProfileATag } from '../users/PublicProfile'
 
+import type { JSX } from 'react'
+
 interface MoreFromThisUserProps {
   loaded: boolean
   uid: string

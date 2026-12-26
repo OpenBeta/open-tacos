@@ -300,14 +300,16 @@ describe('app shell navigation', () => {
   })
 
   it('renders SeoTags defaults and custom metadata', () => {
-    const { container, rerender } = render(<SeoTags title='Climb Page' />)
-    expect(container.querySelector('meta[property="og:title"]')).toHaveAttribute('content', 'Climb Page')
-    expect(container.querySelector('meta[name="author"]')).toHaveAttribute('content', 'hello@openbeta.io')
-    expect(container.querySelector('meta[name="keywords"]')).toHaveAttribute(
+    // React 19 hoists <title>/<meta>/<link> tags to document.head wherever they're
+    // rendered in the tree, so assertions query document.head rather than container.
+    const { rerender } = render(<SeoTags title='Climb Page' />)
+    expect(document.head.querySelector('meta[property="og:title"]')).toHaveAttribute('content', 'Climb Page')
+    expect(document.head.querySelector('meta[name="author"]')).toHaveAttribute('content', 'hello@openbeta.io')
+    expect(document.head.querySelector('meta[name="keywords"]')).toHaveAttribute(
       'content',
       'rock climbing wiki, climbing api, climbing beta, climbing guidebooks, openbeta, open data'
     )
-    expect(container.querySelectorAll('meta[property="og:image"]')).toHaveLength(1)
+    expect(document.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(1)
 
     rerender(
       <SeoTags
@@ -318,11 +320,11 @@ describe('app shell navigation', () => {
         author='Jane Doe'
       />
     )
-    expect(container.querySelector('meta[name="description"]')).toHaveAttribute('content', 'Custom description')
-    expect(container.querySelector('meta[name="keywords"]')).toHaveAttribute('content', 'trad,sport')
-    expect(container.querySelector('meta[name="author"]')).toHaveAttribute('content', 'Jane Doe')
-    expect(container.querySelectorAll('meta[property="og:image"]')).toHaveLength(2)
-    expect(container.querySelectorAll('meta[name="twitter:image"]')).toHaveLength(2)
+    expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', 'Custom description')
+    expect(document.head.querySelector('meta[name="keywords"]')).toHaveAttribute('content', 'trad,sport')
+    expect(document.head.querySelector('meta[name="author"]')).toHaveAttribute('content', 'Jane Doe')
+    expect(document.head.querySelectorAll('meta[property="og:image"]')).toHaveLength(2)
+    expect(document.head.querySelectorAll('meta[name="twitter:image"]')).toHaveLength(2)
   })
 
   it('copies share URLs and resets copied state after timeout', () => {

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type JSX } from 'react'
 import { useIntersection } from 'react-use'
 import clx from 'classnames'
 
@@ -18,13 +18,13 @@ interface StickyBreadCrumbsProps {
  * More on intersecton observer: https://css-tricks.com/an-explanation-of-how-the-intersection-observer-watches/ for
  */
 export const StickyHeader = ({ isClimbPage = false, ancestors, pathTokens, formAction }: StickyBreadCrumbsProps): JSX.Element => {
-  const intersectionRef = useRef(null)
+  const intersectionRef = useRef<HTMLDivElement>(null)
 
   /**
    * Creating an intersection hook to be notified when div reaches become 'sticky'
    * aka reaches the top.
    */
-  const intersection = useIntersection(intersectionRef, {
+  const intersection = useIntersection(intersectionRef as React.RefObject<HTMLElement>, {
     root: null,
     rootMargin: '0px 0px -100% 0px'
   })

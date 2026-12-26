@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, type JSX } from 'react'
 import { Listbox, Transition } from '@headlessui/react'
 import { CheckIcon, ChevronUpDownIcon } from '@heroicons/react/24/outline'
 

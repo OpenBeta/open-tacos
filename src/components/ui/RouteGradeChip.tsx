@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import classNames from 'classnames'
 import { SafetyType } from '../../js/types'
 

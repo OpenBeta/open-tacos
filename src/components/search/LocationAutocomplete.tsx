@@ -4,6 +4,8 @@ import { Autocomplete } from './Autocomplete'
 import { PoiDoc, searchPoi } from './sources/PoiSource2'
 import { AutoCompleteDefaultProps, AutoCompleteFormControlProps } from './AreaSearchAutoComplete'
 
+import type { JSX } from 'react'
+
 /**
  * Location search widget (city, town, national park)
  */

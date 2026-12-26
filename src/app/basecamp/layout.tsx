@@ -1,6 +1,7 @@
 'use client'
-
 import { SessionProvider } from 'next-auth/react'
+
+import type { JSX } from 'react'
 
 export const dynamic = 'force-dynamic'
 

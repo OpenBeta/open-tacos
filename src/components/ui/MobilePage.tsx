@@ -1,6 +1,7 @@
 import { Dialog } from '@headlessui/react'
 import { ChevronLeftIcon } from '@heroicons/react/24/outline'
 import Bar from './Bar'
+import type { JSX } from 'react'
 interface MobilePageProps {
   isOpen: boolean
   onClose: () => void

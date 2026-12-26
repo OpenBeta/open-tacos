@@ -1,4 +1,4 @@
-import { MouseEventHandler, useEffect, useState } from 'react'
+import { MouseEventHandler, useEffect, useState, type JSX } from 'react'
 import Image from 'next/image'
 import { EllipsisHorizontalIcon } from '@heroicons/react/24/outline'
 import clx from 'classnames'

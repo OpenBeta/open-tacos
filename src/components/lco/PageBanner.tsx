@@ -3,6 +3,8 @@ import { HandHeart, ArrowUpRight, ArrowRight } from '@phosphor-icons/react/dist/
 import { OrganizationType } from '../../js/types'
 import { MobileDialog, DialogContent, DialogTrigger } from '../ui/MobileDialog'
 
+import type { JSX } from 'react'
+
 export interface LCOProfileType {
   /** Org unique id  */
   id: string

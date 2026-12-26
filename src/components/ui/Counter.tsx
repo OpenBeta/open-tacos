@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 export interface CounterProps {
   icon: JSX.Element | null
   counter: number

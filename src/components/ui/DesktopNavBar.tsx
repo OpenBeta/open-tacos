@@ -1,5 +1,6 @@
 import Bar from './Bar'
 import { ButtonVariant } from './BaseButton'
+import type { JSX } from 'react'
 export interface NavListItem {
   title: string | JSX.Element
   route?: string

@@ -1,7 +1,6 @@
 import React from 'react'
 import ''
 import { render } from '@testing-library/react'
-import renderer from 'react-test-renderer'
 import CounterPie from '../Statistics/CounterPie'
 
 const total = 18
@@ -31,8 +30,6 @@ test.skip('that there are 2 parts to the pie chart', async () => {
 it('renders correctly', () => {
   jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(96)
   jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(96)
-  const tree = renderer
-    .create(<div style={{ width: '100px', height: '100px' }}><CounterPie total={total} forYou={forYou} /></div>)
-    .toJSON()
-  expect(tree).toMatchSnapshot()
+  const { container } = render(<div style={{ width: '100px', height: '100px' }}><CounterPie total={total} forYou={forYou} /></div>)
+  expect(container.firstChild).toMatchSnapshot()
 })

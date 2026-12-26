@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react'
+import React, { ReactNode, type JSX } from 'react'
 import clz from 'classnames'
 
 import { getSummaryReport } from '@/js/graphql/opencollective'

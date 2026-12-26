@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Link from 'next/link'
 
 export const Button: React.FC<any> = ({ label, onClick, className }) => {

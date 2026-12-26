@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import { ClimbDiscipline } from '../../js/types'
 import Chip from './Chip'
 

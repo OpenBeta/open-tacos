@@ -1,6 +1,8 @@
 import Slider, { SliderProps } from 'rc-slider'
 import 'rc-slider/assets/index.css'
 
+import type { JSX } from 'react'
+
 export interface RangeSliderProps {
   onChange: Function
 }

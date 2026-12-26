@@ -1,9 +1,10 @@
 'use client'
-
 import nextDynamic from 'next/dynamic'
 import Layout from '@/components/layout'
 import SeoTags from '@/components/SeoTags'
 import { LinkButton } from '@/components/ui/Button'
+
+import type { JSX } from 'react'
 
 const DynamicOrganizations = nextDynamic(
   async () => await import('@/components/basecamp/Organizations'),

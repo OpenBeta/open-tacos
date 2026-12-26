@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, type JSX } from 'react'
 import FilterPopover, { MinMax } from '../../ui/FilterPopover'
 import BoulderRangeSlider, { BOULDER_DEFS } from '../../ui/BoulderRangeSlider'
 import { actions, cragFiltersStore } from '../../../js/stores'

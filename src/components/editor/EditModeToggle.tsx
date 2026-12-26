@@ -1,4 +1,4 @@
-import { useState, Dispatch, SetStateAction, useEffect } from 'react'
+import { useState, Dispatch, SetStateAction, useEffect, type JSX } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import clx from 'classnames'
 interface Props {
