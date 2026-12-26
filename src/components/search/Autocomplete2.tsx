@@ -1,5 +1,5 @@
 'use client'
-import React, { createElement, Fragment, ReactNode, useEffect, useRef, useState } from 'react'
+import React, { createElement, Fragment, ReactNode, useEffect, useRef, useState, type JSX } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { autocomplete, AutocompleteOptions, AutocompleteApi } from '@algolia/autocomplete-js'

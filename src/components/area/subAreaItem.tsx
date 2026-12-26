@@ -4,6 +4,8 @@ import useResponsive from '../../js/hooks/useResponsive'
 import { AreaType } from '../../js/types'
 import { decodeHtmlEntities, getSlug } from '../../js/utils'
 
+import type { JSX } from 'react'
+
 interface SubAreaItemProps {
   subArea: AreaType
   onFocus: (id: string) => void

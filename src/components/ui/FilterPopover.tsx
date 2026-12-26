@@ -1,5 +1,6 @@
 import LeanPopover, { ContentPanel } from './LeanPopver'
 import MobileFilterPopover, { MobileContentPanel } from './MobileFilterPopover'
+import type { JSX } from 'react'
 interface FilterPopoverProps {
   label: string
   shortHeader: string

@@ -1,5 +1,7 @@
 import { useController } from 'react-hook-form'
 
+import type { JSX } from 'react'
+
 interface Props {
   label: string
   name: string

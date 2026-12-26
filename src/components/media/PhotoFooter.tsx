@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import { useRouter } from 'next/navigation'
 import { Transition } from '@headlessui/react'
 import { UserCircleIcon, TagIcon } from '@heroicons/react/24/outline'

@@ -28,13 +28,14 @@ export const revalidate = 2592000 // 30 days
  * Area/crag page
  */
 export default async function Page ({ params }: PageWithCatchAllUuidProps): Promise<any> {
-  const areaUuid = parseUuidAsFirstParam({ params })
+  const resolvedParams = await params
+  const areaUuid = parseUuidAsFirstParam({ params: resolvedParams })
   const pageData = await getAreaPageRSC(areaUuid)
   if (pageData == null || pageData.area == null) {
     notFound()
   }
 
-  const userProvidedSlug = getFriendlySlug(params.slug?.[1] ?? '')
+  const userProvidedSlug = getFriendlySlug(resolvedParams.slug?.[1] ?? '')
 
   const { area, mediaTotalCount } = pageData
 
@@ -217,7 +218,7 @@ const AreaData: React.FC<{ areaName: string, lat: number, lng: number, authorMet
 
 // Page metadata
 export async function generateMetadata ({ params }: PageWithCatchAllUuidProps): Promise<Metadata> {
-  const areaUuid = parseUuidAsFirstParam({ params })
+  const areaUuid = parseUuidAsFirstParam({ params: await params })
   const area = await getAreaPageRSC(areaUuid, 'cache-first')
 
   if (area == null || area.area == null) {

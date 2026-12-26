@@ -1,5 +1,5 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, type JSX } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useRouter } from 'next/navigation'
 import { GraphQLError } from 'graphql'

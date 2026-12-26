@@ -1,6 +1,6 @@
 'use client'
 import Cookies from 'js-cookie'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type JSX } from 'react'
 import { SuppressButton } from './SuppressButton'
 
 export interface AppAlertProps {

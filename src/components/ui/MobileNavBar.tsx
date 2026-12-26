@@ -1,4 +1,5 @@
 import Bar from './Bar'
+import type { JSX } from 'react'
 interface MNavBarProps {
   branding: JSX.Element
   home: JSX.Element

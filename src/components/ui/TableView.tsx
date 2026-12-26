@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 interface SettingGroupProps {
   divider?: boolean
   children: React.ReactNode

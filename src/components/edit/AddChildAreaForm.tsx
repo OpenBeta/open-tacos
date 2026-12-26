@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, type JSX } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import Link from 'next/link'
 import clx from 'classnames'
@@ -164,7 +164,7 @@ interface Step2Props {
  * 3.  Return to the previous step and add another area
  */
 const Step2 = ({ areaId, areaName, onAddMore }: Step2Props): JSX.Element => {
-  const buttonRef = useRef<any>()
+  const buttonRef = useRef<any>(undefined)
   useEffect(() => {
     buttonRef.current?.focus()
   })

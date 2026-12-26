@@ -1,7 +1,7 @@
 import { Transition } from '@headlessui/react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 import cx from 'classnames'
-import React, { Fragment, ReactNode, useState } from 'react'
+import React, { Fragment, ReactNode, useState, type JSX } from 'react'
 
 interface Props {
   /** renderable button */

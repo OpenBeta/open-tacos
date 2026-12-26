@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, type JSX } from 'react'
 import { XIcon } from '@phosphor-icons/react'
 import { useBodyScrollLock } from '@/js/hooks/useBodyScrollLock'
 

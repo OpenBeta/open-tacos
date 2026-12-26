@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Link from 'next/link'
 import { X, PencilSimple, FilePlus, ArrowsDownUp } from '@phosphor-icons/react/dist/ssr'
 import { PlusIcon, MinusIcon, PencilIcon } from '@heroicons/react/24/outline'

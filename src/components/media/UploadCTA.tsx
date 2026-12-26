@@ -1,6 +1,8 @@
 import { CameraIcon } from '@heroicons/react/24/outline'
 import { BaseUploader } from './BaseUploader'
 
+import type { JSX } from 'react'
+
 /**
  * A photo upload Call-to-action button in user gallery.
  *

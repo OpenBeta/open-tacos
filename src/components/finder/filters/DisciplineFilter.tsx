@@ -1,7 +1,7 @@
 import FilterPopover from '../../ui/FilterPopover'
 import DisciplineGroup from '../../DisciplineGroup'
 import { actions, cragFiltersStore } from '../../../js/stores/index'
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type JSX } from 'react'
 import { ClimbDisciplineRecord } from '../../../js/types'
 
 interface DisciplineProps {

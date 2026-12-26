@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import type UserGalleryType from '../UserGallery'
@@ -63,15 +63,17 @@ describe('Image gallery', () => {
 
     useResponsiveMock.mockReturnValue({ isDesktop: true, isMobile: false, isTablet: false })
     usePermissionsHook.mockReturnValue({ isAuthorized: true, isAuthenticated: true })
-    render(
+    const { container } = render(
       <UserGallery
         uid={username}
         postId={null}
         userPublicPage={userProfile}
       />)
 
-    const images = await screen.findAllByRole('img')
-    expect(images.length).toBe(userMedia.mediaConnection.edges.length)
+    await waitFor(() => {
+      expect(container.querySelectorAll('img').length).toBe(userMedia.mediaConnection.edges.length)
+    })
+    const images = container.querySelectorAll<HTMLImageElement>('img')
 
     await user.click(images[0]) // click on the first image
 

@@ -3,6 +3,8 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { ClimbListPreview, findDeletedCandidates } from '../ClimbListPreview'
 import type { SummaryHTMLFormProps } from '../cragSummary'
 
+import type { JSX } from 'react'
+
 const initialClimbs: any[] = [
   {
     id: 'c1',

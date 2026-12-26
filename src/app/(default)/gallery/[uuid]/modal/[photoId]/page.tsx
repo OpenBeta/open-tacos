@@ -7,6 +7,8 @@ import { fetchGalleryData } from '@/app/(default)/gallery/util/galleryUtils'
 import type { GalleryPageProps } from '@/app/(default)/gallery/types'
 import { decodeHtmlEntities } from '@/js/utils'
 
+import type { JSX } from 'react'
+
 export default async function Modal ({ params, searchParams }: GalleryPageProps): Promise<JSX.Element | null> {
   const { uuid, photoId } = await params
   const { type: entityType = 'area' } = await searchParams

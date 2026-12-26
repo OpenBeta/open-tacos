@@ -12,6 +12,8 @@ import { BoulderingGradeInput, TradSportGradeInput } from '../form/GradeTextInpu
 import { LegacyFAInput, LEGACY_FA_FORM_VALIDATION_RULES } from '../form/LegacyFAInput'
 import { TotalLengthInput, CLIMB_LENGTH_FORM_VALIDATION_RULES } from '../form/TotalLengthInput'
 
+import type { JSX } from 'react'
+
 jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: () => null
 }))

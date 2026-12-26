@@ -2,6 +2,8 @@ import { userMediaStore } from '../../js/stores/media'
 import { ErrorAlert } from '../edit/alerts/Alerts'
 import { AlertAction } from '../ui/micro/AlertDialogue'
 
+import type { JSX } from 'react'
+
 interface PhotoUploadErrorMessageProps {
   photoUploadErrorMessage: string
 }

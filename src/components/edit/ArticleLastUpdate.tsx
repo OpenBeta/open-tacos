@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, FC } from 'react'
+import { useEffect, useState, FC, type JSX } from 'react'
 import Link from 'next/link'
 import { AuthorMetadata } from '../../js/types'
 import { getUploadDateSummary } from '../../js/utils'

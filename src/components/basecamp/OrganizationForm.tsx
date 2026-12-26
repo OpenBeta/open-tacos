@@ -15,6 +15,8 @@ import {
 import { toast } from 'react-toastify'
 import { MUUID_VALIDATION, conjoinedStringToArray } from './utils'
 
+import type { JSX } from 'react'
+
 const DISPLAY_NAME_FORM_VALIDATION_RULES: RulesType = {
   required: 'A display name is required.',
   minLength: {

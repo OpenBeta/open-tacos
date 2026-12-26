@@ -1,6 +1,8 @@
 import Footer from './Footer'
 import Header from './Header'
 
+import type { JSX } from 'react'
+
 interface LayoutProps {
   contentContainerClass?: string
   rootContainerClass?: string

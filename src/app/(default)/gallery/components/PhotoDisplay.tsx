@@ -2,6 +2,8 @@
 import Image from 'next/image'
 import { MediaWithTags } from '@/js/types'
 
+import type { JSX } from 'react'
+
 interface PhotoDisplayProps {
   photo: MediaWithTags
   name: string

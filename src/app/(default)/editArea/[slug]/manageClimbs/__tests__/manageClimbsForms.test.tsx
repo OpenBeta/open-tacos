@@ -10,6 +10,8 @@ import { GradeContexts } from '../../../../../../js/grades/Grade'
 import { defaultDisciplines } from '../../../../../../js/grades/util'
 import useUpdateClimbsCmd from '../../../../../../js/hooks/useUpdateClimbsCmd'
 
+import type { JSX } from 'react'
+
 jest.mock('../../../../../../js/graphql/Client', () => ({}))
 jest.mock('next-auth/react', () => ({
   useSession: jest.fn()

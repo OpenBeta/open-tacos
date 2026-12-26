@@ -83,7 +83,7 @@ describe('PoiSource2 searchPoi', () => {
 
     expect(source.getItemInputValue?.({ item } as any)).toBe('Paris, France')
     expect(source.templates?.noResults?.({ query: '' } as any)).toBe('No results')
-    const template = source.templates?.item?.({ item } as any) as React.ReactElement
+    const template = source.templates?.item?.({ item } as any) as React.ReactElement<any>
     render(template)
     expect(screen.getByText('Paris, France')).toBeInTheDocument()
 

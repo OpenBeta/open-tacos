@@ -1,6 +1,8 @@
 import { RegisterOptions, useFormContext, UseFormReturn } from 'react-hook-form'
 import clx from 'classnames'
 
+import type { JSX } from 'react'
+
 interface InputProps {
   label: string
   labelAlt?: string | React.ReactNode

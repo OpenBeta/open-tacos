@@ -8,9 +8,9 @@ jest.mock('recharts', () => {
   const actual = jest.requireActual('recharts')
   return {
     ...actual,
-    ResponsiveContainer: ({ children }: { children: React.ReactElement }) =>
+    ResponsiveContainer: ({ children }: { children: React.ReactElement<any> }) =>
       React.cloneElement(children, { width: 500, height: 300 }),
-    Tooltip: ({ content }: { content?: React.ReactElement }) =>
+    Tooltip: ({ content }: { content?: React.ReactElement<any> }) =>
       content != null
         ? React.cloneElement(content, {
           active: true,

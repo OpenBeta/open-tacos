@@ -1,5 +1,5 @@
 import { CheckBadgeIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline'
-import { ReactNode } from 'react'
+import { ReactNode, type JSX } from 'react'
 import { LeanAlert, AlertAction } from '../../ui/micro/AlertDialogue'
 
 export const SuccessAlert: React.FC<any> = ({ description, children }) => {

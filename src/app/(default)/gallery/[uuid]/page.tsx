@@ -6,6 +6,8 @@ import { fetchGalleryData } from '../util/galleryUtils'
 import GalleryModalOpener from '../components/GalleryModalOpener'
 import { decodeHtmlEntities } from '@/js/utils'
 
+import type { JSX } from 'react'
+
 export const revalidate = 3600 // Revalidate every hour
 
 interface GalleryPageProps {

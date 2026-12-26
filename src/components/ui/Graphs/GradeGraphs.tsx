@@ -2,6 +2,8 @@ import { CountByGroupType } from '../../../js/types'
 import { getScore, GradeScales, GradeScalesTypes } from '@openbeta/sandbag'
 import { peach, pink } from '../../colors'
 
+import type { JSX } from 'react'
+
 const vColor = peach
 const ydsColor = pink
 const ydsBucket = [

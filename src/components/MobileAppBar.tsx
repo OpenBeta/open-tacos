@@ -1,5 +1,5 @@
 'use client'
-import { MouseEventHandler } from 'react'
+import { MouseEventHandler, type JSX } from 'react'
 import Link from 'next/link'
 import { Popover } from '@headlessui/react'
 import { List, House as HouseIcon } from '@phosphor-icons/react/dist/ssr'

@@ -17,6 +17,8 @@ import { EditableClimbType } from '../crag/cragSummary'
 import type { GradeHelper } from '../../js/grades/Grade'
 import Tooltip from '../ui/Tooltip'
 
+import type { JSX } from 'react'
+
 interface EditorProps {
   /** true edit mode is active */
   editable?: boolean
