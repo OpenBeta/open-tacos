@@ -61,6 +61,17 @@ describe('grade display and discipline utilities', () => {
     expect(gradesToString(grades, disciplines, GradeContexts.US)).toBe('5.10a')
   })
 
+  it('renders grades for new and partial contexts', () => {
+    const sportDisciplines = { ...defaultDisciplines(), sport: true }
+    const boulderDisciplines = { ...defaultDisciplines(), bouldering: true }
+    const tradDisciplines = { ...defaultDisciplines(), trad: true }
+
+    expect(gradesToString({ brazilian_crux: 'V' }, sportDisciplines, GradeContexts.BRZ)).toBe('V')
+    expect(gradesToString({ norwegian: '7-' }, sportDisciplines, GradeContexts.NWG)).toBe('7-')
+    expect(gradesToString({ font: '6a' }, boulderDisciplines, GradeContexts.UK)).toBe('6a')
+    expect(gradesToString({ yds: '5.10a' }, tradDisciplines, GradeContexts.UK)).toBe('')
+  })
+
   it('returns an empty string for missing grades or unknown contexts', () => {
     const disciplines = { sport: true } as unknown as ClimbDisciplineRecord
 

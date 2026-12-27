@@ -140,12 +140,18 @@ export const FRAGMENT_CHANGE_HISTORY = gql`
             protection
           }
           grades {
+            ai
+            aid
+            brazilian_crux: brazilianCrux
+            ewbank
+            font
+            french
+            norwegian
+            saxon
             vscale
             yds
-            ewbank
-            french
-            font
             uiaa
+            wi
           }
           type {
             aid
