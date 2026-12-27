@@ -35,13 +35,16 @@ describe('manageAreas page', () => {
     await expect(generateMetadata({ params: { slug: 'slug-1' } })).resolves.toEqual({
       title: 'Manage child areas in Yosemite'
     })
-    expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1', 'cache-first')
+    expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
     await expect(generateMetadata({ params: { slug: 'slug-2' } })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
     await expect(generateMetadata({ params: { slug: 'slug-3' } })).resolves.toEqual({})
+
+    mockedGetPageDataForEdit.mockRejectedValueOnce(new Error('API timeout'))
+    await expect(generateMetadata({ params: { slug: 'slug-4' } })).resolves.toEqual({})
   })
 
   it('renders sort areas form for non-leaf and leaf areas', async () => {

@@ -64,13 +64,16 @@ describe('manageClimbs page', () => {
     await expect(generateMetadata({ params: { slug: 'slug-1' } })).resolves.toEqual({
       title: 'Manage climbs in area Yosemite'
     })
-    expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1', 'cache-first')
+    expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
     await expect(generateMetadata({ params: { slug: 'slug-2' } })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
     await expect(generateMetadata({ params: { slug: 'slug-3' } })).resolves.toEqual({})
+
+    mockedGetPageDataForEdit.mockRejectedValueOnce(new Error('API timeout'))
+    await expect(generateMetadata({ params: { slug: 'slug-4' } })).resolves.toEqual({})
   })
 
   it('renders sort, climb list and add climb sections for leaf areas', async () => {
