@@ -7,6 +7,7 @@ import { lastDayOfMonth, format } from 'date-fns'
 import { linearRegression, linearRegressionLine, minSorted, maxSorted, medianSorted } from 'simple-statistics'
 
 import { TickType } from '../../js/types'
+import { isDatedTick, type DatedTick } from '../../js/tickDate'
 import { ydsScale, vScale, tickFormatScoreToYdsVscale } from './DifficultyPyramid'
 
 export interface OverviewChartProps {
@@ -19,7 +20,10 @@ export interface OverviewChartProps {
 const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
   if (tickList == null || tickList.length < 1) return null
 
-  const agg = groupBy(tickList, getYearMonthFromDate)
+  const datedList = tickList.filter(isDatedTick)
+  if (datedList.length < 1) return null
+
+  const agg = groupBy(datedList, getYearMonthFromDate)
 
   const xyRegressionData: number[][] = []
 
@@ -141,7 +145,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
 
 export default OverviewChart
 
-const getYearMonthFromDate = (tick: TickType): number => lastDayOfMonth(tick.dateClimbed).getTime()
+const getYearMonthFromDate = (tick: DatedTick): number => lastDayOfMonth(tick.dateClimbed).getTime()
 
 const xAxisFormatter = (data: any): any => {
   return format(data, 'MMM yy')

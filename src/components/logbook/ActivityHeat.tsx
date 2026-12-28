@@ -5,7 +5,7 @@ import { getWeek, format, eachYearOfInterval, eachWeekOfInterval, addDays } from
 import classNames from 'classnames'
 
 import { ChartsSectionProps } from './ChartsSection'
-import { TickType } from '../../js/types'
+import { isDatedTick, sortTicksByDateAsc, type DatedTick } from '../../js/tickDate'
 import { ScatterPointItem } from 'recharts/types/cartesian/Scatter'
 
 interface DataProps {
@@ -46,20 +46,23 @@ type ScatterPointProps = Pick<DataProps, 'z'> & ScatterPointItem & {
  * Show a year of activities in a calendar-like grid.
  */
 const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
-  if (tickList == null) return null
+  if (tickList == null || tickList.length === 0) return null
+
+  const datedList = sortTicksByDateAsc(tickList).filter(isDatedTick)
+  if (datedList.length === 0) return null
 
   const years = eachYearOfInterval({
-    start: new Date(tickList[0].dateClimbed),
-    end: new Date(tickList[tickList.length - 1].dateClimbed)
+    start: new Date(datedList[0].dateClimbed),
+    end: new Date(datedList[datedList.length - 1].dateClimbed)
   })
 
   const [currentYear, setYear] = useState(years[years.length - 1].getFullYear())
 
   const aggByYear = useMemo(() => {
-    return groupBy(tickList, getYearFromTick)
-  }, [tickList])
+    return groupBy(datedList, getYearFromTick)
+  }, [datedList])
 
-  const ticksForSelectedYear = aggByYear[currentYear]
+  const ticksForSelectedYear = aggByYear[currentYear] ?? []
 
   const currentTicksAggByWeek = groupBy(ticksForSelectedYear, getWeekNumberFromTick)
 
@@ -187,11 +190,11 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
 
 export default ActivityHeat
 
-const getYearFromTick = (tick: TickType): number => new Date(tick.dateClimbed).getFullYear()
+const getYearFromTick = (tick: DatedTick): number => new Date(tick.dateClimbed).getFullYear()
 
-const getWeekNumberFromTick = (tick: TickType): number => getWeek(tick.dateClimbed, { weekStartsOn: 1 })
+const getWeekNumberFromTick = (tick: DatedTick): number => getWeek(tick.dateClimbed, { weekStartsOn: 1 })
 
-const getDayOfWeekFromTick = (tick: TickType): number => (new Date(tick.dateClimbed)).getDay()
+const getDayOfWeekFromTick = (tick: DatedTick): number => (new Date(tick.dateClimbed)).getDay()
 
 const DAYS_OF_WEEK = new Map<number, string>()
 DAYS_OF_WEEK.set(1, 'Mon')

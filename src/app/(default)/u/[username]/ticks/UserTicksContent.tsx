@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { TickType } from '@/js/types'
+import { formatTickDate, isValidTickDate, sortTicksByDateDesc } from '@/js/tickDate'
 import { decodeHtmlEntities } from '@/js/utils'
 import ImportFromMtnProj from '@/components/users/ImportFromMtnProj'
 import { ChartsSectionProps } from '@/components/logbook/ChartsSection'
@@ -26,14 +27,14 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
 
     const uniqueStyles = new Set(ticks.map(t => t.style).filter(Boolean))
     const uniqueAttemptTypes = new Set(ticks.map(t => t.attemptType).filter(Boolean))
-    const sortedByDate = [...ticks].sort((a, b) => b.dateClimbed - a.dateClimbed)
-    const latestTick = sortedByDate[0]
+    const sortedByDate = sortTicksByDateDesc(ticks)
+    const latestTick = sortedByDate.find(t => isValidTickDate(t.dateClimbed))
 
     return {
       total: ticks.length,
       styles: Array.from(uniqueStyles),
       attemptTypes: Array.from(uniqueAttemptTypes),
-      latestDate: latestTick != null ? new Date(latestTick.dateClimbed).toLocaleDateString() : null
+      latestDate: latestTick != null ? formatTickDate(latestTick.dateClimbed) : null
     }
   }, [ticks])
 
@@ -48,7 +49,7 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
       filtered = filtered.filter(t => t.attemptType === filterAttemptType)
     }
 
-    return filtered.sort((a, b) => b.dateClimbed - a.dateClimbed)
+    return sortTicksByDateDesc(filtered)
   }, [ticks, filterStyle, filterAttemptType])
 
   const totalPages = Math.ceil(filteredTicks.length / PAGE_SIZE)
@@ -253,7 +254,7 @@ function TickCard ({ tick }: { tick: TickType }): React.JSX.Element {
 
         <div className='text-xs text-base-content/60 flex items-center gap-1'>
           <CalendarIcon className='w-3.5 h-3.5' />
-          {new Date(dateClimbed).toLocaleDateString()}
+          {formatTickDate(dateClimbed)}
         </div>
       </div>
     </Link>
@@ -280,7 +281,7 @@ function TickRow ({ tick }: { tick: TickType }): React.JSX.Element {
         {attemptType != null && attemptType !== '' && <div className='badge badge-success badge-outline badge-sm'>{attemptType}</div>}
       </td>
       <td className='text-sm text-base-content/70'>
-        {new Date(dateClimbed).toLocaleDateString()}
+        {formatTickDate(dateClimbed)}
       </td>
     </tr>
   )

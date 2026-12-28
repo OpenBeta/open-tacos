@@ -1,16 +1,18 @@
 import { groupBy } from 'underscore'
 import { formatDistanceToNowStrict, format, endOfDay, differenceInCalendarDays } from 'date-fns'
 import { TickType } from '../../js/types'
+import { isDatedTick, sortTicksByDateAsc, type DatedTick } from '../../js/tickDate'
 
 const Stats: React.FC<{ tickList: TickType[] }> = ({ tickList }) => {
-  const sortedList = tickList
+  const datedList = sortTicksByDateAsc(tickList).filter(isDatedTick)
   const total = tickList.length
-  const totalTime = formatDistanceToNowStrict(sortedList[0].dateClimbed)
+  const earliestDate = datedList[0]?.dateClimbed
+  const totalTime = earliestDate != null ? formatDistanceToNowStrict(earliestDate) : null
 
-  const dayMap = groupBy(sortedList, getEndOfDay)
+  const dayMap = groupBy(datedList, getEndOfDay)
   const climbingDays = Object.keys(dayMap).length
 
-  const longestStreak = calculateLongestStreak(sortedList)
+  const longestStreak = calculateLongestStreak(datedList)
   return (
     <div className='stats stats-vertical lg:stats-horizontal shadow my-12 mx-4 lg:mx-16'>
 
@@ -23,8 +25,8 @@ const Stats: React.FC<{ tickList: TickType[] }> = ({ tickList }) => {
 
       <div className='stat place-items-center'>
         <div className='stat-title'>Time</div>
-        <div className='stat-value'>{totalTime}</div>
-        <div className='stat-desc'>since {format(sortedList[0].dateClimbed, 'MMMM dd, yyyy')} </div>
+        <div className='stat-value'>{totalTime ?? '—'}</div>
+        <div className='stat-desc'>{earliestDate != null ? `since ${format(earliestDate, 'MMMM dd, yyyy')}` : '\u00A0'} </div>
       </div>
 
       <div className='stat place-items-center'>
@@ -44,11 +46,12 @@ const Stats: React.FC<{ tickList: TickType[] }> = ({ tickList }) => {
 
 export default Stats
 
-const getEndOfDay = (entry: TickType): number => endOfDay(entry.dateClimbed).getTime()
+const getEndOfDay = (entry: DatedTick): number => endOfDay(entry.dateClimbed).getTime()
 
 export const calculateLongestStreak = (sortedList: TickType[]): number | null => {
-  if (sortedList.length === 0) return null
-  const climbingDays = Array.from(new Set(sortedList.map(getEndOfDay)))
+  const datedList = sortedList.filter(isDatedTick)
+  if (datedList.length === 0) return null
+  const climbingDays = Array.from(new Set(datedList.map(getEndOfDay)))
     .sort((a, b) => a - b)
   let longestStreak = 1
   let currentStreak = 1
