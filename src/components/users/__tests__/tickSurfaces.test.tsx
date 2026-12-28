@@ -158,7 +158,7 @@ describe('user tick surfaces', () => {
     const styleSelect = screen.getByLabelText<HTMLSelectElement>('Style')
     const styleValues = Array.from(styleSelect.options).map(option => option.value)
     expect(styleValues).toEqual(expect.arrayContaining(['Lead', 'Follow', 'Boulder', 'TR', 'Aid', 'Solo']))
-    expect(screen.getByText('Date Climbed')).toBeInTheDocument()
+    expect(screen.getByText(/Date Climbed/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit Tick' })).toBeInTheDocument()
 
     const attemptSelect = (): HTMLSelectElement => screen.getByLabelText<HTMLSelectElement>('Attempt Type')
@@ -212,7 +212,7 @@ describe('user tick surfaces', () => {
     )
 
     fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Great route' } })
-    fireEvent.change(screen.getByLabelText('Date Climbed'), { target: { value: '2024-05-06' } })
+    fireEvent.change(screen.getByLabelText(/Date Climbed/), { target: { value: '2024-05-06' } })
     fireEvent.click(screen.getByRole('button', { name: 'Submit Tick' }))
 
     await waitFor(() => {
@@ -235,6 +235,38 @@ describe('user tick surfaces', () => {
       expect(setTicks).toHaveBeenCalledWith([existing, { _id: 'new-tick', name: 'Route' }])
     })
     expect(screen.getByLabelText('Notes')).toHaveValue('')
+  })
+
+  it('submits an undated tick when the date is cleared', async () => {
+    const setOpen = jest.fn()
+    render(
+      <TickForm
+        open
+        setOpen={setOpen}
+        setTicks={jest.fn()}
+        ticks={[]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.12a'
+        climbType={{ sport: true }}
+      />
+    )
+
+    fireEvent.change(screen.getByLabelText(/Date Climbed/), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Tick' }))
+
+    await waitFor(() => {
+      expect(mockMutationFns.addTick).toHaveBeenCalledWith({
+        variables: {
+          input: expect.objectContaining({
+            name: 'Regular Route',
+            dateClimbed: null
+          })
+        }
+      })
+    })
+    await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false))
   })
 
   it('defaults boulder ticks to Send and keeps Send after submitting/resetting', async () => {
@@ -378,6 +410,39 @@ describe('user tick surfaces', () => {
     fireEvent.click(screen.getByTestId('alert-confirm'))
     await waitFor(() => expect(mockMutationFns.deleteTick).toHaveBeenCalledTimes(2))
     expect(setTicks).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders TickCard without a date', () => {
+    render(
+      <TickCard
+        tickId='tick-0'
+        ticks={[]}
+        setTicks={jest.fn()}
+        dateClimbed={null}
+        notes='Unknown day'
+        style='Lead'
+        attemptType='Send'
+      />
+    )
+    expect(screen.getByText('No date')).toBeInTheDocument()
+  })
+
+  it('handles undated ticks in UserTicksContent', () => {
+    const mixed = [
+      makeTick(0, { dateClimbed: null }),
+      makeTick(1, { dateClimbed: 1700000000000 }),
+      makeTick(2, { dateClimbed: null })
+    ]
+    const { unmount } = render(<UserTicksContent username='alice' ticks={mixed} />)
+    expect(screen.getByText('3 total ticks')).toBeInTheDocument()
+    expect(screen.getByText(/Last tick:/)).toBeInTheDocument()
+    expect(screen.getAllByText('No date').length).toBeGreaterThan(0)
+    unmount()
+
+    render(<UserTicksContent username='bob' ticks={[makeTick(3, { dateClimbed: null })]} />)
+    expect(screen.getByText('1 total ticks')).toBeInTheDocument()
+    expect(screen.queryByText(/Last tick:/)).not.toBeInTheDocument()
+    expect(screen.getAllByText('No date').length).toBeGreaterThan(0)
   })
 
   it('renders UserTicksContent filters, views, pagination and empty state', async () => {

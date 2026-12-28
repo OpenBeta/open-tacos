@@ -29,6 +29,9 @@ describe('calculateLongestStreak', () => {
       makeTick('4', atNoon(2026, 11, 14))
     ]
     expect(calculateLongestStreak(threeDayStreak)).toBe(3)
+
+    const undated = { _id: 'undated', dateClimbed: null } as unknown as TickType
+    expect(calculateLongestStreak([...twoDayStreak, undated])).toBe(2)
   })
 })
 
@@ -57,5 +60,27 @@ describe('Stats', () => {
     const values = Array.from(container.querySelectorAll('.stat-value'))
       .map(element => element.textContent)
     expect(values).toEqual(['3', '5 days', '3', '2'])
+  })
+
+  it('counts undated ticks in total but omits them from time and streak stats', () => {
+    const undated = { _id: 'undated', dateClimbed: null } as unknown as TickType
+    const ticks = [
+      makeTick('1', atNoon(2026, 11, 10)),
+      makeTick('2', atNoon(2026, 11, 11)),
+      undated
+    ]
+
+    const { container } = render(<Stats tickList={ticks} />)
+    const values = Array.from(container.querySelectorAll('.stat-value'))
+      .map(element => element.textContent)
+    expect(values).toEqual(['3', '5 days', '2', '2'])
+  })
+
+  it('renders safely when no ticks have dates', () => {
+    const undated = { _id: 'undated', dateClimbed: null } as unknown as TickType
+    const { container } = render(<Stats tickList={[undated]} />)
+    const values = Array.from(container.querySelectorAll('.stat-value'))
+      .map(element => element.textContent)
+    expect(values).toEqual(['1', '—', '0', ''])
   })
 })

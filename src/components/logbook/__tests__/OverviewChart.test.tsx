@@ -51,10 +51,18 @@ describe('OverviewChart', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
+  it('renders nothing when no ticks have valid dates', () => {
+    const undated = [{ _id: 'undated', dateClimbed: null }] as unknown as TickType[]
+    const { container } = render(<OverviewChart tickList={undated} />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
   it('renders the climb history chart and tooltip for mixed route/boulder ticks', () => {
     const ticks = [
       makeTick('1', new Date(2026, 0, 15, 12), '5.10a'),
       makeTick('2', new Date(2026, 0, 20, 12), '5.11a'),
+      { _id: 'undated', dateClimbed: null, grade: 'V1' } as unknown as TickType,
       makeTick('3', new Date(2026, 2, 10, 12), 'V3')
     ]
 

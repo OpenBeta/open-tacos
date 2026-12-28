@@ -3,6 +3,7 @@ import { Dialog, Transition } from '@headlessui/react'
 import { useMutation } from '@apollo/client'
 import { useSession } from 'next-auth/react'
 import { TickType } from '@/js/types'
+import { parseTickDateInput } from '@/js/tickDate'
 import Tooltip from '../ui/Tooltip'
 import { graphqlClient } from '@/js/graphql/Client'
 import { MUTATION_ADD_TICK } from '@/js/graphql/gql/fragments'
@@ -165,7 +166,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
       userId: session.data?.user.metadata.uuid,
       style: style.name === '\u00A0' ? undefined : style.name,
       attemptType: attemptType.name === '\u00A0' ? undefined : attemptType.name,
-      dateClimbed: new Date(Date.parse(`${dateClimbed}T00:00:00`)), // Date.parse without timezone converts dateClimbed into local timezone.
+      dateClimbed: parseTickDateInput(dateClimbed), // Date.parse without timezone converts dateClimbed into local timezone.
       grade,
       source: 'OB' // source manually set as Open Beta
     }
