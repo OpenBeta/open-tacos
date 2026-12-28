@@ -1,6 +1,7 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import React, { useState } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import clz from 'classnames'
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline'
 
@@ -17,6 +18,7 @@ export const TagsLeaderboard: React.FC<TagsLeaderboardProps> = ({
   tagsLeaderboard,
   initialLimit = DEFAULT_LIMIT
 }) => {
+  const t = useTranslations()
   const [isExpanded, setIsExpanded] = useState(false)
   const users = tagsLeaderboard?.allTime?.byUsers ?? []
   const hasMore = users.length > initialLimit
@@ -24,7 +26,7 @@ export const TagsLeaderboard: React.FC<TagsLeaderboardProps> = ({
 
   return (
     <section className='break-inside-avoid-column break-inside-avoid relative block border-4 p-4 border-black rounded-box mt-4 lg:mb-4'>
-      <h2>Tags Leaderboard</h2>
+      <h2>{t('Home.leaderboard')}</h2>
       <div className='grid grid-cols-6 gap-2 items-center'>
         {displayedUsers.map((user, index) => (
           <LeaderboardRow key={user.userUuid !== '' ? user.userUuid : `${index}`} value={user} index={index} />
@@ -41,13 +43,13 @@ export const TagsLeaderboard: React.FC<TagsLeaderboardProps> = ({
             {isExpanded
               ? (
                 <>
-                  Show top {initialLimit}
+                  {t('Home.showTop', { count: initialLimit })}
                   <ChevronUpIcon className='w-4 h-4' />
                 </>
                 )
               : (
                 <>
-                  Show all ({users.length})
+                  {t('Home.showAllTags', { count: users.length })}
                   <ChevronDownIcon className='w-4 h-4' />
                 </>
                 )}

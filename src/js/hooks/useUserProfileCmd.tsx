@@ -1,4 +1,3 @@
-import { toast } from 'react-toastify'
 import AwesomeDebouncePromise from 'awesome-debounce-promise'
 
 import { graphqlClient } from '../graphql/Client'
@@ -41,9 +40,10 @@ interface ReturnType {
 
 interface UseUserProfileCmdProps {
   accessToken?: string
+  onLookupError?: () => void
 }
 
-export default function useUserProfileCmd ({ accessToken = '' }: UseUserProfileCmdProps): ReturnType {
+export default function useUserProfileCmd ({ accessToken = '', onLookupError }: UseUserProfileCmdProps): ReturnType {
   const getUsernameById = async (input: GetUsernameByIdInput): Promise<Username | null> => {
     try {
       const res = await graphqlClient.query<{ getUsername?: Username }, GetUsernameByIdInput>({
@@ -55,7 +55,7 @@ export default function useUserProfileCmd ({ accessToken = '' }: UseUserProfileC
       })
       return res.data?.getUsername ?? null
     } catch (e) {
-      toast.error('Unexpected error.  If the problem persists please notify support@openbeta.io.')
+      onLookupError?.()
       return null
     }
   }

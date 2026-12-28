@@ -6,15 +6,15 @@ import Home, { generateMetadata as homeMetadata } from '../page'
 import AboutPage, { generateMetadata as aboutMetadata } from '../about/page'
 import LoginPage from '../login/page'
 import PulsePage from '../pulse/page'
-import ChangeUsernamePage, { metadata as changeUsernameMetadata } from '../account/change-username/page'
-import EditProfilePage, { metadata as editProfileMetadata } from '../account/edit-profile/page'
-import EditPage, { metadata as editMetadata, revalidate as editRevalidate } from '../edit/page'
-import UsersPage from '../../basecamp/users/page'
-import OrganizationsPage from '../../basecamp/organizations/page'
+import ChangeUsernamePage, { generateMetadata as changeUsernameMetadata } from '../account/change-username/page'
+import EditProfilePage, { generateMetadata as editProfileMetadata } from '../account/edit-profile/page'
+import EditPage, { generateMetadata as editMetadata, revalidate as editRevalidate } from '../edit/page'
+import UsersPage, { generateMetadata as usersMetadata } from '../../basecamp/users/page'
+import OrganizationsPage, { generateMetadata as organizationsMetadata } from '../../basecamp/organizations/page'
 import BasecampLayout, { dynamic as basecampDynamic } from '../../basecamp/layout'
 import TopoPage from '../../(area)/topo/[id]/page'
 import { GalleryThumbnails } from '../../(area)/topo/[id]/components/GalleryThumbnails'
-import NotFound, { metadata as notFoundMetadata } from '../../not-found'
+import NotFound, { generateMetadata as notFoundMetadata } from '../../not-found'
 import sitemap from '../../../sitemap'
 import { getSummaryReport } from '../../../../js/graphql/opencollective'
 import { getTagsLeaderboard } from '../../../../js/graphql/pulse'
@@ -83,10 +83,6 @@ jest.mock('../../../../components/users/account/AccountLayout', () => ({
 jest.mock('../../../../components/layout', () => ({
   __esModule: true,
   default: ({ children }: any) => <div data-testid='basecamp-layout'>{children}</div>
-}))
-jest.mock('../../../../components/SeoTags', () => ({
-  __esModule: true,
-  default: ({ title }: any) => <div data-testid='seo-tags'>{title}</div>
 }))
 jest.mock('../../../../components/ui/Button', () => ({
   LinkButton: ({ href, children, buttonProps }: any) => (
@@ -205,14 +201,14 @@ describe('remaining app routes and pages', () => {
   })
 
   it('renders account pages and edit page history', async () => {
-    expect(changeUsernameMetadata.title).toBe('Change username')
-    expect(editProfileMetadata.title).toBe('Edit profile')
+    expect((await changeUsernameMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('Change username')
+    expect((await editProfileMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('Edit profile')
     const { rerender } = render(<ChangeUsernamePage />)
     expect(screen.getByTestId('account-layout')).toContainElement(screen.getByTestId('username-change-form'))
     rerender(<EditProfilePage />)
     expect(screen.getByTestId('account-layout')).toContainElement(screen.getByTestId('update-profile-form'))
 
-    expect(editMetadata.title).toBe('Contribute to OpenBeta')
+    expect((await editMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('Contribute to OpenBeta')
     expect(editRevalidate).toBe(1800)
     const editElement = await EditPage()
     render(editElement)
@@ -221,16 +217,19 @@ describe('remaining app routes and pages', () => {
     expect(screen.getAllByTestId('recent-history')[0]).toHaveAttribute('data-count', '2')
   })
 
-  it('renders basecamp users/organizations pages and layout', () => {
+  it('renders basecamp users/organizations pages and layout', async () => {
+    const params = Promise.resolve({ locale: 'es' })
+    expect((await usersMetadata({ params })).title).toBe('Gestión de usuarios')
+    expect((await organizationsMetadata({ params })).title).toBe('Gestión de organizaciones')
     const usersView = render(<UsersPage />)
-    expect(screen.getByTestId('seo-tags')).toHaveTextContent('User Management')
+    expect((await usersMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('User Management')
     expect(screen.getByTestId('dynamic-component')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('data-disabled', 'true')
     expect(screen.getByRole('link', { name: 'Organizations' })).toHaveAttribute('href', '/basecamp/organizations')
     usersView.unmount()
 
     render(<OrganizationsPage />)
-    expect(screen.getByTestId('seo-tags')).toHaveTextContent('Organization Management')
+    expect((await organizationsMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('Organization Management')
     expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/basecamp/users')
     expect(screen.getByRole('link', { name: 'Organizations' })).toHaveAttribute('data-disabled', 'true')
 
@@ -262,8 +261,8 @@ describe('remaining app routes and pages', () => {
     expect(container.querySelectorAll('img')).toHaveLength(0)
   })
 
-  it('renders not-found page and exports metadata', () => {
-    expect(notFoundMetadata.title).toBe('404 Page not found - OpenBeta')
+  it('renders not-found page and exports metadata', async () => {
+    expect((await notFoundMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('404 Page not found - OpenBeta')
     render(<NotFound />)
     expect(screen.getByRole('heading', { name: 'Oops!' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Home/ })).toHaveAttribute('href', '/')

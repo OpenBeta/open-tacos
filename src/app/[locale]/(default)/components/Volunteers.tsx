@@ -1,3 +1,4 @@
+import { getTranslations, getLocale } from 'next-intl/server'
 import { CodeContributorsAction } from './LandingCTA'
 import { SectionContainer, Padding } from './ui/SectionContainer'
 
@@ -18,6 +19,8 @@ interface GithubProfile {
  * managed by all-contributors bot.
  */
 export const Volunteers: React.FC = async () => {
+  const t = await getTranslations()
+  const locale = await getLocale()
   const res = await fetch(url, { next: { revalidate: 84600 } })
   const { contributors }: { contributors: GithubProfile[] } = await res.json()
   return (
@@ -26,13 +29,13 @@ export const Volunteers: React.FC = async () => {
       padding={Padding.default}
       header={
         <div className='flex items-center gap-6'>
-          <h2 className='text-base-content'>Volunteers</h2>
-          <span className='mt-0.5 text-sm'>Total: {new Intl.NumberFormat().format(contributors.length)}</span>
+          <h2 className='text-base-content'>{t('Home.volunteers')}</h2>
+          <span className='mt-0.5 text-sm'>{t('Common.totalLabel')} {new Intl.NumberFormat(locale).format(contributors.length)}</span>
         </div>
       }
     >
       <div className='mb-8 max-w-lg'>
-        As an open source project, OpenBeta's success is thanks to a diverse group of volunteer contributors, many of whom are not even rock climbers. We deeply appreciate their vital role in shaping OpenBeta.
+        {t('Home.thanks')}
       </div>
       <div className='columns-3xs gap-x-4'>
         {contributors.reverse().map(profile => <Profile key={profile.login} {...profile} />)}

@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { useRouter } from 'next/navigation'
 import { useSession, signOut } from 'next-auth/react'
 import { UserCircleIcon, ChatCircleDotsIcon, GearIcon, ChartBarIcon, GiftIcon } from '@phosphor-icons/react/dist/ssr'
@@ -19,6 +20,7 @@ interface ProfileNavButtonProps {
  * @deprecated
  */
 export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonProps): JSX.Element | null {
+  const t = useTranslations()
   const router = useRouter()
   const { status } = useSession()
   const profileUrl = useMyProfileUrl()
@@ -38,20 +40,20 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
           <DropdownTrigger asChild>
             <button className='btn btn-outline btn-accent gap-2'>
               <UserCircleIcon className='w-6 h-6 rounded-full' />
-              <span className='mt-0.5'>Profile</span>
+              <span className='mt-0.5'>{t('Common.profile')}</span>
             </button>
           </DropdownTrigger>
 
           <DropdownContent>
             <DropdownItem
               icon={<ChartBarIcon className='w-4 h-4' />}
-              text={<><span className='font-medium'>Dashboard </span><sup className='badge badge-sm badge-primary'>Beta</sup></>}
+              text={<><span className='font-medium'>{t('Common.dashboard')} </span><sup className='badge badge-sm badge-primary'>Beta</sup></>}
               onSelect={() => { void router.push(profileUrl) }}
             />
 
             <DropdownItem
               icon={<UserCircleIcon className='w-4 h-4' />}
-              text='Profile'
+              text={t('Common.profile')}
               onSelect={() => { void router.push(profileUrl) }}
             />
 
@@ -59,12 +61,12 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
 
             <DropdownItem
               icon={<GearIcon className='w-4 h-4' />}
-              text='Account settings'
+              text={t('Common.settings')}
               onSelect={() => { void router.push('/account/edit-profile') }}
             />
 
             <DropdownItem
-              text='Logout'
+              text={t('Common.logout')}
               onSelect={() => {
                 sessionStorage.setItem('editMode', 'false')
                 void signOut({ callbackUrl: `${window.origin}/api/auth/logout` })
@@ -72,15 +74,15 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
             />
             <DropdownSeparator />
 
-            <DropdownItem text='About' onSelect={() => { void router.push('/about') }} />
-            <DropdownItem text='Documentation' onSelect={() => { void router.push('https://docs.openbeta.io') }} />
-            <DropdownItem text='Blog' onSelect={() => { void router.push('https://openbeta.io/blog') }} />
+            <DropdownItem text={t('Common.about')} onSelect={() => { void router.push('/about') }} />
+            <DropdownItem text={t('Common.documentation')} onSelect={() => { void router.push('https://docs.openbeta.io') }} />
+            <DropdownItem text={t('Common.blog')} onSelect={() => { void router.push('https://openbeta.io/blog') }} />
 
             <DropdownSeparator />
 
             <DropdownItem
               icon={<GiftIcon className='w-4 h-4' />}
-              text='Get your OpenBeta T-shirts'
+              text={t('Common.buyShirts')}
               className='text-accent'
               onSelect={() => { void router.push('https://opencollective.com/openbeta/contribute/t-shirt-31745') }}
             />
@@ -93,7 +95,7 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
             />
             <DropdownItem
               icon={<ChatCircleDotsIcon className='w-4 h-4' />}
-              text='Discord community'
+              text={t('Common.discord')}
               onSelect={() => { void router.push(DISCORD_INVITE_URL) }}
             />
           </DropdownContent>

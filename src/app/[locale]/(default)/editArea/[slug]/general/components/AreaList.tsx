@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { AreaType } from '@/js/types'
 import { AreaItem } from './AreaItem'
 import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
@@ -9,6 +10,7 @@ type AreaListProps = Pick<AreaType, 'uuid' | 'areaName' | 'pathTokens' | 'ancest
 }
 
 export const AreaListForm: React.FC<AreaListProps> = ({ areaName, uuid, pathTokens, ancestors, areas }) => {
+  const t = useTranslations()
   return (
     <div id='children' className='card card-compact card-bordered border-base-300/50  overflow-hidden w-full'>
       <div className='form-control'>
@@ -16,8 +18,8 @@ export const AreaListForm: React.FC<AreaListProps> = ({ areaName, uuid, pathToke
           {/* Heading */}
           <label className='flex flex-col items-start justify-start gap-2 pb-2'>
             <div className='flex items-baseline gap-4'>
-              <h4 className='font-semibold text-2xl'>Child areas</h4>
-              <div className='text-secondary text-sm'>Total: <span>{areas.length}</span></div>
+              <h4 className='font-semibold text-2xl'>{t('Common.childAreas')}</h4>
+              <div className='text-secondary text-sm'>{t('Common.totalLabel')} <span>{areas.length}</span></div>
             </div>
           </label>
 

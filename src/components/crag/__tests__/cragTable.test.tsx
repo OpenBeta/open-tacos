@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { Climb } from '../../../js/types'

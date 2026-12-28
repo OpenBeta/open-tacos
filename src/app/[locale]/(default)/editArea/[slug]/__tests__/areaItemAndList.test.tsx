@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { AreaIcon, AreaItem, EntityIcon } from '../general/components/AreaItem'
 import { AreaList, AreaListForm } from '../general/components/AreaList'
 

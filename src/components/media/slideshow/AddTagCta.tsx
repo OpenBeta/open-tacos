@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { signIn } from 'next-auth/react'
 import { PlusIcon } from '@heroicons/react/24/outline'
 
@@ -12,6 +13,30 @@ interface AddTagCtaProps {
   tagCount: number
 }
 export default function AddTagCta ({ auth, tagCount }: AddTagCtaProps): JSX.Element | null {
+  const t = useTranslations()
+  const Messages = {
+    TAG_YOUR_OWN: {
+      heading: t('Gallery.yourPhoto'),
+      cta: t('Gallery.loginTag'),
+      onClick: onClickHandler
+    },
+
+    LOGIN:
+    {
+      heading: '',
+      cta: t('Gallery.loginShare'),
+      onClick: onClickHandler
+    },
+
+    TO_YOUR_PROFILE:
+    {
+      heading: t('Gallery.prompt'),
+      cta: t('Gallery.profileLink'),
+      onClick: () => {}
+    }
+
+  }
+
   const { isAuthenticated, isAuthorized } = auth
   const profileUrl = useMyProfileUrl()
   if (isAuthorized) return null // the user is looking their own page
@@ -52,26 +77,3 @@ export default function AddTagCta ({ auth, tagCount }: AddTagCtaProps): JSX.Elem
 }
 
 const onClickHandler = async (): Promise<any> => await signIn('auth0')
-
-const Messages = {
-  TAG_YOUR_OWN: {
-    heading: 'Your photo?',
-    cta: 'Log in to tag this climb',
-    onClick: onClickHandler
-  },
-
-  LOGIN:
-  {
-    heading: '',
-    cta: 'Log in to share a photo',
-    onClick: onClickHandler
-  },
-
-  TO_YOUR_PROFILE:
-  {
-    heading: 'Have a photo to share?',
-    cta: 'Go to your profile',
-    onClick: () => {}
-  }
-
-}

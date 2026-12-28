@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { AreaAndClimbPageActions, AreaPageActionsSkeleton } from '../../../app/[locale]/(default)/components/AreaAndClimb/AreaAndClimbPageActions'
 import { TagTargetType } from '../../../js/types'
 

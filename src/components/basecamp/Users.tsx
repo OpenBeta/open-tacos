@@ -1,5 +1,7 @@
+import { useDateLocale } from '@/i18n/useDateLocale'
+import { useTranslations } from 'next-intl'
 import React, { useEffect, useState, type JSX } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { formatDistanceToNow, parseISO } from 'date-fns'
 import { useSession, signIn } from 'next-auth/react'
 import useSWR from 'swr'
@@ -22,6 +24,7 @@ const MIN_LENGTH_VALIDATION: RulesType = {
 }
 
 export default function Users (): JSX.Element {
+  const t = useTranslations()
   const session = useSession()
   useEffect(() => {
     if (session.status === 'loading') {
@@ -36,7 +39,7 @@ export default function Users (): JSX.Element {
 
   return (
     <>
-      {!isAuthorized && <div>You're not authorized to view this page.</div>}
+      {!isAuthorized && <div>{t('Basecamp.forbidden')}</div>}
       {isAuthorized && <UserTable />}
       {isAuthorized && <PasswordlessUsers />}
     </>
@@ -52,6 +55,7 @@ interface HtmlFormProps {
 }
 
 const UserTable = (): JSX.Element => {
+  const t = useTranslations()
   const [currentPage, setPage] = useState(0)
   const [emailFilter, setEmailFilter] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
@@ -68,7 +72,7 @@ const UserTable = (): JSX.Element => {
   const submitHandler = ({ email }: HtmlFormProps): void => { setEmailFilter(email) }
 
   const { isLoading, data: userPage, error, mutate } = useSWR<GetUsers200ResponseOneOf>(`/api/basecamp/users?page=${currentPage}&email=${emailFilter}&type=auth0`, fetcher)
-  if (isLoading) return <div className='my-8>'>Loading...</div>
+  if (isLoading) return <div className='my-8>'>{t('Common.loading')}</div>
 
   const totalPages = Math.ceil((userPage?.total ?? 0) / (userPage?.limit ?? 0))
 
@@ -90,13 +94,13 @@ const UserTable = (): JSX.Element => {
         />}
       <div className=''>
         <div className='flex items-center justify-between'>
-          <h2 className=''>Users</h2>
+          <h2 className=''>{t('Basecamp.users')}</h2>
           <FormProvider {...form}>
             {/* eslint-disable-next-line */}
             <form onSubmit={handleSubmit(submitHandler)} className='flex items-center'>
               <Input
                 name='email'
-                placeholder='Search by email'
+                placeholder={t('Basecamp.searchEmail')}
                 className='input input-bordered input-sm'
                 registerOptions={MIN_LENGTH_VALIDATION}
               />
@@ -109,29 +113,29 @@ const UserTable = (): JSX.Element => {
           </FormProvider>
         </div>
         <div className='flex items-center'>
-          <div className='w-full'>{`${userPage?.total ?? 0} account${(userPage?.total ?? 0) === 1 ? '' : 's'}`}</div>
+          <div className='w-full'>{t('Basecamp.accounts', { count: userPage?.total ?? 0 })}</div>
           {totalPages > 1 && <Paginate currentPage={currentPage} totalPages={totalPages} setPage={setPage} />}
           <button
             className='btn btn-xs btn-link my-2 ml-8'
             onClick={() => saveAsCSVFile(usersToCsv(userPage?.users), `openbeta_user_p${currentPage}.csv`)}
           >
-            Download CSV
+            {t('Basecamp.downloadCsv')}
           </button>
         </div>
       </div>
-      {error == null && userPage == null && <div>loading...</div>}
-      {error != null && <div className='text-error'>Error loading users. Please check your permissions.</div>}
+      {error == null && userPage == null && <div>{t('Basecamp.loading')}</div>}
+      {error != null && <div className='text-error'>{t('Basecamp.usersError')}</div>}
       <table className='table-auto text-left text-sm'>
         <thead>
           <tr className=''>
-            <th className='px-4 py-1'>Idx</th>
-            <th className='px-4 py-1'>Email</th>
-            <th className='px-4 py-1'>Nickname</th>
-            <th className='px-4 py-1'>Uuid</th>
-            <th className='px-4 py-1'>Last Login</th>
-            <th className='px-4 py-1'>Counts</th>
-            <th className='px-4 py-1'>Created</th>
-            <th className='px-4 py-1'>Action</th>
+            <th className='px-4 py-1'>{t('Basecamp.index')}</th>
+            <th className='px-4 py-1'>{t('Common.email')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.nickname')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.uuid')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.lastLogin')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.counts')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.created')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.action')}</th>
           </tr>
         </thead>
         <tbody className=''>
@@ -149,6 +153,8 @@ interface UserRowProps {
 }
 
 const UserRow = ({ index, user, setFocussedUser, setModalOpen }: UserRowProps): JSX.Element => {
+  const locale = useDateLocale()
+  const t = useTranslations()
   // eslint-disable-next-line
   const { user_metadata, last_login, created_at, logins_count, user_id: userId } = user
   const { nick, uuid } = user_metadata as IUserMetadata ?? { nick: null, uuid: null }
@@ -161,11 +167,11 @@ const UserRow = ({ index, user, setFocussedUser, setModalOpen }: UserRowProps): 
       <td className='px-4 py-1 break-all'>{user.email}</td>
       <td className='px-4 py-1 break-all'>{nick == null ? 'n/a' : <LinkProfile nick={nick} />}</td>
       <td className='px-4 py-1'>
-        {uuid == null ? <span>n/a</span> : <a className='link-primary' href={userHomeFromUuid(uuid)}>{uuid.substring(uuid.length - 5)}</a>}
+        {uuid == null ? <span>{t('Basecamp.notApplicable')}</span> : <a className='link-primary' href={userHomeFromUuid(uuid)}>{uuid.substring(uuid.length - 5)}</a>}
       </td>
-      <td className='px-4 py-1'>{last_login != null ? formatDistanceToNow(parseISO(last_login)) : ''}</td>
+      <td className='px-4 py-1'>{last_login != null ? formatDistanceToNow(parseISO(last_login), { locale }) : ''}</td>
       <td className='px-4 py-1'>{logins_count}</td>
-      <td className='px-4 py-1'>{formatDistanceToNow(parseISO(created_at))}</td>
+      <td className='px-4 py-1'>{formatDistanceToNow(parseISO(created_at), { locale })}</td>
       <td className='px-4 py-1'>
         <button
           className='btn btn-link btn-xs hover:bg-slate-300'
@@ -181,6 +187,7 @@ const UserRow = ({ index, user, setFocussedUser, setModalOpen }: UserRowProps): 
 }
 
 const PasswordlessUsers = (): JSX.Element => {
+  const t = useTranslations()
   const [currentPage, setPage] = useState(0)
   const { data: userPage } = useSWR<GetUsers200ResponseOneOf>(`/api/basecamp/users?page=${currentPage}&type=email`, fetcher)
 
@@ -190,7 +197,7 @@ const PasswordlessUsers = (): JSX.Element => {
   const totalPages = Math.ceil((userPage?.total ?? 0) / (userPage?.limit ?? 0))
   return (
     <div className='mt-8 w-full'>
-      <h2 className='border-b border-t border-primary'>Passwordless users: {userPage?.total}</h2>
+      <h2 className='border-b border-t border-primary'>{t('Basecamp.passwordless')} {userPage?.total}</h2>
       <Paginate currentPage={currentPage} totalPages={totalPages} setPage={setPage} />
       <div className='mt-8 w-full grid grid-cols-4 gap-4 justify-items-start items-center text-sm'>
         {userPage?.users?.map((user, index: number) => <UserRowEmail key={user.user_id} index={index} user={user} onClick={onClickHandler} />)}
@@ -206,19 +213,20 @@ interface PaginateProps {
   setPage: React.Dispatch<React.SetStateAction<number>>
 }
 const Paginate = ({ totalPages, currentPage, setPage }: PaginateProps): JSX.Element => {
+  const t = useTranslations()
   return (
     <div className='flex items-center w-full'>
       <div className='flex items-center gap-x-2'>
         <button
           disabled={currentPage === 0} onClick={() => setPage(prev => prev - 1)}
           className='btn btn-xs btn-outline'
-        >Prev
+        >{t('Common.previous')}
         </button>
-        <div>{currentPage + 1} of {totalPages}</div>
+        <div>{currentPage + 1} {t('Common.of')} {totalPages}</div>
         <button
           disabled={currentPage === totalPages - 1} onClick={() => setPage(prev => prev + 1)}
           className='btn btn-xs btn-outline'
-        >Next
+        >{t('Common.next')}
         </button>
       </div>
     </div>
@@ -232,6 +240,7 @@ interface UserRowEmailProps {
 }
 
 const UserRowEmail = ({ index, user, onClick }: UserRowEmailProps): JSX.Element => {
+  const t = useTranslations()
   // eslint-disable-next-line
   const { user_metadata, logins_count, user_id: userId, email } = user
   const { uuid } = user_metadata as IUserMetadata ?? { uuid: null }
@@ -239,11 +248,11 @@ const UserRowEmail = ({ index, user, onClick }: UserRowEmailProps): JSX.Element 
   return (
     <>
       <div>
-        {index + 1} <button className='btn btn-primary btn-solid btn-xs' onClick={() => onClick(userId)}>migrate</button>
+        {index + 1} <button className='btn btn-primary btn-solid btn-xs' onClick={() => onClick(userId)}>{t('Basecamp.migrate')}</button>
       </div>
       <div className=''>{user.email}</div>
       <div className=''>
-        {uuid == null ? <span>n/a</span> : <a className='link-primary' href={userHomeFromUuid(uuid)}>{uuid.substring(uuid.length - 5)}</a>}
+        {uuid == null ? <span>{t('Basecamp.notApplicable')}</span> : <a className='link-primary' href={userHomeFromUuid(uuid)}>{uuid.substring(uuid.length - 5)}</a>}
       </div>
       <div>{logins_count}</div>
     </>

@@ -1,6 +1,7 @@
 import React from 'react'
 import ''
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import Description from '../Description'
 
 const loremIpsum49Words = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Aenean sed adipiscing diam donec adipiscing tristique risus. Vestibulum sed arcu non odio. Praesent semper feugiat nibh sed pulvinar proin gravida hendrerit lectus. Amet consectetur adipiscing elit duis tristique sollicitudin. '

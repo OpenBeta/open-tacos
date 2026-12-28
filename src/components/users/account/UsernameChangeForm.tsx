@@ -1,8 +1,11 @@
 'use client'
+import { useDateLocale } from '@/i18n/useDateLocale'
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import { useEffect, useState } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useSession, signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { QuestionIcon } from '@phosphor-icons/react/dist/ssr'
 import { toast } from 'react-toastify'
 import { formatDistanceToNowStrict } from 'date-fns'
@@ -19,39 +22,39 @@ const endsWithSeparators = /[_\\.-]+$/i
 const beginsWithSeparators = /^[_\\.-]+/i
 const muiltipleSeparators = /[_\\.-]{2,}/i
 
-export const USERNAME_VALIDATION_RULES: RulesType = {
-  required: 'Cannot be blank',
+export const usernameRules = (t: Translator): RulesType => ({
+  required: t('Account.required'),
   minLength: {
     value: 2,
-    message: 'Minimum 2 letters'
+    message: t('Account.minimum')
   },
   maxLength: {
     value: 30,
-    message: 'Maxium 30 letters'
+    message: t('Account.maximum')
   },
   validate: {
     formatCheck: (v: string): string | undefined => {
       if (v.length === 0) return undefined
       if (whitespace.test(v)) {
-        return 'Use only letters and numbers'
+        return t('Account.alphanumeric')
       }
       if (endsWithSeparators.test(v)) {
-        return 'Must end with a letter or number'
+        return t('Account.end')
       }
       if (beginsWithSeparators.test(v)) {
-        return 'Must start with a letter or number'
+        return t('Account.start')
       }
       if (muiltipleSeparators.test(v)) {
-        return 'Use only 1 consecutive separator'
+        return t('Account.separators')
       }
       if (specialWords.test(v)) {
-        return 'Reserved keywords detected.  Please pick a different username.'
+        return t('Account.reserved')
       }
-      return validUsername.test(v) ? undefined : 'Invalid format'
+      return validUsername.test(v) ? undefined : t('Account.invalid')
     }
   }
 
-}
+})
 
 interface FormProps {
   username: string
@@ -61,11 +64,12 @@ interface FormProps {
  * A form for creating username (new user) or updating existing username.
  */
 export const UsernameChangeForm: React.FC = () => {
+  const t = useTranslations()
   const session = useSession()
   const router = useRouter()
 
   const accessToken = typeof session?.data?.accessToken === 'string' ? session.data.accessToken : undefined
-  const { getUsernameById, updateUsername, doesUsernameExist } = useUserProfileCmd({ accessToken })
+  const { getUsernameById, updateUsername, doesUsernameExist } = useUserProfileCmd({ accessToken, onLookupError: () => toast.error(t('Account.contact')) })
 
   const [isNewUser, setNewUser] = useState(false)
   const [initials, setInitials] = useState<Username | undefined>()
@@ -94,12 +98,12 @@ export const UsernameChangeForm: React.FC = () => {
         ...(isNewUser && email != null && { email }), // email is required for new users
         ...(isNewUser && avatar != null && { avatar }) // get Auth0 avatar for new users
       })
-      toast.info('Username updated')
+      toast.info(t('Account.usernameUpdated'))
       await router.push(`/u/${username}`)
     } catch (e) {
       console.error(e)
       reset()
-      toast.error(e instanceof Error ? e.message : 'Unexpected error.  Please try again.')
+      toast.error(t('Common.unexpected'))
     }
   }
 
@@ -109,7 +113,7 @@ export const UsernameChangeForm: React.FC = () => {
     if (session.status === 'unauthenticated') {
       signIn('auth0').catch((error) => {
         console.error('Failed to sign in:', error)
-        toast.error('Sign in failed. Please try again.')
+        toast.error(t('Account.loginError'))
       })
     }
   }, [session.status])
@@ -121,29 +125,29 @@ export const UsernameChangeForm: React.FC = () => {
     }
     let cancelled = false
     clearErrors('username')
-    setAvailabilityMessage('Checking username availability...')
+    setAvailabilityMessage(t('Account.checking'))
     const timeoutId = setTimeout(() => {
       doesUsernameExist(username)
         .then(value => {
           if (cancelled) return
           if (value === 'error') {
             setAvailabilityMessage(undefined)
-            setError('username', { type: 'custom', message: 'Unexpected error.  Please notify support@openbeta.io' })
+            setError('username', { type: 'custom', message: t('Account.support') })
             return
           }
           if (value) {
             setAvailabilityMessage(undefined)
-            setError('username', { type: 'custom', message: 'Username already exists' })
+            setError('username', { type: 'custom', message: t('Account.taken') })
           } else {
             clearErrors('username')
-            setAvailabilityMessage('Username is available')
+            setAvailabilityMessage(t('Account.available'))
           }
         })
         .catch((error) => {
           if (cancelled) return
           console.error('Error checking username availability:', error)
           setAvailabilityMessage(undefined)
-          setError('username', { type: 'custom', message: 'Unexpected error.  Please notify support@openbeta.io' })
+          setError('username', { type: 'custom', message: t('Account.support') })
         })
     }, 300)
     return () => {
@@ -172,7 +176,7 @@ export const UsernameChangeForm: React.FC = () => {
         })
         .catch((error) => {
           console.error('Error fetching username:', error)
-          toast.error('Failed to load username. Please refresh the page.')
+          toast.error(t('Account.usernameError'))
         })
     }
   }, [session.data?.user.metadata.uuid])
@@ -181,10 +185,10 @@ export const UsernameChangeForm: React.FC = () => {
   return (
     <div className='w-full lg:max-w-md'>
       {isNewUser
-        ? (<h2 className='text-2xl font-bold mb-8'>Create a username</h2>)
+        ? (<h2 className='text-2xl font-bold mb-8'>{t('Account.create')}</h2>)
         : (
           <>
-            <h2 className='text-2xl font-bold mb-8'>Change username</h2>
+            <h2 className='text-2xl font-bold mb-8'>{t('Auth.username')}</h2>
           </>)}
       <FormProvider {...form}>
         {/* eslint-disable-next-line */}
@@ -192,7 +196,7 @@ export const UsernameChangeForm: React.FC = () => {
           {initials != null && <CurrentUsername {...initials} />}
           <Input
             name='username'
-            label='New username'
+            label={t('Account.newUsername')}
             unitLabel='https://openbeta.io/u/'
             unitLabelPlacement='left'
             affixClassname='font-light bg-base-100 pl-1 pr-1 hidden md:inline-flex lg:text-lg'
@@ -200,7 +204,7 @@ export const UsernameChangeForm: React.FC = () => {
             spellCheck={false}
             labelAlt={<TooltipComponent />}
             placeholder='coolbean2023'
-            registerOptions={USERNAME_VALIDATION_RULES}
+            registerOptions={usernameRules(t)}
             helper={availabilityMessage}
           />
 
@@ -208,7 +212,7 @@ export const UsernameChangeForm: React.FC = () => {
             type='submit'
             disabled={shouldDisableSumit}
             className='mt-6 btn btn-primary btn-solid btn-block md:btn-wide'
-          >Save changes
+          >{t('Account.save')}
           </button>
         </form>
       </FormProvider>
@@ -216,30 +220,38 @@ export const UsernameChangeForm: React.FC = () => {
   )
 }
 
-const TooltipComponent: React.FC = () => (
-  <Tooltip
-    content={
-      <div className='p-2'>
-        <div className='font-semibold'>Username tips:</div>
-        <ul className='list-disc px-2 space-y-1'>
-          <li>You can use letters and numbers</li>
-          <li>Add optional separators: period, dash and underline to improve readability.  Ex: <em>crimps_for_life</em> <em>mary.jane</em></li>
-          <li>You may change your username once every 14 days</li>
-        </ul>
-      </div>
+const TooltipComponent: React.FC = () => {
+  const t = useTranslations()
+  return (
+    <Tooltip
+      content={
+        <div className='p-2'>
+          <div className='font-semibold'>{t('Account.tips')}</div>
+          <ul className='list-disc px-2 space-y-1'>
+            <li>{t('Account.allowed')}</li>
+            <li>{t('Account.separatorsHelp')} <em>crimps_for_life</em> <em>mary.jane</em></li>
+            <li>{t('Account.frequency')}</li>
+          </ul>
+        </div>
     }
-  >
-    <QuestionIcon className='text-info w-5 h-5' />
-  </Tooltip>
-)
+    >
+      <QuestionIcon className='text-info w-5 h-5' />
+    </Tooltip>
+  )
+}
 
-const CurrentUsername: React.FC<Username> = ({ lastUpdated, username }) => (
-  <div className='form-control'>
-    <div className='label'>
-      <span className='label-text font-semibold'>Current username</span>
-      {lastUpdated != null && <span className='label-text-alt text-base-300'>Updated {formatDistanceToNowStrict(lastUpdated, { addSuffix: true })}</span>}
+const CurrentUsername: React.FC<Username> = ({ lastUpdated, username }) => {
+  const locale = useDateLocale()
+  const t = useTranslations()
+  return (
+    <div className='form-control'>
+      <div className='label'>
+        <span className='label-text font-semibold'>{t('Account.current')}</span>
+        {lastUpdated != null && <span className='label-text-alt text-base-300'>{t('Common.updated')} {formatDistanceToNowStrict(lastUpdated, { locale, addSuffix: true })}</span>}
+      </div>
+      <div className='input input-bordered bg-base-200 cursor-not-allowed font-medium text-base-content/70'>
+        {username}
+      </div>
     </div>
-    <div className='input input-bordered bg-base-200 cursor-not-allowed font-medium text-base-content/70'>
-      {username}
-    </div>
-  </div>)
+  )
+}

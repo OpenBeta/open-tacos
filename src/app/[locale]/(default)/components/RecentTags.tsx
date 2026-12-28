@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { RecentImageCard } from '@/app/[locale]/(default)/components/RecentMediaCard'
 import { SectionContainer } from './ui/SectionContainer'
 import { getMediaForFeedSC } from '@/js/graphql/gql/serverApi'
@@ -7,6 +8,7 @@ import { MediaByUsers, EntityTag } from '@/js/types'
  * Horizontal gallery of recent images with tags
  */
 export const RecentTags: React.FC = async () => {
+  const t = await getTranslations()
   let recentTagsByUsers: MediaByUsers[] = []
   try {
     recentTagsByUsers = await getMediaForFeedSC(20, 4)
@@ -28,7 +30,7 @@ export const RecentTags: React.FC = async () => {
 
   return (
 
-    <SectionContainer header={<h2>Latest Photos</h2>}>
+    <SectionContainer header={<h2>{t('Home.latestPhotos')}</h2>}>
       <div className='overflow-hidden bg-base-200/20'>
         <div className='py-4 grid grid-flow-col overflow-x-auto'>
           {

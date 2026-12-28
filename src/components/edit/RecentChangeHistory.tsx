@@ -1,5 +1,8 @@
+import { useDateLocale } from '@/i18n/useDateLocale'
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import React, { type JSX } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { X, PencilSimple, FilePlus, ArrowsDownUp } from '@phosphor-icons/react/dist/ssr'
 import { PlusIcon, MinusIcon, PencilIcon } from '@heroicons/react/24/outline'
 import { formatDistanceToNowStrict } from 'date-fns'
@@ -31,9 +34,10 @@ interface ChangesetRowProps {
  * A card showing individual changeset
  */
 export const ChangesetCard: React.FC<ChangesetRowProps> = ({ changeset }) => {
+  const t = useTranslations()
   const { createdAt, editedByUser, operation, changes } = changeset
 
-  // @ts-expect-error
+  const operationLabelMap = operationLabels(t)
   const op = operationLabelMap?.[operation] ?? operationLabelMap.unknown
   return (
     <div className='block w-full max-w-md'>
@@ -65,6 +69,8 @@ const UserAvatar: React.FC<{ userId?: string }> = ({ userId }) => {
   )
 }
 const Header: React.FC<{ userId?: string, opStr: string, createdAt: number }> = ({ userId, opStr, createdAt }) => {
+  const locale = useDateLocale()
+  const t = useTranslations()
   return (
     <div className='mb-2 flex items-center justify-between flex-wrap gap-y-1.5'>
       <div className='flex items-center gap-1'>
@@ -72,7 +78,7 @@ const Header: React.FC<{ userId?: string, opStr: string, createdAt: number }> = 
           ? (
             <div className='flex items-center gap-2'>
               <UserAvatar userId={userId} />
-              <span className='text-sm text-secondary'>Unknown</span>
+              <span className='text-sm text-secondary'>{t('Common.unknown')}</span>
             </div>)
           : (
             <Link className='flex items-center gap-2' href={`/u/${userId}`}>
@@ -83,13 +89,14 @@ const Header: React.FC<{ userId?: string, opStr: string, createdAt: number }> = 
       </div>
 
       <div className='text-sm text-base-content/70 italic mr-2'>
-        {formatDistanceToNowStrict(createdAt, { addSuffix: false })}
+        {formatDistanceToNowStrict(createdAt, { locale, addSuffix: false })}
       </div>
     </div>
   )
 }
 
 const ClimbChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.Element | null => {
+  const t = useTranslations()
   if (fullDocument.__typename !== DocumentTypeName.Climb) {
     return null
   }
@@ -100,7 +107,7 @@ const ClimbChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX
   const icon = dbOpIcon[dbOp]
   return (
     <div className='ml-2 flex gap-x-2'>
-      <div className='flex gap-2'><span>{icon}</span><span className='badge badge-sm badge-info'>Climb</span></div>
+      <div className='flex gap-2'><span>{icon}</span><span className='badge badge-sm badge-info'>{t('Common.climb')}</span></div>
 
       <div className=''>
         <div className=''>
@@ -123,6 +130,7 @@ const ClimbChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX
 }
 
 const AreaChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.Element | null => {
+  const t = useTranslations()
   if (fullDocument.__typename !== DocumentTypeName.Area) {
     return null
   }
@@ -133,7 +141,7 @@ const AreaChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.
   const icon = dbOpIcon[dbOp]
   return (
     <div className='ml-2 flex gap-x-2'>
-      <div className='flex gap-2'>{icon} <span className='badge badge-sm badge-warning'>Area</span></div>
+      <div className='flex gap-2'>{icon} <span className='badge badge-sm badge-warning'>{t('Common.area')}</span></div>
 
       <div className=''>
         <div className=''>
@@ -150,6 +158,7 @@ const AreaChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.
 }
 
 const OrganizationChange = ({ fullDocument, updateDescription, dbOp }: ChangeType): JSX.Element | null => {
+  const t = useTranslations()
   if (fullDocument.__typename !== DocumentTypeName.Organization) {
     return null
   }
@@ -157,7 +166,7 @@ const OrganizationChange = ({ fullDocument, updateDescription, dbOp }: ChangeTyp
   const icon = dbOpIcon[dbOp]
   return (
     <div className='py-2 ml-2 flex gap-x-2'>
-      <div className='flex gap-2'>{icon} <span className='badge badge-sm badge-warning'>Organization</span></div>
+      <div className='flex gap-2'>{icon} <span className='badge badge-sm badge-warning'>{t('Editor.organization')}</span></div>
 
       <div className=''>
         <div className=''>
@@ -233,72 +242,72 @@ const ActionIcon = ({ icon, clz }: ActionIconProps): JSX.Element => (
   <div className={`bg-opacity-60 rounded-full border border-base-300 p-2 ${clz ?? ''}`}>{icon}</div>
 )
 
-const operationLabelMap = {
+const operationLabels = (t: Translator): Record<string, { badge: string, borderCue?: string, icon?: JSX.Element }> => ({
   addArea: {
     borderCue: 'border-l-green-500',
-    badge: 'added an area',
+    badge: t('Editor.areaAdded'),
     icon: <ActionIcon icon={<PlusIcon className='w-6 h-6 stroke-base-300 stroke-2' />} clz='bg-success' />
   },
   updateArea: {
     borderCue: 'border-l-neutral',
-    badge: 'edited an area',
+    badge: t('Editor.areaEdited'),
     icon: <ActionIcon icon={<PencilIcon className='w-6 h-6 stroke-base-300' />} />
   },
   addCountry: {
     borderCue: 'border-l-green-500',
-    badge: 'added a country',
+    badge: t('Editor.countryAdded'),
     icon: <ActionIcon icon={<PlusIcon className='w-6 h-6 stroke-base-300' />} />
   },
   deleteArea: {
     borderCue: 'border-l-pink-500',
-    badge: 'deleted an area',
+    badge: t('Editor.areaDeleted'),
     icon: <ActionIcon icon={<MinusIcon className='w-6 h-6 stroke-base-300' />} clz='bg-error' />
   },
   updateDestination: {
     borderCue: 'border-l-neutral',
-    badge: 'set destination',
+    badge: t('Editor.destination'),
     icon: <ActionIcon icon={<PencilIcon className='w-6 h-6 stroke-base-300' />} />
   },
 
   addClimb: {
     borderCue: 'border-l-green-500',
-    badge: 'added a climb',
+    badge: t('Editor.climbAdded'),
     icon: <ActionIcon icon={<PlusIcon className='w-6 h-6 stroke-base-300 stroke-2' />} clz='bg-success' />
   },
   deleteClimb: {
     borderCue: 'border-l-pink-500',
-    badge: 'deleted a climb',
+    badge: t('Editor.climbDeleted'),
     icon: <ActionIcon icon={<PencilIcon className='w-6 h-6 stroke-base-300' />} clz='bg-error' />
   },
   updateClimb: {
     borderCue: 'border-l-neutral',
-    badge: 'updated a climb',
+    badge: t('Editor.climbUpdated'),
     icon: <ActionIcon icon={<PencilIcon className='w-6 h-6 stroke-base-300' />} />
   },
   addOrganization: {
-    badge: 'added an organization',
+    badge: t('Editor.organizationAdded'),
     borderCue: 'border-l-green-500',
     icon: <ActionIcon icon={<PlusIcon className='w-6 h-6 stroke-base-300 stroke-2' />} clz='bg-success' />
   },
   updateOrganization: {
-    badge: 'updated an organization',
+    badge: t('Editor.organizationUpdated'),
     borderCue: 'border-l-neutral',
     icon: <ActionIcon icon={<PencilIcon className='w-6 h-6 stroke-base-300' />} />
   },
   deleteOrganization: {
-    badge: 'deleted an organization',
+    badge: t('Editor.organizationDeleted'),
     borderCue: 'border-l-pink-500',
     icon: <ActionIcon icon={<MinusIcon className='w-6 h-6 stroke-base-300' />} clz='bg-error' />
   },
   orderArea: {
-    badge: 'ordered child areas'
+    badge: t('Editor.reordered')
   },
   unknown: {
-    badge: 'unknown',
+    badge: t('Editor.unknown'),
     borderCue: '',
     icon: <ActionIcon icon={<ArrowsDownUp />} />
   }
-}
+})
 
 const dbOpIcon = {
   insert: <FilePlus weight='bold' />,

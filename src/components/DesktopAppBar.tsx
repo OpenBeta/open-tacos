@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { useSession, signIn } from 'next-auth/react'
 
 import DesktopNavBar, { NavListItem } from './ui/DesktopNavBar'
@@ -19,7 +20,46 @@ interface DesktopAppBarProps {
 }
 
 export default function DesktopAppBar ({ showFilterBar = true }: DesktopAppBarProps): JSX.Element {
+  const t = useTranslations()
   const { status } = useSession()
+
+  const navListDefault: JSX.Element[] = [
+    {
+      action: async () => await signIn('auth0', { callbackUrl: '/api/user/me' }),
+      title: t('Common.login'),
+      variant: ButtonVariant.SOLID_PRIMARY
+    },
+    {
+      route: DISCORD_INVITE_URL,
+      title: 'Discord',
+      variant: ButtonVariant.OUTLINED_SECONDARY
+    },
+    {
+      route: '/about',
+      title: t('Common.about')
+    },
+    {
+      route: 'https://opencollective.com/openbeta/contribute/t-shirt-31745',
+      title: t('Common.shirts')
+    },
+    {
+      route: 'https://docs.openbeta.io',
+      title: t('Common.docs')
+    }
+  ].map(
+    ({ action, variant, title, route }: NavListItem, index) => (
+      <NavMenuButton
+        key={index}
+        onClick={action}
+        variant={variant}
+        label={title}
+        to={route}
+      />)
+  )
+
+  navListDefault.push(
+    <GitHubStars key='gh-button' />
+  )
 
   let navList: JSX.Element | null | JSX.Element[]
   switch (status) {
@@ -47,43 +87,5 @@ export default function DesktopAppBar ({ showFilterBar = true }: DesktopAppBarPr
     </header>
   )
 }
-
-const navListDefault: JSX.Element[] = [
-  {
-    action: async () => await signIn('auth0', { callbackUrl: '/api/user/me' }),
-    title: 'Login',
-    variant: ButtonVariant.SOLID_PRIMARY
-  },
-  {
-    route: DISCORD_INVITE_URL,
-    title: 'Discord',
-    variant: ButtonVariant.OUTLINED_SECONDARY
-  },
-  {
-    route: '/about',
-    title: 'About'
-  },
-  {
-    route: 'https://opencollective.com/openbeta/contribute/t-shirt-31745',
-    title: 'T-shirts'
-  },
-  {
-    route: 'https://docs.openbeta.io',
-    title: 'Docs'
-  }
-].map(
-  ({ action, variant, title, route }: NavListItem, index) => (
-    <NavMenuButton
-      key={index}
-      onClick={action}
-      variant={variant}
-      label={title}
-      to={route}
-    />)
-)
-
-navListDefault.push(
-  <GitHubStars key='gh-button' />
-)
 
 const navListAuthenticated = (<ProfileNavButton key='dropdown' isMobile={false} />)

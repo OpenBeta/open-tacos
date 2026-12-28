@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { DefaultContext, useLazyQuery, useMutation } from '@apollo/client'
 import { toast } from 'react-toastify'
 
@@ -45,6 +46,7 @@ type DeleteOneMediaObjectCmd = (mediaId: string, mediaUrl: string, jwtToken?: st
  * Apollo cache: https://www.apollographql.com/docs/react/caching/overview
  */
 export default function useMediaCmd (): UseMediaCmdReturn {
+  const t = useTranslations()
   const addNewMediaToUserGallery = useUserGalleryStore(set => set.addToFront)
   const updateOneMediaUserGallery = useUserGalleryStore(set => set.updateOne)
   const deleteMediaFromUserGallery = useUserGalleryStore(set => set.delete)
@@ -67,7 +69,7 @@ export default function useMediaCmd (): UseMediaCmdReturn {
         }
       })
       if (res.error != null) {
-        toast.error(res.error.message)
+        toast.error(t('Feedback.unexpected', { message: res.error.message }))
         return null
       }
       return res.data?.getUserMediaPagination.mediaConnection ?? null
@@ -90,7 +92,7 @@ export default function useMediaCmd (): UseMediaCmdReturn {
     try {
       const res = await getMediaByIdGGL({ variables: { id } })
       if (res.error != null) {
-        toast.error('Unexpected error. Please try again.')
+        toast.error(t('Common.unexpected'))
         return null
       }
       return res.data?.media ?? null
@@ -162,10 +164,10 @@ export default function useMediaCmd (): UseMediaCmdReturn {
       }
       await deleteMediaFromStorage(mediaUrl)
       deleteMediaFromUserGallery(mediaId)
-      toast.success('Photo deleted.')
+      toast.success(t('Gallery.deleted'))
       return true
     } catch {
-      toast.error('Cannot delete media. Please try again.')
+      toast.error(t('Gallery.deleteFailed'))
       return false
     }
   }
@@ -189,11 +191,11 @@ export default function useMediaCmd (): UseMediaCmdReturn {
       })
 
       if (res.errors != null) {
-        toast.error(res.errors[0]?.message ?? 'Unexpected error')
+        toast.error(res.errors[0]?.message != null ? t('Feedback.unexpected', { message: res.errors[0].message }) : t('Gallery.unexpected'))
         return [null, null]
       }
 
-      toast.success('Tag added 🎉')
+      toast.success(t('Gallery.tagged'))
 
       // refetch the media object to update local cache
       const mediaRes = await getMediaById(mediaId)
@@ -231,11 +233,11 @@ export default function useMediaCmd (): UseMediaCmdReturn {
       })
 
       if (res.errors != null) {
-        toast.error(<span>Error deleting tag. <button className='btn btn-xs' onClick={() => window.location.reload()}>Refresh page</button></span>)
+        toast.error(<span>{t('Gallery.tagFailed')} <button className='btn btn-xs' onClick={() => window.location.reload()}>{t('Gallery.refresh')}</button></span>)
         return [false, null]
       }
 
-      toast.success('Tag removed.')
+      toast.success(t('Gallery.removed'))
 
       // refetch the media object to update local cache
       const mediaRes = await getMediaById(mediaId)
@@ -249,7 +251,7 @@ export default function useMediaCmd (): UseMediaCmdReturn {
 
       return [res.data?.removeEntityTag ?? false, mediaRes]
     } catch {
-      toast.error(<span>Error deleting tag. <button className='btn btn-xs' onClick={() => window.location.reload()}>Refresh page</button></span>)
+      toast.error(<span>{t('Gallery.tagFailed')} <button className='btn btn-xs' onClick={() => window.location.reload()}>{t('Gallery.refresh')}</button></span>)
       return [false, null]
     }
   }

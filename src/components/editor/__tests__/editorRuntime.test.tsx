@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { useController, useFormContext } from 'react-hook-form'
 import { useSession, signIn } from 'next-auth/react'
 import { $convertFromMarkdownString, $convertToMarkdownString, TRANSFORMERS } from '@lexical/markdown'

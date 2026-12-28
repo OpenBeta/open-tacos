@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { renderHookWithIntl as renderHook } from '@/tests/renderWithIntl'
 import { useMutation } from '@apollo/client'
 import { toast } from 'react-toastify'
 import { invalidateAreaPageCache, invalidateClimbPageCache } from '../../utils'

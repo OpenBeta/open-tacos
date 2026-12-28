@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import React, { useCallback, useState, useEffect, type JSX } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { basename } from 'path'
@@ -44,6 +45,7 @@ export interface UserGalleryProps {
  * - Apollo queries & caching: https://www.apollographql.com/docs/react/data/queries
  */
 export default function UserGallery ({ uid, postId: initialPostId, userPublicPage }: UserGalleryProps): JSX.Element | null {
+  const t = useTranslations()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -172,7 +174,7 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
     : []
 
   if (sessionStatus === 'loading') {
-    return <div>Loading...</div>
+    return <div>{t('Common.loading')}</div>
   }
 
   return (
@@ -182,12 +184,12 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
           <div className='border rounded-md px-6 py-2 shadow'>
             <ul className='list-disc'>
               <li>
-                Please upload 3 photos to complete your profile{' '}
+                {t('Gallery.completeProfile')}{' '}
                 {mediaList?.length >= 3 && <span>&#10004;</span>}
               </li>
-              <li>Upload only your own photos</li>
+              <li>{t('Gallery.ownership')}</li>
               <li>
-                Keep it <b>Safe For Work</b> and climbing-related
+                {t.rich('Gallery.appropriate', { strong: chunks => <strong>{chunks}</strong> })}
               </li>
             </ul>
           </div>
@@ -198,7 +200,7 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
 
       <header className='mb-4 flex items-center justify-between px-4 lg:px-0'>
         <span className='text-sm text-base-content/60'>
-          {(mediaConnection.pageInfo.totalItems ?? 0).toLocaleString()} Photo{mediaConnection.pageInfo.totalItems === 1 ? '' : 's'}
+          {t('Gallery.profileCount', { count: mediaConnection.pageInfo.totalItems ?? 0 })}
         </span>
       </header>
 
@@ -270,7 +272,7 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
 
       {!isAuthorized && (
         <div className='mt-4 w-full mx-auto text-xs text-base-content text-center'>
-          All photos are copyrighted by their respective owners. All Rights Reserved.
+          {t('Gallery.copyright')}
         </div>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { ReactElement, type JSX } from 'react'
 import { LightBulbIcon } from '@heroicons/react/24/outline'
 import ContentLoader from 'react-content-loader'
@@ -81,13 +82,14 @@ interface SingleViewerProps {
 }
 
 export const SingleViewer = ({ loaded, media, userinfo, auth, keyboardTip = true, onClose }: SingleViewerProps): JSX.Element => {
+  const t = useTranslations()
   return (
     <>
       <div className='block relative overflow-hidden min-w-[350px] min-h-[300px]'>
         {loaded && media?.mediaUrl != null
           ? (<Image
               src={media.mediaUrl}
-              alt='user image'
+              alt={t('Gallery.image')}
               width={1200}
               height={700}
               sizes='100vw'
@@ -172,6 +174,7 @@ interface InfoContainerProps {
 }
 
 const InfoContainer = ({ currentImage, auth, keyboardTip = true, onClose }: InfoContainerProps): ReactElement<any> | null => {
+  const t = useTranslations()
   if (currentImage == null) return null
 
   const { entityTags } = currentImage
@@ -180,7 +183,7 @@ const InfoContainer = ({ currentImage, auth, keyboardTip = true, onClose }: Info
     <>
       <div className='my-8'>
         <div className='text-primary text-sm'>
-          Tags: {tagCount === 0 && <span className='text-tertiary'>none</span>}
+          {t('Gallery.tagsLabel')} {tagCount === 0 && <span className='text-tertiary'>{t('Gallery.none')}</span>}
         </div>
         {tagCount > 0 &&
           <TagList
@@ -194,21 +197,21 @@ const InfoContainer = ({ currentImage, auth, keyboardTip = true, onClose }: Info
       {tagCount === 0 &&
         <div className='my-8 text-secondary flex items-center space-x-1'>
           <LightBulbIcon className='w-6 h-6 stroke-1 stroke-ob-primary' />
-          <span className='mt-1 text-xs'>Your tags help others learn more about the crag</span>
+          <span className='mt-1 text-xs'>{t('Gallery.help')}</span>
         </div>}
 
       <div className='flex-1' />
       {keyboardTip &&
         <div className='mb-2 flex flex-col gap-4 text-sm text-base-300 font-semibold'>
-          <div> Keyboard shortcuts:</div>
+          <div> {t('Gallery.shortcuts')}</div>
           <div className='flex flex-col gap-2'>
-            <span><kbd className='mr-2 kbd'>◀︎</kbd>PREVIOUS</span>
-            <span><kbd className='mr-2 kbd'>▶︎</kbd>NEXT</span>
+            <span><kbd className='mr-2 kbd'>◀︎</kbd>{t('Gallery.back')}</span>
+            <span><kbd className='mr-2 kbd'>▶︎</kbd>{t('Gallery.ahead')}</span>
           </div>
         </div>}
       {auth.isAuthorized &&
         <div className='my-8 flex items-center hover:bg-rose-50 p-2 rounded-lg transition'>
-          <div className='text-primary text-sm flex-1'>Enable <b>Power mode</b> to delete this image</div>
+          <div className='text-primary text-sm flex-1'>{t.rich('Gallery.enable', { strong: chunks => <strong>{chunks}</strong> })}</div>
         </div>}
     </>
   )

@@ -27,10 +27,10 @@ interface ComboBoxMultiProps {
   multiple: true
   selectClassName?: string
 }
-type ComboBoxProps = ComboBoxSingleProps | ComboBoxMultiProps
+type ComboBoxProps = (ComboBoxSingleProps | ComboBoxMultiProps) & { displayName?: (name: string) => string }
 
 export default function ComboBox (props: ComboBoxProps): JSX.Element {
-  const { options, value, onChange, label, selectClassName = '' } = props
+  const { options, value, onChange, label, displayName = name => name, selectClassName = '' } = props
   return (
     <Listbox value={value} onChange={onChange} multiple={'multiple' in props ? props.multiple : false}>
       {({ open }) => (
@@ -38,7 +38,7 @@ export default function ComboBox (props: ComboBoxProps): JSX.Element {
           {label !== '' && <Listbox.Label className='block text-sm font-medium text-gray-700 mt-2'>{label}</Listbox.Label>}
           <div className='mt-1 relative'>
             <Listbox.Button className={selectClassName !== '' ? selectClassName : SELECT_DEFAULT_CSS}>
-              <span className='block truncate'>{Array.isArray(value) ? value.map(valueObj => valueObj.name).join(', ') : value.name}</span>
+              <span className='block truncate'>{Array.isArray(value) ? value.map(valueObj => displayName(valueObj.name)).join(', ') : displayName(value.name)}</span>
               {selectClassName === '' && // Set icon by className
                 <span className='absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none'>
                   <ChevronUpDownIcon className='h-5 w-5 text-gray-400' aria-hidden='true' />
@@ -67,7 +67,7 @@ export default function ComboBox (props: ComboBoxProps): JSX.Element {
                     {({ selected, active }) => (
                       <>
                         <span className={classNames(selected ? 'font-semibold' : 'font-normal', 'block truncate')}>
-                          {type.name}
+                          {displayName(type.name)}
                         </span>
 
                         {selected

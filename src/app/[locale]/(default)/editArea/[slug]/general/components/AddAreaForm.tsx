@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { WarningOctagon } from '@phosphor-icons/react/dist/ssr'
@@ -8,12 +9,13 @@ import { DashboardInput } from '@/components/ui/form/Input'
 import useUpdateAreasCmd from '@/js/hooks/useUpdateAreasCmd'
 import { AreaType } from '@/js/types'
 import { AreaDesignationRadioGroup, areaDesignationToDb, AreaTypeFormProp } from '@/components/edit/form/AreaDesignationRadioGroup'
-import { AREA_NAME_FORM_VALIDATION_RULES } from '@/components/edit/EditAreaForm'
+import { areaNameRules } from '@/components/edit/EditAreaForm'
 
 /**
  * Add a new area/crag/boulder
  */
 export const AddAreaForm: React.FC<{ area: AreaType }> = ({ area }) => {
+  const t = useTranslations()
   const { uuid, metadata: { isBoulder, leaf: isLeaf } } = area
   const session = useSession({ required: true })
   const router = useRouter()
@@ -29,8 +31,8 @@ export const AddAreaForm: React.FC<{ area: AreaType }> = ({ area }) => {
       keepValuesAfterReset={false}
       validationMode='onSubmit'
       alwaysEnableSubmit
-      title='Add new area'
-      helperText='TIP: Pick &ldquo;AREA&rdquo; type if not sure.  You can change it later.'
+      title={t('Edit.newArea')}
+      helperText={t('Edit.typeHint')}
       submitHandler={async ({ areaName, areaType }) => {
         const { isBoulder, isLeaf } = areaDesignationToDb(areaType)
         await addOneAreaCmd({ name: areaName, parentUuid: uuid, isBoulder, isLeaf })
@@ -41,13 +43,13 @@ export const AddAreaForm: React.FC<{ area: AreaType }> = ({ area }) => {
       {notEditable &&
         <div role='alert' className='alert alert-info'>
           <WarningOctagon size={24} />
-          <span>This area is either a crag or a boulder.  Adding new child areas is not allowed.</span>
+          <span>{t('Edit.noChildren')}</span>
         </div>}
       <DashboardInput
         name='areaName'
-        label='Enter the area name.'
+        label={t('Edit.enterName')}
         className='w-full'
-        registerOptions={AREA_NAME_FORM_VALIDATION_RULES}
+        registerOptions={areaNameRules(t)}
         disabled={notEditable}
       />
       <AreaDesignationRadioGroup disabled={notEditable} />

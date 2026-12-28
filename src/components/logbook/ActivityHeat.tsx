@@ -1,7 +1,9 @@
+import { useDateLocale } from '@/i18n/useDateLocale'
+import { useTranslations } from 'next-intl'
 import { useState, useMemo, type JSX } from 'react'
 import { XAxis, YAxis, ZAxis, Tooltip, ScatterChart, Scatter } from 'recharts'
 import { groupBy } from 'underscore'
-import { getWeek, format, eachYearOfInterval, eachWeekOfInterval, addDays } from 'date-fns'
+import { type Locale, getWeek, format, eachYearOfInterval, eachWeekOfInterval, addDays } from 'date-fns'
 import classNames from 'classnames'
 
 import { ChartsSectionProps } from './ChartsSection'
@@ -46,6 +48,8 @@ type ScatterPointProps = Pick<DataProps, 'z'> & ScatterPointItem & {
  * Show a year of activities in a calendar-like grid.
  */
 const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
+  const locale = useDateLocale()
+  const t = useTranslations()
   if (tickList == null || tickList.length === 0) return null
 
   const datedList = sortTicksByDateAsc(tickList).filter(isDatedTick)
@@ -71,7 +75,8 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
     end: new Date(currentYear, 11, 31)
   }, { weekStartsOn: 1 })
 
-  const daysOfWeek = Array.from(DAYS_OF_WEEK.keys())
+  const daysOfWeek = [1, 2, 3, 4, 5, 6, 0]
+  const labels = daysOfWeek.map(day => format(new Date(2023, 0, 1 + day), 'EEE', { locale }))
 
   /**
    * Main calculation
@@ -84,7 +89,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
       const count = thisWeekAgg[d]?.length ?? 0
       return ({
         x: curr.getTime(),
-        y: DAYS_OF_WEEK.get(d) ?? '',
+        y: labels[index],
         z: count,
         ts: addDays(curr, index).getTime()
       })
@@ -116,12 +121,11 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
 
   const renderToolTip = ({ active, payload }: any): JSX.Element | null => {
     if (active === true && payload != null && payload.length > 0) {
-      const dateStr = format(payload[0].payload.ts, 'PPPP')
+      const dateStr = format(payload[0].payload.ts, 'PPPP', { locale })
       const count = payload?.[2]?.value ?? 0
-      const unit = count === 1 ? 'climb' : 'climbs'
       return (
         <div className='bg-info px-4 py-2 rounded-btn text-sm'>
-          {count > 0 ? count : 'No '} {unit} on {dateStr}
+          {t('Logbook.dayCount', { count, date: dateStr })}
         </div>
       )
     }
@@ -131,7 +135,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
   return (
     <div className='xl:mx-auto xl:max-w-screen-lg'>
       <h3 className='ml-4 md:ml-16 py-4'>
-        Activity
+        {t('Logbook.activity')}
       </h3>
       <div className='ml-4 md:ml-16 flex flex-wrap gap-x-4 gap-y-2 py-4'>
         {years.reverse().map(date => {
@@ -160,7 +164,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
               allowDuplicatedCategory={false}
               dataKey='x'
               tick={{ fontSize: '14' }}
-              tickFormatter={tickFormatScoreToYdsVscale}
+              tickFormatter={value => tickFormatScoreToYdsVscale(value, locale)}
               axisLine={false}
               tickLine={false}
               interval={0}
@@ -171,7 +175,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
               dataKey='y'
               allowDuplicatedCategory={false}
               tick={{ fontSize: '12' }}
-              domain={Array.from(DAYS_OF_WEEK.values())}
+              domain={labels}
               axisLine={false}
               tickLine={false}
               reversed
@@ -196,16 +200,7 @@ const getWeekNumberFromTick = (tick: DatedTick): number => getWeek(tick.dateClim
 
 const getDayOfWeekFromTick = (tick: DatedTick): number => (new Date(tick.dateClimbed)).getDay()
 
-const DAYS_OF_WEEK = new Map<number, string>()
-DAYS_OF_WEEK.set(1, 'Mon')
-DAYS_OF_WEEK.set(2, 'Tue')
-DAYS_OF_WEEK.set(3, 'Wed')
-DAYS_OF_WEEK.set(4, 'Thu')
-DAYS_OF_WEEK.set(5, 'Fri')
-DAYS_OF_WEEK.set(6, 'Sat')
-DAYS_OF_WEEK.set(0, 'Sun')
-
-export const tickFormatScoreToYdsVscale = (value: string): string => {
+export const tickFormatScoreToYdsVscale = (value: string, locale?: Locale): string => {
   if (value == null) return ''
   const d = new Date(value)
 
@@ -214,7 +209,7 @@ export const tickFormatScoreToYdsVscale = (value: string): string => {
 
   // Only show tick (date) on the first week of the month.
   // This check determines whether date is the first week.
-  if (dayOfMonth <= 7 && dayOfWeek === 1) return format(d, 'MMM')
+  if (dayOfMonth <= 7 && dayOfWeek === 1) return format(d, 'MMM', { locale })
   return ''
 }
 

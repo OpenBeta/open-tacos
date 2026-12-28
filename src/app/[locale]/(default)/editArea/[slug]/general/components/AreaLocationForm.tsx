@@ -1,8 +1,9 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 
 import { SingleEntryForm } from '@/app/[locale]/(default)/components/AreaAndClimb/SingleEntryForm'
-import { AREA_LOCATION_FORM_VALIDATION_RULES } from '@/components/edit/EditAreaForm'
+import { areaLocationRules } from '@/components/edit/EditAreaForm'
 import useUpdateAreasCmd from '@/js/hooks/useUpdateAreasCmd'
 import { MarkdownTextArea } from '@/components/ui/form/MarkdownTextArea'
 
@@ -12,6 +13,7 @@ import { MarkdownTextArea } from '@/components/ui/form/MarkdownTextArea'
  * @returns
  */
 export const AreaLocationForm: React.FC<{ initialValue: string, uuid: string }> = ({ initialValue, uuid }) => {
+  const t = useTranslations()
   const session = useSession({ required: true })
   const { updateOneAreaCmd } = useUpdateAreasCmd(
     {
@@ -22,8 +24,8 @@ export const AreaLocationForm: React.FC<{ initialValue: string, uuid: string }> 
 
   return (
     <SingleEntryForm<{ areaLocation: string }>
-      title='Location'
-      helperText='You can use markdown syntax: **bold** *italic* [link](https://example.com).'
+      title={t('Common.location')}
+      helperText={t('Edit.markdown')}
       initialValues={{ areaLocation: initialValue }}
       submitHandler={async ({ areaLocation }) => {
         await updateOneAreaCmd({ areaLocation })
@@ -32,8 +34,8 @@ export const AreaLocationForm: React.FC<{ initialValue: string, uuid: string }> 
       <MarkdownTextArea
         initialValue={initialValue}
         name='areaLocation'
-        label='Describe this location to the best of your knowledge.  Do not copy beta from guidebooks.'
-        rules={AREA_LOCATION_FORM_VALIDATION_RULES}
+        label={t('Edit.describeLocation')}
+        rules={areaLocationRules(t)}
       />
     </SingleEntryForm>
   )

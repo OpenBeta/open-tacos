@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import { ArrowsVertical } from '@phosphor-icons/react/dist/ssr'
 
 import TickButton from '@/components/users/TickButton'
@@ -9,6 +11,7 @@ import Grade from '@/js/grades/Grade'
 import { removeTypenameFromDisciplines, getDisciplineList, decodeHtmlEntities } from '@/js/utils'
 
 export const ClimbData: React.FC<ClimbType & Pick<AreaType, 'gradeContext'> & { isBoulder: boolean }> = (props) => {
+  const t = useTranslations()
   const { id, name, type, safety, length, grades, fa: legacyFA, authorMetadata, gradeContext, isBoulder } = props
   const displayName = decodeHtmlEntities(name)
   const sanitizedDisciplines = removeTypenameFromDisciplines(type)
@@ -41,7 +44,7 @@ export const ClimbData: React.FC<ClimbType & Pick<AreaType, 'gradeContext'> & { 
         {/* {editMode && <TotalLengthInput />} */}
 
         <div className='mt-6'>
-          <div className='text-sm font-medium text-base-content'>{trimLegacyFA(legacyFA)}</div>
+          <div className='text-sm font-medium text-base-content'>{trimLegacyFA(t, legacyFA)}</div>
         </div>
 
         {(authorMetadata.createdAt != null || authorMetadata.updatedAt != null) && (
@@ -59,8 +62,8 @@ export const ClimbData: React.FC<ClimbType & Pick<AreaType, 'gradeContext'> & { 
   )
 }
 
-const trimLegacyFA = (s: string): string => {
-  if (s == null || s.trim() === '') return 'FA Unknown'
+const trimLegacyFA = (t: Translator, s: string): string => {
+  if (s == null || s.trim() === '') return t('Area.unknownAscent')
   if (s.startsWith('FA')) return s
-  return 'FA ' + s
+  return t('Area.firstAscent', { name: s })
 }

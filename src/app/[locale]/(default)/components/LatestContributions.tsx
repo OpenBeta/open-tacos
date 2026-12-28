@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import { ArrowRightIcon, PencilSquareIcon } from '@heroicons/react/24/outline'
 import { SectionContainer } from './ui/SectionContainer'
 
@@ -10,10 +11,11 @@ import { SectionContainer } from './ui/SectionContainer'
  * Show most recent contributions
  */
 export const LatestContributions: React.FC = async () => {
+  const t = await getTranslations()
   // Temporarily disabled - fetches 6MB history just to show 10 items
   // const history = await getChangeHistoryServerSide()
   return (
-    <SectionContainer header={<h2>Latest Contributions</h2>}>
+    <SectionContainer header={<h2>{t('Home.latestContributions')}</h2>}>
       <Link
         href='/edit'
         className='group flex items-center justify-between gap-4 w-full rounded-box border border-base-content/20 bg-base-200/40 hover:bg-base-200 hover:border-base-content/40 transition-all duration-200 p-5 lg:p-6'
@@ -23,8 +25,8 @@ export const LatestContributions: React.FC = async () => {
             <PencilSquareIcon className='w-5 h-5 text-base-content/70' />
           </div>
           <div>
-            <p className='font-semibold text-base-content text-sm uppercase tracking-wide'>View recent edits</p>
-            <p className='text-sm text-base-content/60 mt-0.5'>Browse the latest changes made by the community</p>
+            <p className='font-semibold text-base-content text-sm uppercase tracking-wide'>{t('Home.recentEdits')}</p>
+            <p className='text-sm text-base-content/60 mt-0.5'>{t('Home.browseEdits')}</p>
           </div>
         </div>
         <ArrowRightIcon className='w-5 h-5 text-base-content/40 group-hover:text-base-content/70 group-hover:translate-x-0.5 transition-all duration-200 flex-shrink-0' />

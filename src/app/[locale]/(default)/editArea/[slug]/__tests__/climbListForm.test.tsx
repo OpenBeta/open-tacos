@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { ClimbList, ClimbRow } from '../general/components/climb/ClimbListForm'
 
 jest.mock('../../../../../../js/grades/Grade', () => ({

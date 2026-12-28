@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 
 import { useState, type JSX } from 'react'
 import Image from 'next/image'
@@ -6,6 +7,7 @@ import clx from 'classnames'
 import MediaCard from '../../../../components/ui/MediaCard'
 import TagList from '../../../../components/media/TagList'
 import { MediaWithTags } from '../../../../js/types'
+import { useDateLocale } from '@/i18n/useDateLocale'
 import { getUploadDateSummary } from '../../../../js/utils'
 import { PostHeader } from './Post'
 import { resolver as urlResolver } from '../../../../components/media/Tag'
@@ -24,6 +26,8 @@ export const RecentImageCard = ({
   mediaWithTags,
   bordered = false
 }: RecentImageCardProps): JSX.Element => {
+  const locale = useDateLocale()
+  const t = useTranslations()
   const [loaded, setLoaded] = useState(false)
   const { mediaUrl, entityTags, username } = mediaWithTags
   const [firstUrl] = urlResolver(entityTags[0])
@@ -37,9 +41,12 @@ export const RecentImageCard = ({
           <ATagWrapper href={firstUrl}>
             <Image
               src={mediaUrl}
-              alt={`${entityTags[0]?.climbName ?? 'Climbing route'} photo by ${username ?? 'unknown user'}${
-                (entityTags[0]?.areaName?.length ?? 0) > 0 ? ` at ${entityTags[0].areaName}` : ''
-              }`}
+              alt={t('Home.recentPhoto', {
+                route: entityTags[0]?.climbName ?? t('Home.route'),
+                user: username ?? t('Home.unknownUser'),
+                hasArea: (entityTags[0]?.areaName?.length ?? 0) > 0 ? 'yes' : 'no',
+                area: entityTags[0]?.areaName ?? ''
+              })}
               fill
               sizes='(max-width: 768px) 100vw, 600px'
               className='object-cover px-4'
@@ -65,7 +72,7 @@ export const RecentImageCard = ({
             isAuthenticated={false}
           />
           <span className='uppercase text-xs text-base-200'>
-            {getUploadDateSummary(mediaWithTags.uploadTime)}
+            {getUploadDateSummary(mediaWithTags.uploadTime, locale)}
           </span>
         </section>
       }

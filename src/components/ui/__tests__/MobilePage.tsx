@@ -1,6 +1,7 @@
 import React from 'react'
 import ''
-import { render, fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 
 import MobileFilterPopover from '../MobileFilterPopover'
 

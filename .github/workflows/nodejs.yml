@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: yarn install --no-progress
 
-      - name: Check translation keys
+      - name: Check catalogs, unused messages and ICU arguments
         run: yarn test --ci --runInBand i18n/__tests__/messages.test.ts
 
       - name: Lint code

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { ResponsiveContainer, ComposedChart, Area, Bar, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { getScale } from '@openbeta/sandbag'
 
@@ -127,6 +128,7 @@ const DifficultyPyramidChart: React.FC<DifficultyPyramidChartProps> = ({ data, s
 }
 
 const DifficultyPyramid: React.FC<DifficultyPyramidProps> = ({ tickList }) => {
+  const t = useTranslations()
   if (tickList == null || tickList.length < 1) return null
 
   const routeData = ydsScale == null ? null : createDifficultyPyramidData(tickList, ydsScale)
@@ -136,10 +138,10 @@ const DifficultyPyramid: React.FC<DifficultyPyramidProps> = ({ tickList }) => {
   return (
     <div className='flex flex-col gap-6'>
       {ydsScale != null && routeData != null && routeData.chartData.length > 0 && (
-        <DifficultyPyramidChart data={routeData} scale={ydsScale} title='Route Difficulty Pyramid (YDS)' />
+        <DifficultyPyramidChart data={routeData} scale={ydsScale} title={t('Logbook.routes')} />
       )}
       {vScale != null && boulderData != null && boulderData.chartData.length > 0 && (
-        <DifficultyPyramidChart data={boulderData} scale={vScale} title='Bouldering Difficulty Pyramid (V-scale)' />
+        <DifficultyPyramidChart data={boulderData} scale={vScale} title={t('Logbook.boulders')} />
       )}
     </div>
   )

@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import { ArrowUUpLeft } from '@phosphor-icons/react/dist/ssr'
 import { SidebarNav } from './components/SidebarNav'
 import { getPageDataForEdit } from './general/page'
@@ -17,6 +18,7 @@ export default async function EditAreaDashboardLayout ({
   children: React.ReactNode
   params: Promise<{ slug: string }>
 }): Promise<any> {
+  const t = await getTranslations()
   const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
@@ -26,11 +28,11 @@ export default async function EditAreaDashboardLayout ({
   return (
     <div className='relative w-full h-full'>
       <div className='px-12 pt-8 pb-4'>
-        <div className='text-3xl tracking-tight font-semibold'>Edit area</div>
+        <div className='text-3xl tracking-tight font-semibold'>{t('Common.editArea')}</div>
 
         <div className='text-sm flex justify-end'>
           <Link href={getAreaPageFriendlyUrl(uuid, areaName)} className='flex items-center gap-2 hover:underline'>
-            Return to public version <ArrowUUpLeft size={18} />
+            {t('Edit.return')} <ArrowUUpLeft size={18} />
           </Link>
         </div>
       </div>

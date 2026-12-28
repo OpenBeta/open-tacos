@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { TopoEditor } from '../components/TopoEditor'
 import { TopoClimbListSection } from '../components/TopoClimbListSection'
 import EditToposPage, { generateMetadata, dynamic as topoDynamic, fetchCache } from '../page'

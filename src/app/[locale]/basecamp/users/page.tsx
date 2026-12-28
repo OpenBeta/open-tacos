@@ -1,47 +1,15 @@
-'use client'
-import nextDynamic from 'next/dynamic'
-import Layout from '@/components/layout'
-import SeoTags from '@/components/SeoTags'
-import { LinkButton } from '@/components/ui/Button'
+import type { Metadata } from 'next'
+import { getTranslations } from 'next-intl/server'
+import { requireLocale } from '@/i18n/requireLocale'
+import type { LocaleProps } from '@/i18n/routing'
+import Dashboard from '../Dashboard'
 
-import type { JSX } from 'react'
+export async function generateMetadata ({ params }: LocaleProps): Promise<Metadata> {
+  const locale = requireLocale((await params).locale)
+  const t = await getTranslations({ locale })
+  return { title: t('Basecamp.userManagement'), description: t('Basecamp.description') }
+}
 
-const DynamicUsers = nextDynamic(
-  async () => await import('@/components/basecamp/Users'),
-  { ssr: false }
-)
-
-export default function UsersPage (): JSX.Element {
-  return (
-    <>
-      <SeoTags
-        description='Share your climbing adventure photos and contribute to the Wiki.'
-        title='User Management'
-      />
-
-      <Layout
-        contentContainerClass='content-default with-standard-y-margin'
-        showFilterBar={false}
-      >
-        <div className='max-w-screen-2xl mx-auto px-4 flex flex-col items-center 2xl:px-8'>
-          <div className='flex flex-row w-full'>
-            <LinkButton
-              href='/basecamp/users'
-              className='btn btn-sm'
-              buttonProps={{ disabled: true }}
-            >
-              Users
-            </LinkButton>
-            <LinkButton
-              href='/basecamp/organizations'
-              className='btn btn-sm ml-4'
-            >
-              Organizations
-            </LinkButton>
-          </div>
-          <DynamicUsers />
-        </div>
-      </Layout>
-    </>
-  )
+export default function Page (): React.JSX.Element {
+  return <Dashboard section='users' />
 }

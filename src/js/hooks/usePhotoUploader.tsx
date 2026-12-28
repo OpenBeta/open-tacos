@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDropzone, DropzoneInputProps, FileRejection } from 'react-dropzone'
@@ -43,6 +44,7 @@ async function readFile (file: File | Blob): Promise<ProgressEvent<FileReader>> 
  * { onUploaded }: UsePhotoUploaderProps
  * */
 export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = false }: UsePhotoUploaderProps): PhotoUploaderReturnType {
+  const t = useTranslations()
   const router = useRouter()
   const setAvatarUrl = useUserGalleryStore(store => store.setAvatarUrl)
   const setUploading = useUserGalleryStore(store => store.setUploading)
@@ -63,7 +65,7 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
     const userUuid = sessionData?.user.metadata.uuid
     if (sessionStatus !== 'authenticated' || userUuid == null) {
       // this shouldn't happen
-      throw new Error('Login required.')
+      throw new Error(t('Gallery.login'))
     }
 
     const imageData = event.target.result as ArrayBuffer
@@ -137,7 +139,7 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
         let processedFile = file
 
         if (file.size >= COMPRESSION_THRESHOLD) {
-          toast.warn('¡Ay, caramba! one of your photos is too cruxy (please reduce the size to 30MB or under)')
+          toast.warn(t('Gallery.tooLarge'))
           ref.current.hasErrors = true
           return
         }
@@ -159,9 +161,9 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
     setUploading(false)
 
     if (ref.current.hasErrors) {
-      toast.error('Error uploading photos.  Please try again.')
+      toast.error(t('Gallery.uploadError'))
     } else {
-      toast.success('Uploaded!')
+      toast.success(t('Gallery.uploaded'))
       ref.current.hasErrors = false
     }
   }

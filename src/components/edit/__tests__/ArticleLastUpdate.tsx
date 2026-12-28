@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { AuthorMetadata } from '../../../js/types'
 
 jest.mock('../../../assets/icons/tree.svg', () => 'svg')

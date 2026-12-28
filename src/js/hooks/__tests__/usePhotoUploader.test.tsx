@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { renderHookWithIntl as renderHook } from '@/tests/renderWithIntl'
 import { useRouter } from 'next/navigation'
 import { useDropzone } from 'react-dropzone'
 import { useSession } from 'next-auth/react'

@@ -1,5 +1,6 @@
 import { v4 } from 'uuid'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 
 import { MediaWithTags } from '../../../js/types'
 import { MobileMediaCardProps } from '../MobileMediaCard'

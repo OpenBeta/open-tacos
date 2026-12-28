@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import RecentChangeHistory, { ChangesetCard } from '../RecentChangeHistory'
 import { DocumentTypeName } from '../../../js/types'
 

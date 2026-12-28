@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { AreaType, ClimbType } from '@/js/types'
 import { climbLeftRightIndexComparator, decodeHtmlEntities } from '@/js/utils'
 import clx from 'classnames'
@@ -6,6 +7,7 @@ import clx from 'classnames'
 import { RouteInfo, highlightRoute, unHighlightRoute } from '@/app/[locale]/(default)/components/Topo/paperFunctions'
 
 export const TopoClimbListSection: React.FC<{ area: AreaType, activeRoute: RouteInfo | undefined, onClick: Function }> = ({ area, activeRoute, onClick }) => {
+  const t = useTranslations()
   const { climbs, metadata } = area
   const sortedClimbs = [...climbs].sort(climbLeftRightIndexComparator)
   const activeRouteId = activeRoute?.id
@@ -14,7 +16,7 @@ export const TopoClimbListSection: React.FC<{ area: AreaType, activeRoute: Route
     <section className=' col-span-1'>
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-3'>
-          <h3 className='flex items-center gap-4'>Climb Selector</h3>
+          <h3 className='flex items-center gap-4'>{t('Edit.selector')}</h3>
         </div>
       </div>
       <hr className='mt-2 mb-6 border-2 border-base-content' />

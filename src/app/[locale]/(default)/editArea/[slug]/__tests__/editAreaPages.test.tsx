@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { notFound, redirect, usePathname } from 'next/navigation'
 import { getAreaForEdit } from '../../../../../../js/graphql/getAreaRSC'
 import AreaEditPage, { dynamic as generalPageDynamic, fetchCache as generalFetchCache, generateMetadata, getPageDataForEdit } from '../general/page'

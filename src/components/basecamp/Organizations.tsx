@@ -1,3 +1,5 @@
+import { useDateLocale } from '@/i18n/useDateLocale'
+import { useTranslations } from 'next-intl'
 import React, { useEffect, useState, type JSX } from 'react'
 import { useQuery } from '@apollo/client'
 import { formatDistanceToNow } from 'date-fns'
@@ -18,6 +20,7 @@ const MIN_LENGTH_VALIDATION: RulesType = {
 }
 
 export default function Organizations (): JSX.Element {
+  const t = useTranslations()
   const session = useSession()
   useEffect(() => {
     if (session.status === 'loading') {
@@ -32,7 +35,7 @@ export default function Organizations (): JSX.Element {
 
   return (
     <>
-      {!isAuthorized && <div>You're not authorized to view this page.</div>}
+      {!isAuthorized && <div>{t('Basecamp.forbidden')}</div>}
       {isAuthorized && <OrganizationTable />}
     </>
   )
@@ -47,6 +50,7 @@ interface HtmlFormProps {
 }
 
 const OrganizationTable = (): JSX.Element => {
+  const t = useTranslations()
   const [modalOpen, setModalOpen] = useState(false)
   const [displayName, setDisplayNameFilter] = useState('')
   const [focussedOrg, setfocussedOrg] = useState<OrganizationType | null>(null)
@@ -78,8 +82,8 @@ const OrganizationTable = (): JSX.Element => {
     }
   )
 
-  if (loading) return <div className='my-8'>Loading...</div>
-  if (error != null) toast.error(`Unexpected error ${error.message}`)
+  if (loading) return <div className='my-8'>{t('Common.loading')}</div>
+  if (error != null) toast.error(t('Basecamp.error', { message: error.message }))
   const orgs = data?.organizations
 
   return (
@@ -96,7 +100,7 @@ const OrganizationTable = (): JSX.Element => {
       />
       <div className=''>
         <div className='flex items-center justify-between'>
-          <h2 className=''>Organizations</h2>
+          <h2 className=''>{t('Basecamp.organizations')}</h2>
           <div className='flex items-center'>
             <button
               className='btn btn-sm btn-primary my-2 ml-2'
@@ -106,14 +110,14 @@ const OrganizationTable = (): JSX.Element => {
               }}
             >
               <PlusIcon className='w-4 h-4' />
-              <span className='ml-2'>Create</span>
+              <span className='ml-2'>{t('Basecamp.create')}</span>
             </button>
             <FormProvider {...form}>
               {/* eslint-disable-next-line */}
               <form onSubmit={handleSubmit(submitHandler)} className='flex items-center ml-4'>
                 <Input
                   name='displayName'
-                  placeholder='Search by display name'
+                  placeholder={t('Basecamp.byName')}
                   className='input input-bordered input-sm w-48'
                   registerOptions={MIN_LENGTH_VALIDATION}
                 />
@@ -128,27 +132,27 @@ const OrganizationTable = (): JSX.Element => {
         </div>
         <div className='flex items-center'>
           <div className='w-full'>
-            {`${orgs?.length ?? 0} account${orgs?.length === 1 ? '' : 's'}`}
+            {t('Basecamp.accounts', { count: orgs?.length ?? 0 })}
           </div>
           <button
             className='btn btn-xs btn-link my-2 ml-8'
             onClick={() => saveAsCSVFile(orgsToCsv(orgs), 'openbeta_organizations.csv')}
           >
-            Download
+            {t('Common.download')}
           </button>
         </div>
       </div>
       <table className='table-auto text-left text-sm'>
         <thead>
           <tr className=''>
-            <th className='px-4 py-1'>Idx</th>
-            <th className='px-4 py-1'>Display Name</th>
-            <th className='px-4 py-1'>OrgId</th>
-            <th className='px-4 py-1'>Org Type</th>
-            <th className='px-4 py-1'>Email</th>
-            <th className='px-4 py-1'>Created</th>
-            <th className='px-4 py-1'>Updated</th>
-            <th className='px-4 py-1'>Action</th>
+            <th className='px-4 py-1'>{t('Basecamp.index')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.displayName')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.orgId')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.orgType')}</th>
+            <th className='px-4 py-1'>{t('Common.email')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.created')}</th>
+            <th className='px-4 py-1'>{t('Common.updated')}</th>
+            <th className='px-4 py-1'>{t('Basecamp.action')}</th>
           </tr>
         </thead>
         <tbody className=''>
@@ -176,6 +180,7 @@ interface OrgRowProps {
 }
 
 const OrgRow = ({ index, org, updateOrg }: OrgRowProps): JSX.Element => {
+  const locale = useDateLocale()
   // eslint-disable-next-line
   const { displayName, orgType, orgId, content, createdAt, updatedAt } = org
   const { email } = content ?? {}
@@ -189,8 +194,8 @@ const OrgRow = ({ index, org, updateOrg }: OrgRowProps): JSX.Element => {
       <td className='px-4 py-1 break-all'>{orgId}</td>
       <td className='px-4 py-1 break-all'>{orgType}</td>
       <td className='px-4 py-1 break-all'>{email}</td>
-      <td className='px-4 py-1'>{createdAt !== undefined ? formatDistanceToNow(createdAt) : null}</td>
-      <td className='px-4 py-1'>{updatedAt !== undefined ? formatDistanceToNow(updatedAt) : null}</td>
+      <td className='px-4 py-1'>{createdAt !== undefined ? formatDistanceToNow(createdAt, { locale }) : null}</td>
+      <td className='px-4 py-1'>{updatedAt !== undefined ? formatDistanceToNow(updatedAt, { locale }) : null}</td>
       <td className='px-4 py-1'>
         <button
           className='btn btn-link btn-xs hover:bg-slate-300'

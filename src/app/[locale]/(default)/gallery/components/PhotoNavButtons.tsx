@@ -1,5 +1,6 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { useRouter } from '@/i18n/navigation'
 import type { MediaWithTags } from '@/js/types'
 
 import type { JSX } from 'react'
@@ -23,6 +24,7 @@ export default function PhotoNavButtons ({
   entityType,
   basePath
 }: PhotoNavButtonsProps): JSX.Element {
+  const t = useTranslations()
   const router = useRouter()
 
   const handleNavigation = (photoId: string): void => {
@@ -36,9 +38,9 @@ export default function PhotoNavButtons ({
           <button
             onClick={() => handleNavigation(prevPhoto.id)}
             className='w-full px-4 py-2 bg-ob-primary text-white rounded hover:opacity-80 transition-opacity text-center'
-            aria-label={`View previous photo (${currentIndex} of ${totalPhotos})`}
+            aria-label={t('Gallery.previousLabel', { index: currentIndex, total: totalPhotos })}
           >
-            ← Previous
+            {t('Gallery.prev')}
           </button>
           )
         : null}
@@ -48,9 +50,9 @@ export default function PhotoNavButtons ({
           <button
             onClick={() => handleNavigation(nextPhoto.id)}
             className='w-full px-4 py-2 bg-ob-primary text-white rounded hover:opacity-80 transition-opacity text-center'
-            aria-label={`View next photo (${currentIndex + 2} of ${totalPhotos})`}
+            aria-label={t('Gallery.nextLabel', { index: currentIndex + 2, total: totalPhotos })}
           >
-            Next →
+            {t('Gallery.forward')}
           </button>
           )
         : null}

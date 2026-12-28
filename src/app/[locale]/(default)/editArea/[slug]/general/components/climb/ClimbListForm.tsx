@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl'
 import clx from 'classnames'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { AreaMetadataType, ClimbDisciplineRecord, ClimbType } from '@/js/types'
 import { disciplineTypeToDisplay } from '@/js/grades/util'
 import { decodeHtmlEntities, removeTypenameFromDisciplines, climbLeftRightIndexComparator, getClimbPageFriendlyUrl } from '@/js/utils'
@@ -89,26 +90,33 @@ const ListBullet: React.FC<{ index: number, disciplines: ClimbDisciplineRecord }
 }
 
 const DisciplinesInfo: React.FC<{ disciplines: Partial<ClimbDisciplineRecord> }> = ({ disciplines }) => {
+  const t = useTranslations()
   const tokens = disciplineTypeToDisplay(disciplines)
   return (
     <div className={clx('text-secondary text-xs', tokens.length === 0 ? 'italic text-error' : '')}>
-      {tokens.length === 0 ? 'Disciplines not set' : tokens.join(' · ')}
+      {tokens.length === 0 ? t('Common.missingDisciplines') : tokens.join(' · ')}
     </div>
   )
 }
 
-const NoClimbsEditModeCTA: React.FC = () => (
-  <div className='alert alert-info text-sm'>No climbs found.  Use the form below to add new climbs.</div>
-)
+const NoClimbsEditModeCTA: React.FC = () => {
+  const t = useTranslations()
+  return (
+    <div className='alert alert-info text-sm'>{t('Edit.addFirst')}</div>
+  )
+}
 
-const NoClimbsCTA: React.FC<{ areaId: string }> = ({ areaId }) => (
-  <div className='alert alert-info text-sm'>
-    No climbs found.&nbsp;
-    <a href={`/editArea/${areaId}/manageClimbs`} className='btn btn-sm btn-solid btn-accent'>
-      Add Climbs
-    </a>
-  </div>
-)
+const NoClimbsCTA: React.FC<{ areaId: string }> = ({ areaId }) => {
+  const t = useTranslations()
+  return (
+    <div className='alert alert-info text-sm'>
+      {t('Edit.noClimbs')}
+      <a href={`/editArea/${areaId}/manageClimbs`} className='btn btn-sm btn-solid btn-accent'>
+        {t('Common.addClimbs')}
+      </a>
+    </div>
+  )
+}
 
 const LinkWrapper: React.FC<{ isThisRoute: boolean, url: string, children: React.ReactNode }> = ({ isThisRoute, url, children }) => {
   return (

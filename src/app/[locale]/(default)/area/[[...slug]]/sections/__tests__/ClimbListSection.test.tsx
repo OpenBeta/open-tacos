@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { ClimbListSection } from '../ClimbListSection'
 
@@ -35,6 +36,15 @@ const LEFT_TO_RIGHT = [
 ]
 
 describe('ClimbListSection sorting', () => {
+  it('translates sort controls and preserves route names, grades and the order value', () => {
+    render(<ClimbListSection area={makeArea(climbs)} />, 'es')
+    const sort = screen.getByRole('combobox', { name: 'Ordenar por' })
+    expect(sort).toHaveDisplayValue('De izquierda a derecha')
+    expect(sort).toHaveValue('leftToRight')
+    expect(rows()).toEqual(LEFT_TO_RIGHT)
+    expect(screen.getByText('5.11a')).toBeInTheDocument()
+  })
+
   it('defaults to left-to-right order', () => {
     render(<ClimbListSection area={makeArea(climbs)} />)
 
@@ -71,7 +81,7 @@ describe('ClimbListSection sorting', () => {
   ])('hides the dropdown when there is/are %s', (_, areaClimbs) => {
     render(<ClimbListSection area={makeArea(areaClimbs)} />)
 
-    expect(screen.getByRole('heading', { name: `${areaClimbs.length} Climbs` })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: areaClimbs.length === 0 ? 'No Climbs' : '1 Climb' })).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 

@@ -1,9 +1,9 @@
+import { useTranslations } from 'next-intl'
 import { requireLocale } from '@/i18n/requireLocale'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { permanentRedirect } from '@/i18n/navigation'
+import { permanentRedirect, Link } from '@/i18n/navigation'
 import { alternates } from '@/i18n/metadata'
-import Link from 'next/link'
 import { Metadata } from 'next'
 import { MapPinLine, Lightbulb, ArrowRight } from '@phosphor-icons/react/dist/ssr'
 import { WikiMarkdown } from '@/components/ui/WikiMarkdown'
@@ -114,35 +114,40 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
   )
 }
 
-const EditDescriptionCTA: React.FC<{ uuid: string }> = ({ uuid }) => (
-  <div role='alert' className='alert'>
-    <Lightbulb size={24} />
-    <div className='text-sm'>No information available.  Be the first to&nbsp;
-      <Link href={`/editArea/${uuid}/general#description`} target='_new' className='link-dotted inline-flex items-center gap-1'>
-        add a description <ArrowRight size={16} />
-      </Link>
+const EditDescriptionCTA: React.FC<{ uuid: string }> = ({ uuid }) => {
+  const t = useTranslations()
+  return (
+    <div role='alert' className='alert'>
+      <Lightbulb size={24} />
+      <div className='text-sm'>{t.rich('Area.addDescription', {
+        link: chunks => <Link href={`/editArea/${uuid}/general#description`} target='_new' className='link-dotted inline-flex items-center gap-1'>{chunks} <ArrowRight size={16} /></Link>
+      })}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
-const EditAreaLocationCTA: React.FC<{ uuid: string }> = ({ uuid }) => (
-  <div role='alert' className='alert'>
-    <Lightbulb size={24} />
-    <div className='text-sm'>No information available.  Be the first to&nbsp;
-      <Link href={`/editArea/${uuid}/general#areaLocation`} target='_new' className='link-dotted inline-flex items-center gap-1'>
-        add a location<ArrowRight size={16} />
-      </Link>
+const EditAreaLocationCTA: React.FC<{ uuid: string }> = ({ uuid }) => {
+  const t = useTranslations()
+  return (
+    <div role='alert' className='alert'>
+      <Lightbulb size={24} />
+      <div className='text-sm'>{t.rich('Area.addLocation', {
+        link: chunks => <Link href={`/editArea/${uuid}/general#areaLocation`} target='_new' className='link-dotted inline-flex items-center gap-1'>{chunks} <ArrowRight size={16} /></Link>
+      })}
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 const DescriptionSection: React.FC<{ uuid: string, description: string, organizations: OrganizationType[], areaLocation: string, leaf: Boolean }> = ({
   uuid, description, organizations, areaLocation, leaf
 }) => {
+  const t = useTranslations()
   return (
     <>
       <div className='flex items-center gap-2'>
-        <h3 className='font-bold'>Description</h3>
+        <h3 className='font-bold'>{t('Common.description')}</h3>
         <span className='text-xs inline-block align-baseline'>
           [
           <Link
@@ -150,7 +155,7 @@ const DescriptionSection: React.FC<{ uuid: string, description: string, organiza
             target='_new'
             className='hover:underline'
           >
-            Edit
+            {t('Common.edit')}
           </Link>
           ]
         </span>
@@ -174,10 +179,11 @@ const DescriptionSection: React.FC<{ uuid: string, description: string, organiza
 const AreaLocationSection: React.FC<{ uuid: string, areaLocation?: string }> = ({
   uuid, areaLocation = ''
 }) => {
+  const t = useTranslations()
   return (
     <>
       <div className='flex items-center gap-2'>
-        <h3 className='font-bold'>Location</h3>
+        <h3 className='font-bold'>{t('Common.location')}</h3>
         <span className='text-xs inline-block align-baseline'>
           [
           <Link
@@ -185,7 +191,7 @@ const AreaLocationSection: React.FC<{ uuid: string, areaLocation?: string }> = (
             target='_new'
             className='hover:underline'
           >
-            Edit
+            {t('Common.edit')}
           </Link>
           ]
         </span>
@@ -200,6 +206,7 @@ const AreaLocationSection: React.FC<{ uuid: string, areaLocation?: string }> = (
 const AreaData: React.FC<{ areaName: string, lat: number, lng: number, authorMetadata: AuthorMetadata }> = ({
   areaName, lat, lng, authorMetadata
 }) => {
+  const t = useTranslations()
   return (
     <>
       <h1>{areaName}</h1>
@@ -215,7 +222,7 @@ const AreaData: React.FC<{ areaName: string, lat: number, lng: number, authorMet
         >
           <MapPinLine size={20} />
           <span className='mt-0.5'>
-            <b>LAT,LNG</b>&nbsp;
+            <b>{t('Common.coordinates')}</b>&nbsp;
             <span className='link-dotted'>
               {lat.toFixed(5)}, {lng.toFixed(5)}
             </span>

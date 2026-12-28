@@ -1,9 +1,11 @@
 'use client'
+import { countryLabel } from '@/i18n/countries'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { useState, useEffect, ChangeEventHandler, ChangeEvent, useMemo, type JSX } from 'react'
 import Fuse from 'fuse.js'
 import clx from 'classnames'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { CountrySummaryType } from '@/js/types'
 import { decodeHtmlEntities } from '@/js/utils'
 
@@ -17,7 +19,12 @@ interface CountryProps {
 
 type FuseReturnType = CountryProps[]
 
-const CountryListSection = ({ countries }: AreaPageProps): JSX.Element => {
+const CountryListSection = ({ countries: source }: AreaPageProps): JSX.Element => {
+  const t = useTranslations()
+  const locale = useLocale()
+  const countries = useMemo(() => source.map(country => ({
+    ...country, areaName: countryLabel(country.areaName, locale)
+  })), [source, locale])
   const [filtered, setFilter] = useState<FuseReturnType>([])
 
   useEffect(() => {
@@ -26,7 +33,7 @@ const CountryListSection = ({ countries }: AreaPageProps): JSX.Element => {
 
   return (
     <section className='mx-auto w-full sm:pt-3 sm:pb-10 default-page-margins'>
-      <h2 className='text-3xl text-gray-900 mb-5'>All Countries</h2>
+      <h2 className='text-3xl text-gray-900 mb-5'>{t('Area.countries')}</h2>
       <div className='mb-8 flex'>
         <FilterBox countries={countries} onChange={setFilter} />
       </div>
@@ -71,6 +78,7 @@ interface FilterBoxProps {
 }
 
 const FilterBox = ({ countries, onChange }: FilterBoxProps): JSX.Element => {
+  const t = useTranslations()
   const [value, setValue] = useState('')
   const options = {
     includeScore: false,
@@ -100,12 +108,12 @@ const FilterBox = ({ countries, onChange }: FilterBoxProps): JSX.Element => {
   return (
     <div className='w-full max-w-sm'>
       <label htmlFor='filter-input' className='block mb-2 text-sm font-semibold text-gray-700'>
-        Filter Countries
+        {t('Area.filterCountries')}
       </label>
       <input
         id='filter-input'
         type='text'
-        placeholder='Type a country name'
+        placeholder={t('Area.countryPlaceholder')}
         value={value}
         onChange={onChangeHandler}
         className='

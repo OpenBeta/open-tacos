@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { ReactNode } from 'react'
 import { FieldValues, FormProvider, useForm, DefaultValues, ValidationMode } from 'react-hook-form'
 import { SpinnerGap } from '@phosphor-icons/react/dist/ssr'
@@ -73,12 +74,15 @@ export function SingleEntryForm<T extends FieldValues> ({
 
 export const SubmitButton: React.FC<{ isValid: boolean, isSubmitting: boolean, isDirty: boolean }> = ({
   isValid, isSubmitting, isDirty
-}) => (
-  <button
-    className='btn btn-primary btn-solid w-full lg:w-fit'
-    disabled={!isValid || isSubmitting || !isDirty}
-    type='submit'
-  >
-    {isSubmitting && <SpinnerGap size={24} className='animate-spin' />} Save
-  </button>
-)
+}) => {
+  const t = useTranslations()
+  return (
+    <button
+      className='btn btn-primary btn-solid w-full lg:w-fit'
+      disabled={!isValid || isSubmitting || !isDirty}
+      type='submit'
+    >
+      {isSubmitting && <SpinnerGap size={24} className='animate-spin' />} {t('Common.save')}
+    </button>
+  )
+}

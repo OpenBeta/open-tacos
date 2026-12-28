@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { GradeScales } from '@openbeta/sandbag'
 import GradeGraph from '../Graphs/GradeGraphs'

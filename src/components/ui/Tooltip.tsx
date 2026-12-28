@@ -14,13 +14,11 @@ interface Props {
  * @param children Trigger element
  */
 export default function Tooltip ({ content, enabled = true, className = '', children }: Props): JSX.Element {
+  if (!enabled) return <>{children}</>
   return (
     <Popover.Root>
       <Popover.Trigger className={className}>{children}</Popover.Trigger>
-      {enabled &&
-        <Content>
-          {content}
-        </Content>}
+      <Content>{content}</Content>
     </Popover.Root>
   )
 }

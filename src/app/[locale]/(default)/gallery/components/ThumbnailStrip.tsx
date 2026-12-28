@@ -1,6 +1,7 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { MediaWithTags } from '@/js/types'
 
 import type { JSX } from 'react'
@@ -18,6 +19,7 @@ export default function ThumbnailStrip ({
   uuid,
   entityType
 }: ThumbnailStripProps): JSX.Element {
+  const t = useTranslations()
   const router = useRouter()
 
   const handleThumbnailClick = (photoId: string): void => {
@@ -36,11 +38,11 @@ export default function ThumbnailStrip ({
                 ? 'border-ob-primary ring-2 ring-ob-primary ring-opacity-40'
                 : 'border-base-300 hover:border-ob-primary'
             }`}
-            aria-label={`View photo ${idx + 1}`}
+            aria-label={t('Gallery.view', { count: idx + 1 })}
           >
             <Image
               src={photo.mediaUrl ?? ''}
-              alt={`Thumbnail ${idx + 1}`}
+              alt={t('Gallery.thumbnail', { count: idx + 1 })}
               width={80}
               height={80}
               className='object-cover w-20 h-20 pointer-events-none select-none'

@@ -1,9 +1,11 @@
+import { useTranslations } from 'next-intl'
 import { Fragment, useRef } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import TickCard from './TickCard'
 import { TickType } from '../../js/types'
 
 const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climbName, ticks }) => {
+  const t = useTranslations()
   const cancelButtonRef = useRef(null)
 
   function openFormCloseModal (): void {
@@ -40,7 +42,7 @@ const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climb
                 <div>
                   <div className='text-center sm:mt-5'>
                     <Dialog.Title as='h3' className='text-lg font-medium pb-4 leading-6 text-gray-900'>
-                      Ticks for {climbName}
+                      {t('Logbook.ticksFor')} {climbName}
                     </Dialog.Title>
                     <div className='mt-2 max-h-96 overflow-auto'>
                       {ticks?.map((tick: TickType, idx: number) => {
@@ -57,7 +59,7 @@ const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climb
                     hover:text-white font-bold sm:col-start-2 sm:text-sm'
                     onClick={() => openFormCloseModal()}
                   >
-                    Add another tick
+                    {t('Logbook.add')}
                   </button>
                   <button
                     type='button'
@@ -65,7 +67,7 @@ const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climb
                     onClick={() => setOpen(false)}
                     ref={cancelButtonRef}
                   >
-                    Exit
+                    {t('Logbook.exit')}
                   </button>
                 </div>
               </Dialog.Panel>

@@ -1,9 +1,10 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { FullScreenMap } from '../components/FullScreenMap'
 import { ProfileMenu } from '../components/ProfileMenu'
 import MapPage, { dynamic as pageDynamic } from '../maps/page'
-import MapsRootLayout, { metadata as mapsMetadata } from '../layout'
+import MapsRootLayout, { generateMetadata as mapsMetadata } from '../layout'
 import { mapMockState, resetMapMockState } from '../../../../tests/mapsMocks'
 
 let mockGlobalMapProps: any
@@ -152,11 +153,11 @@ describe('maps app routes and shell components', () => {
     expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute('href', '/')
   })
 
-  it('exports maps layout metadata and renders children', () => {
-    expect(mapsMetadata.title).toBe('Open climb maps')
-    expect(mapsMetadata.description).toBe('Free rock climbing platform')
-    expect(mapsMetadata.openGraph?.images).toBe('/south-africa-og.jpeg')
-    expect(mapsMetadata.metadataBase?.toString()).toMatch(/^https?:\/\//)
+  it('exports maps layout metadata and renders children', async () => {
+    expect((await mapsMetadata({ params: Promise.resolve({ locale: 'en' }) })).title).toBe('Open climb maps')
+    expect((await mapsMetadata({ params: Promise.resolve({ locale: 'en' }) })).description).toBe('Free rock climbing platform')
+    expect((await mapsMetadata({ params: Promise.resolve({ locale: 'en' }) })).openGraph?.images).toBe('/south-africa-og.jpeg')
+    expect((await mapsMetadata({ params: Promise.resolve({ locale: 'en' }) })).metadataBase?.toString()).toMatch(/^https?:\/\//)
     render(<MapsRootLayout><div data-testid='layout-child'>child</div></MapsRootLayout>)
     expect(screen.getByTestId('layout-child')).toBeInTheDocument()
   })

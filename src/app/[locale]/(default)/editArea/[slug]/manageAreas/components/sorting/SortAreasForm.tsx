@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -26,6 +27,7 @@ import { AreaSortingInput } from '@/js/graphql/gql/contribs'
  * Sort child areas form
  */
 export const SortAreasForm: React.FC<{ parentAreaId: string, areas: AreaType[], canEdit: boolean }> = ({ parentAreaId, areas, canEdit }) => {
+  const t = useTranslations()
   const router = useRouter()
   const session = useSession({ required: true })
   const { updateAreasSortingOrderCmd } = useUpdateAreasCmd({
@@ -89,11 +91,11 @@ export const SortAreasForm: React.FC<{ parentAreaId: string, areas: AreaType[], 
         strategy={rectSortingStrategy}
       >
         <SingleEntryForm
-          title='Sort child areas'
+          title={t('Edit.orderChildren')}
           validationMode='onSubmit'
           alwaysEnableSubmit
           submitHandler={submitHandler}
-          helperText='Drag and drop child areas to set their left-to-right order.'
+          helperText={t('Edit.orderHint')}
         >
           <div className='flex flex-col gap-6'>
             <div>
@@ -105,25 +107,25 @@ export const SortAreasForm: React.FC<{ parentAreaId: string, areas: AreaType[], 
                   setEnabled(curr => !curr)
                 }}
               >
-                {enabled ? 'Cancel' : 'Sort areas'}
+                {enabled ? t('Common.cancel') : t('Edit.sortAreas')}
               </button>
             </div>
             {!canEdit &&
               <div className='alert alert-info'>
-                <p className='text-sm'>Operation not available.  You're editing a crag or a boulder which can't contain child areas.</p>
+                <p className='text-sm'>{t('Edit.sortingUnavailable')}</p>
               </div>}
           </div>
           {enabled &&
         (
           <div className='border-t'>
-            <p className='mt-4'>Child areas are ordered from left to right.  Drag and drop areas to change their position.</p>
+            <p className='mt-4'>{t('Edit.areaOrder')}</p>
 
             <table className='mt-4 table-auto border-separate border-spacing-y-2'>
 
               <thead>
                 <tr>
-                  <th className='border-b border-base-300 py-2'>Position</th>
-                  <th className='border-b border-base-300 py-2'>Name</th>
+                  <th className='border-b border-base-300 py-2'>{t('Edit.position')}</th>
+                  <th className='border-b border-base-300 py-2'>{t('Common.name')}</th>
                   <th />
                 </tr>
               </thead>
@@ -160,7 +162,7 @@ export const SortAreasForm: React.FC<{ parentAreaId: string, areas: AreaType[], 
                 <tr>
                   <td className='border-t border-base-300 py-2' />
                   <td className='border-t border-base-300 text-right py-2'>
-                    <button className='btn btn-sm' onClick={reset} type='button'>Reset</button>
+                    <button className='btn btn-sm' onClick={reset} type='button'>{t('Common.reset')}</button>
                   </td>
                 </tr>
               </tfoot>

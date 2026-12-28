@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, fireEvent, waitFor, screen, act } from '@testing-library/react'
+import { fireEvent, waitFor, screen, act } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { MockedProvider } from '@apollo/client/testing'
 import ImportFromMtnProj from '../ImportFromMtnProj'
 import ''

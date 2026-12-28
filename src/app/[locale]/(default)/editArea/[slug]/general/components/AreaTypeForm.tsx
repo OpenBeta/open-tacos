@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -11,6 +12,7 @@ import { AreaDesignationRadioGroup, areaDesignationToDb, areaDesignationToForm, 
  * Set area type: general area | crag | boulder
  */
 export const AreaTypeForm: React.FC<{ area: AreaType }> = ({ area }) => {
+  const t = useTranslations()
   const { uuid, climbs, children } = area
   const session = useSession({ required: true })
   const router = useRouter()
@@ -30,8 +32,8 @@ export const AreaTypeForm: React.FC<{ area: AreaType }> = ({ area }) => {
     <SingleEntryForm<{ areaType: AreaTypeFormProp }>
       initialValues={{ areaType }}
       keepValuesAfterReset={false}
-      title='Area Type'
-      helperText='You can not change the type if this area contains subareas or climbs.'
+      title={t('Edit.areaType')}
+      helperText={t('Edit.typeLocked')}
       submitHandler={async ({ areaType }) => {
         const { isBoulder, isLeaf } = areaDesignationToDb(areaType)
         await updateOneAreaCmd({ uuid, isBoulder, isLeaf })

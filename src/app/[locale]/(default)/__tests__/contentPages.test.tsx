@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getAreaPageRSC, getAreaRSC } from '../../../../js/graphql/getAreaRSC'
 import { getClimbByIdRSC } from '../../../../js/graphql/getClimbRSC'

@@ -1,10 +1,11 @@
+import type { Translator } from '@/i18n/translator'
 import { validate as uuidValidate } from 'uuid'
 
-export const MUUID_VALIDATION = {
+export const uuidValidation = (t: Translator): { validate: (value: string) => boolean | string } => ({
   validate: (value: string) => {
-    return conjoinedStringToArray(value).every(uuidValidate) || 'Expected comma-separated MUUID hex strings eg. 49017dad-7baf-5fde-8078-f3a4b1230bbb, 88352d11-eb85-5fde-8078-889bb1230b11...'
+    return conjoinedStringToArray(value).every(uuidValidate) || t('Basecamp.invalidIds')
   }
-}
+})
 
 /**
  * Convert comma-separated string to array.

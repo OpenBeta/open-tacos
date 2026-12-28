@@ -1,12 +1,14 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 
 import { SingleEntryForm } from '@/app/[locale]/(default)/components/AreaAndClimb/SingleEntryForm'
-import { CLIMB_PROTECTION_FORM_VALIDATION_RULES } from '../validation'
+import { climbProtectionRules } from '../validation'
 import useUpdateClimbsCmd from '@/js/hooks/useUpdateClimbsCmd'
 import { MarkdownTextArea } from '@/components/ui/form/MarkdownTextArea'
 
 export const ClimbProtectionForm: React.FC<{ initialValue: string, uuid: string, parentId: string }> = ({ initialValue, uuid, parentId }) => {
+  const t = useTranslations()
   const session = useSession({ required: true })
   const { updateClimbCmd } = useUpdateClimbsCmd(
     {
@@ -17,8 +19,8 @@ export const ClimbProtectionForm: React.FC<{ initialValue: string, uuid: string,
 
   return (
     <SingleEntryForm<{ protection: string }>
-      title='Protection'
-      helperText='You can use markdown syntax: **bold** *italic* [link](https://example.com).'
+      title={t('Area.protection')}
+      helperText={t('Edit.markdown')}
       initialValues={{ protection: initialValue }}
       submitHandler={async ({ protection }) => {
         const input = {
@@ -31,8 +33,8 @@ export const ClimbProtectionForm: React.FC<{ initialValue: string, uuid: string,
       <MarkdownTextArea
         initialValue={initialValue}
         name='protection'
-        label='Describe the protection to the best of your knowledge.  Do not copy beta from guidebooks.'
-        rules={CLIMB_PROTECTION_FORM_VALIDATION_RULES}
+        label={t('Edit.describeProtection')}
+        rules={climbProtectionRules(t)}
       />
     </SingleEntryForm>
   )

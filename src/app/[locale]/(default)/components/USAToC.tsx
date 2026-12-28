@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import { ArrowRightCircleIcon } from '@heroicons/react/24/solid'
 import { getUSATableOfContent } from '@/js/graphql/getPopularAreasUSA'
 import { SectionContainer } from './ui/SectionContainer'
@@ -11,12 +12,13 @@ export { ToCAreaEntry }
  * USA table of content
  */
 export const USAToC: React.FC = async () => {
+  const t = await getTranslations()
   const toc = await getUSATableOfContent()
   return (
     <SectionContainer
       header={
         <Link prefetch={false} href={getAreaPageFriendlyUrl('1db1e8ba-a40e-587c-88a4-64f5ea814b8e', 'usa')} className='flex flex-row items-center gap-2'>
-          <h2>USA</h2><ArrowRightCircleIcon className='w-4 h-4' />
+          <h2>{t('Home.usa')}</h2><ArrowRightCircleIcon className='w-4 h-4' />
         </Link>
       }
     >

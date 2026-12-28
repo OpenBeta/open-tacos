@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl'
 import { forwardRef } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { Polygon, ShareNetwork, LineSegment, Cube, Path } from '@phosphor-icons/react/dist/ssr'
 import { Icon, IconProps } from '@phosphor-icons/react'
 
@@ -23,12 +24,14 @@ const IconMap: Record<EType, Icon> = {
 }
 
 export const EntityIcon: React.FC<{ type: EType, withLabel?: boolean, size?: 16 | 20 | 24 | 28, className?: string }> = ({ type, withLabel = true, size = 24, className = '' }) => {
+  const t = useTranslations()
+  const labels = { area: t('Common.area'), climb: t('Common.climb'), crag: t('Common.crag'), boulder: t('Common.boulder'), topo: t('Area.topo') }
   const IconComponent = IconMap?.[type]
   if (IconComponent == null) return null
   return (
     <div className='flex gap-1 items-center'>
       <IconComponent size={size} weight='duotone' className={className} />
-      {withLabel && <span className='text-xs font-light'>{type.toUpperCase()}</span>}
+      {withLabel && <span className='text-xs font-light'>{labels[type].toUpperCase()}</span>}
     </div>
   )
 }
@@ -88,13 +91,14 @@ const Actions: React.FC<{
   parentUuid: string
   canDelete?: boolean
 }> = ({ uuid, parentUuid, areaName, canDelete = false }) => {
+  const t = useTranslations()
   return (
     <div className='flex items-center divide-x'>
       <Link className='px-4' href={`/editArea/${uuid}/general`}>
-        <button className='btn btn-link btn-primary btn-sm text-secondary font-semibold'>Edit</button>
+        <button className='btn btn-link btn-primary btn-sm text-secondary font-semibold'>{t('Common.edit')}</button>
       </Link>
       <Link className='px-4' href={`/area/${uuid}`} target='_new'>
-        <button className='btn btn-link btn-primary btn-sm text-secondary font-light'>View</button>
+        <button className='btn btn-link btn-primary btn-sm text-secondary font-light'>{t('Common.view')}</button>
       </Link>
       <div className='px-4 relative'>
         <DeleteAreaTrigger

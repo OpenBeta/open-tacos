@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { createElement, Fragment, useEffect, useRef, type JSX } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -21,6 +22,7 @@ interface AutocompleteProps extends Partial<AutocompleteOptions<any>> {
  * @param props
  */
 export const Autocomplete = ({ queryParams, forceFocus = false, classNames, ...otherProps }: AutocompleteProps): JSX.Element => {
+  const t = useTranslations('Search')
   const containerRef = useRef<HTMLDivElement>(null)
   const panelRootRef = useRef<any>(null)
   const rootRef = useRef<HTMLElement | null>(null)
@@ -41,6 +43,7 @@ export const Autocomplete = ({ queryParams, forceFocus = false, classNames, ...o
     }
 
     search = autocomplete({
+      translations: { detachedCancelButtonText: t('cancel'), clearButtonTitle: t('clear'), submitButtonTitle: t('submit') },
       classNames: { ...AA_DEFAULT_CLASSES, ...classNames },
       defaultActiveItemId: 0,
       container: containerRef.current,

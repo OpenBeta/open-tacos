@@ -53,10 +53,14 @@ export default function ClimbSearchForTagging ({ openSearch = false, onSelect, o
   )
 }
 
-const TagIconLabel = (): JSX.Element =>
-  <button className='btn btn-ghost btn-circle' aria-label='climb-search'>
-    <TagIcon className='w-6 h-6' />
-  </button>
+const TagIconLabel = (): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <button className='btn btn-ghost btn-circle' aria-label={t('Gallery.search')}>
+      <TagIcon className='w-6 h-6' />
+    </button>
+  )
+}
 
 // For customization see algolia.css
 export const AA_CUSTOM_TRIGGER_CLASSES: Partial<AutocompleteClassNames> = {

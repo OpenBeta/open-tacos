@@ -1,9 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { english } from '@/tests/translator'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useSession, signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
-import { USERNAME_VALIDATION_RULES, UsernameChangeForm } from '../UsernameChangeForm'
+import { usernameRules, UsernameChangeForm } from '../UsernameChangeForm'
 
 const mockGetUsernameById = jest.fn()
 const mockUpdateUsername = jest.fn()
@@ -77,8 +79,8 @@ describe('UsernameChangeForm', () => {
     consoleErrorSpy.mockRestore()
   })
 
-  describe('USERNAME_VALIDATION_RULES', () => {
-    const rules = USERNAME_VALIDATION_RULES.validate as {
+  describe('usernameRules', () => {
+    const rules = usernameRules(english).validate as {
       formatCheck: (value: string) => string | undefined
     }
     const validate = (value: string): string | undefined => rules.formatCheck(value)
@@ -179,7 +181,7 @@ describe('UsernameChangeForm', () => {
     await user.click(save)
 
     await waitFor(() => {
-      expect(mockedToast.error).toHaveBeenCalledWith('save failed')
+      expect(mockedToast.error).toHaveBeenCalledWith('Unexpected error. Please try again.')
     })
     expect(mockedPush).not.toHaveBeenCalled()
     expect(consoleErrorSpy).toHaveBeenCalled()

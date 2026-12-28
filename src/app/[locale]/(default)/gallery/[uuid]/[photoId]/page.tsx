@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import { notFound } from 'next/navigation'
 import PhotoDisplay from '@/app/[locale]/(default)/gallery/components/PhotoDisplay'
 import PhotoNavButtons from '@/app/[locale]/(default)/gallery/components/PhotoNavButtons'
@@ -9,6 +10,7 @@ import type { GalleryPageProps } from '@/app/[locale]/(default)/gallery/types'
 import type { JSX } from 'react'
 
 export default async function PhotoPage ({ params, searchParams }: GalleryPageProps): Promise<JSX.Element> {
+  const t = await getTranslations()
   const { uuid, photoId } = await params
   const { type: entityType = 'area' } = await searchParams
 
@@ -29,7 +31,7 @@ export default async function PhotoPage ({ params, searchParams }: GalleryPagePr
             href={`/gallery/${uuid}?type=${entityType}`}
             className='text-ob-primary hover:opacity-80 text-sm'
           >
-            ← Back to Gallery
+            {t('Gallery.backGallery')}
           </Link>
         </div>
 

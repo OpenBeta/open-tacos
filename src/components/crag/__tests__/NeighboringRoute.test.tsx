@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { AreaType, Climb } from '../../../js/types'
 import { GradeContexts, gradeContextToGradeScales } from '../../../js/grades/Grade'
 import { NeighboringRoutesNav } from '../NeighboringRoute'

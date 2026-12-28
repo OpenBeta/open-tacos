@@ -1,12 +1,14 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 
 import { SingleEntryForm } from '@/app/[locale]/(default)/components/AreaAndClimb/SingleEntryForm'
-import { CLIMB_LOCATION_FORM_VALIDATION_RULES } from '../validation'
+import { climbLocationRules } from '../validation'
 import useUpdateClimbsCmd from '@/js/hooks/useUpdateClimbsCmd'
 import { MarkdownTextArea } from '@/components/ui/form/MarkdownTextArea'
 
 export const ClimbLocationForm: React.FC<{ initialValue: string, uuid: string, parentId: string }> = ({ initialValue, uuid, parentId }) => {
+  const t = useTranslations()
   const session = useSession({ required: true })
   const { updateClimbCmd } = useUpdateClimbsCmd(
     {
@@ -17,8 +19,8 @@ export const ClimbLocationForm: React.FC<{ initialValue: string, uuid: string, p
 
   return (
     <SingleEntryForm<{ location: string }>
-      title='Location'
-      helperText='You can use markdown syntax: **bold** *italic* [link](https://example.com).'
+      title={t('Common.location')}
+      helperText={t('Edit.markdown')}
       initialValues={{ location: initialValue }}
       submitHandler={async ({ location }) => {
         const input = {
@@ -31,8 +33,8 @@ export const ClimbLocationForm: React.FC<{ initialValue: string, uuid: string, p
       <MarkdownTextArea
         initialValue={initialValue}
         name='location'
-        label='Describe this location to the best of your knowledge.  Do not copy beta from guidebooks.'
-        rules={CLIMB_LOCATION_FORM_VALIDATION_RULES}
+        label={t('Edit.describeLocation')}
+        rules={climbLocationRules(t)}
       />
     </SingleEntryForm>
   )

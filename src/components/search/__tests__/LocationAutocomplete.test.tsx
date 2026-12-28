@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { searchPoi } from '../sources/PoiSource2'
 import LocationAutocompleteCore from '../LocationAutocomplete'
 
@@ -46,7 +47,7 @@ describe('LocationAutocompleteCore', () => {
 
     const sources = await mockAutocompleteProps.getSources({ query: 'Paris' })
     expect(sources).toEqual([source])
-    expect(mockedSearchPoi).toHaveBeenCalledWith(onSelect)
+    expect(mockedSearchPoi).toHaveBeenCalledWith(onSelect, 'No results')
   })
 
   it('uses the default placeholder when none is supplied', () => {

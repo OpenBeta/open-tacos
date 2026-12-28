@@ -1,10 +1,11 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import { useState } from 'react'
 import { MobileDialog, DialogContent, DialogTrigger } from '@/components/ui/MobileDialog'
 
 import { SingleEntryForm } from '@/app/[locale]/(default)/components/AreaAndClimb/SingleEntryForm'
-import { AREA_LATLNG_FORM_VALIDATION_RULES } from '@/components/edit/EditAreaForm'
+import { areaLatlngRules } from '@/components/edit/EditAreaForm'
 import { DashboardInput } from '@/components/ui/form/Input'
 import useUpdateAreasCmd from '@/js/hooks/useUpdateAreasCmd'
 import { parseLatLng } from '@/components/crag/cragSummary'
@@ -13,6 +14,7 @@ import { useResponsive } from '@/js/hooks'
 import { decodeHtmlEntities } from '@/js/utils'
 
 export const AreaLatLngForm: React.FC<{ initLat: number, initLng: number, uuid: string, isLeaf: boolean, areaName: string }> = ({ uuid, initLat, initLng, isLeaf, areaName }) => {
+  const t = useTranslations()
   const session = useSession({ required: true })
   const { updateOneAreaCmd } = useUpdateAreasCmd({
     areaId: uuid,
@@ -25,8 +27,8 @@ export const AreaLatLngForm: React.FC<{ initLat: number, initLng: number, uuid: 
   return (
     <SingleEntryForm<{ latlngStr: string }>
       initialValues={{ latlngStr }}
-      title='Coordinates'
-      helperText='The location may be where the trail meets the wall or the midpoint of the wall.'
+      title={t('Common.coordinatesTitle')}
+      helperText={t('Edit.locationHint')}
       submitHandler={({ latlngStr }) => {
         const latlng = parseLatLng(latlngStr)
         if (latlng != null) {
@@ -42,15 +44,15 @@ export const AreaLatLngForm: React.FC<{ initLat: number, initLng: number, uuid: 
             <div className='pr-1'>
               <DashboardInput
                 name='latlngStr'
-                label='Coordinates in latitude, longitude format.'
-                registerOptions={AREA_LATLNG_FORM_VALIDATION_RULES}
+                label={t('Edit.coordinates')}
+                registerOptions={areaLatlngRules(t)}
                 readOnly={!isLeaf}
               />
             </div>
             <MobileDialog open={pickerSelected} onOpenChange={setPickerSelected}>
               <DialogTrigger asChild>
                 <button type='button' onClick={() => setPickerSelected(true)} className='btn btn-link p-0'>
-                  Coordinate Picker
+                  {t('Edit.picker')}
                 </button>
               </DialogTrigger>
               <DialogContent title={decodeHtmlEntities(areaName)} fullScreen={!!isMobile}>
@@ -69,7 +71,7 @@ export const AreaLatLngForm: React.FC<{ initLat: number, initLng: number, uuid: 
           </div>
           )
         : (
-          <p className='text-secondary'>Coordinates field available only when area type is either 'Crag' or 'Boulder'.</p>
+          <p className='text-secondary'>{t('Edit.unavailableCoordinates')}</p>
           )}
     </SingleEntryForm>
   )

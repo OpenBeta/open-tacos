@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { usePathname, Link } from '@/i18n/navigation'
 import NextLink from 'next/link'
 import clx from 'classnames'
@@ -12,17 +13,19 @@ interface NavItem {
   label: string
 }
 
-const Links: NavItem[] = [
-  {
-    path: '/account/edit-profile',
-    label: 'Profile'
-  },
-  {
-    path: '/account/change-username',
-    label: 'Username'
-  }
-]
 export const NavBar: React.FC = () => {
+  const t = useTranslations()
+  const Links: NavItem[] = [
+    {
+      path: '/account/edit-profile',
+      label: t('Common.profile')
+    },
+    {
+      path: '/account/change-username',
+      label: t('Common.username')
+    }
+  ]
+
   const pathname = usePathname()
   return (
     <div className='py-8'>
@@ -30,13 +33,13 @@ export const NavBar: React.FC = () => {
         <ReturnToPublicProfile />
       </div>
       <div className='lg:ml-4 mt-12 flex flex-col gap-2 max-w-xs'>
-        <div className='font-semibold text-base-content/70 text-sm'>ACCOUNT SETTINGS</div>
+        <div className='font-semibold text-base-content/70 text-sm'>{t('Account.settings')}</div>
         {Links.map(({ path, label }) => (<MenuItem key={path} path={path} label={label} pagePath={pathname} />))}
         <hr className='border-base-300' />
 
         <MenuItem
           path='/'
-          label='Logout' onClick={(event) => {
+          label={t('Common.logout')} onClick={(event) => {
             event.stopPropagation()
             event.preventDefault()
             void signOut({ callbackUrl: `${window.origin}/api/auth/logout` })
@@ -64,6 +67,7 @@ const MenuItem: React.FC<NavItem & { pagePath?: string, onClick?: MouseEventHand
 }
 
 export const ReturnToPublicProfile: React.FC = () => {
+  const t = useTranslations()
   const profileUrl = useProfileHref()
-  return <NextLink className='flex gap-2 items-center btn btn-sm btn-outline no-animation' href={profileUrl}><ArrowLeftIcon className='w-5 h-5' />Go to your public profile</NextLink>
+  return <NextLink className='flex gap-2 items-center btn btn-sm btn-outline no-animation' href={profileUrl}><ArrowLeftIcon className='w-5 h-5' />{t('Account.publicProfile')}</NextLink>
 }

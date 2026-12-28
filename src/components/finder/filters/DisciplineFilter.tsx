@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import FilterPopover from '../../ui/FilterPopover'
 import DisciplineGroup from '../../DisciplineGroup'
 import { actions, cragFiltersStore } from '../../../js/stores/index'
@@ -11,6 +12,7 @@ interface DisciplineProps {
  * Discipline Filter Popover
  */
 export default function DisciplineFilter ({ isMobile = true }: DisciplineProps): JSX.Element {
+  const t = useTranslations()
   const { trad, sport, tr, boulder } = cragFiltersStore.useStore()
 
   const defaultTypes: Partial<ClimbDisciplineRecord> = { trad, sport, tr, bouldering: boulder }
@@ -23,10 +25,10 @@ export default function DisciplineFilter ({ isMobile = true }: DisciplineProps):
 
   return (
     <FilterPopover
-      mobileLabel='Types'
-      label='Types'
-      shortHeader='Disciplines'
-      header='Filter by climbing disciplines'
+      mobileLabel={t('Filters.types')}
+      label={t('Filters.types')}
+      shortHeader={t('Common.disciplines')}
+      header={t('Filters.disciplines')}
       onApply={applyFn}
       isMobile={isMobile}
     >

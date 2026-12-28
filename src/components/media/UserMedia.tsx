@@ -1,7 +1,7 @@
 import { MouseEventHandler, useCallback, type JSX } from 'react'
 import ContentLoader from 'react-content-loader'
 import { basename } from 'path'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 
 import { MediaWithTags } from '../../js/types'
 import ResponsiveImage from '../media/slideshow/ResponsiveImage'

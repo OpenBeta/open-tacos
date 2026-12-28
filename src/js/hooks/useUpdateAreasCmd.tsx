@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useMutation, useQuery } from '@apollo/client'
 import { toast } from 'react-toastify'
 
@@ -49,6 +50,7 @@ interface UpdateAreasHookReturn {
  * @param onError Optiona error callback
  */
 export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props }: Props): UpdateAreasHookReturn {
+  const t = useTranslations()
   const { onUpdateCompleted, onUpdateError, onAddCompleted, onAddError, onDeleteCompleted, onDeleteError } = props
 
   const getAreaByIdCmd: GetAreaByIdCmdType = ({ skip = false }) => {
@@ -87,18 +89,18 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       })
 
       if (res.errors != null) {
-        toast.error(`Unexpected error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+        toast.error(t('Feedback.unexpected', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
         if (onUpdateError != null) onUpdateError(res.errors)
         return
       }
 
       if (res.data != null) {
-        toast.info('Area updated successfully ✔️')
+        toast.info(t('Feedback.updated'))
         await invalidateAreaPageCache(res.data.updateArea.uuid)
         if (onUpdateCompleted != null) onUpdateCompleted(res.data)
       }
     } catch (error) {
-      toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.unexpected', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
       if (onUpdateError != null) onUpdateError(error)
     }
   }
@@ -112,7 +114,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
 
   const updateAreasSortingOrderCmd: UpdateAreasSortingOrderCmdType = async (input: AreaSortingInput[]) => {
     if (input.length < 1) {
-      toast.info('Nothing to update')
+      toast.info(t('Feedback.unchanged'))
       return
     }
     try {
@@ -127,14 +129,14 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       })
 
       if (res.errors != null) {
-        toast.error(`Unexpected error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+        toast.error(t('Feedback.unexpected', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
         return
       }
 
       await invalidateAreaPageCache(areaId)
-      toast.info('Areas sorting order updated successfully.')
+      toast.info(t('Feedback.ordered'))
     } catch (error) {
-      toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.unexpected', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
     }
   }
 
@@ -163,7 +165,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       })
 
       if (res.errors != null) {
-        toast.error(`Unexpected error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+        toast.error(t('Feedback.unexpected', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
         if (onAddError != null) {
           onAddError(res.errors)
         }
@@ -171,7 +173,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       }
 
       if (res.data != null) {
-        toast.info('Area added 🔥')
+        toast.info(t('Feedback.created'))
 
         await Promise.all([
           invalidateAreaPageCache(areaId), // parent page
@@ -183,7 +185,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         }
       }
     } catch (error) {
-      toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.unexpected', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
       if (onAddError != null) {
         onAddError(error)
       }
@@ -211,7 +213,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       })
 
       if (res.errors != null) {
-        toast.error(`Unexpected error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+        toast.error(t('Feedback.unexpected', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
         if (onDeleteError != null) {
           onDeleteError(res.errors)
         }
@@ -224,7 +226,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         onDeleteCompleted(res.data)
       }
     } catch (error) {
-      toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.unexpected', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
       if (onDeleteError != null) {
         onDeleteError(error)
       }

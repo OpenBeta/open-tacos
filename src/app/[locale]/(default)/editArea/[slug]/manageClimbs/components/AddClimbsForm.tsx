@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -22,6 +23,7 @@ export interface AddClimbsFormData {
  * Add new climbs to an area form
  */
 export const AddClimbsForm: React.FC<{ parentAreaName: string, parentAreaUuid: string, gradeContext: GradeContexts, canAddClimbs: boolean }> = ({ parentAreaName, parentAreaUuid, gradeContext, canAddClimbs }) => {
+  const t = useTranslations()
   const router = useRouter()
   const session = useSession({ required: true })
   const { updateClimbCmd } = useUpdateClimbsCmd(
@@ -33,7 +35,7 @@ export const AddClimbsForm: React.FC<{ parentAreaName: string, parentAreaUuid: s
 
   return (
     <SingleEntryForm<AddClimbsFormData>
-      title={`Add climbs to ${decodeHtmlEntities(parentAreaName)} area`}
+      title={t('Edit.addToArea', { name: decodeHtmlEntities(parentAreaName) })}
       initialValues={{ climbList: [{ name: '', disciplines: defaultDisciplines() }] }}
       validationMode='onSubmit'
       alwaysEnableSubmit
@@ -52,7 +54,7 @@ export const AddClimbsForm: React.FC<{ parentAreaName: string, parentAreaUuid: s
           />
         : (
           <div role='alert' className='alert alert-info'>
-            <p className='text-sm'>Operation not available.  You can only add climbs to a crag or a boulder.</p>
+            <p className='text-sm'>{t('Edit.cragRequired')}</p>
           </div>
           )}
 

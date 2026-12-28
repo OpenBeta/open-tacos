@@ -1,3 +1,4 @@
+import { getTranslations, getLocale } from 'next-intl/server'
 import { getSummaryReport } from '@/js/graphql/opencollective'
 import { FinancialBackerAccountType } from '@/js/types'
 import { DonateButton } from './LandingCTA'
@@ -6,6 +7,8 @@ import { SectionContainer, Padding } from './ui/SectionContainer'
  * List financial contributors
  */
 export const FinancialContributors: React.FC = async () => {
+  const t = await getTranslations()
+  const locale = await getLocale()
   const { donors, totalRaised } = await getSummaryReport()
 
   return (
@@ -14,8 +17,8 @@ export const FinancialContributors: React.FC = async () => {
       padding={Padding.default}
       header={
         <div className='flex items-center gap-6'>
-          <h2>Financial Contributors</h2>
-          <span className='mt-0.5 text-sm'>Total: {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalRaised)}</span>
+          <h2>{t('Home.contributors')}</h2>
+          <span className='mt-0.5 text-sm'>{t('Common.totalLabel')} {new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(totalRaised)}</span>
         </div>
       }
     >

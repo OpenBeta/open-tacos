@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { Metadata } from 'next'
 import { DashboardPageProps, getPageDataForEdit } from '../general/page'
 import { PageContainer, SectionContainer } from '../../../components/AreaAndClimb/EditAreaContainers'
@@ -10,6 +11,7 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
+  const t = await getTranslations()
   try {
     const { slug } = await params
     const pageDataForEdit = await getPageDataForEdit(slug)
@@ -20,7 +22,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
     const { area: { areaName } } = pageDataForEdit
     const displayAreaName = decodeHtmlEntities(areaName)
     return {
-      title: `Manage child areas in ${displayAreaName}`
+      title: t('Edit.childrenTitle', { name: displayAreaName })
     }
   } catch {
     return {}

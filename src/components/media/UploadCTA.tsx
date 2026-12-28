@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { CameraIcon } from '@heroicons/react/24/outline'
 import { BaseUploader } from './BaseUploader'
 
@@ -16,6 +17,7 @@ import type { JSX } from 'react'
  * or asynchronously).
  */
 export default function UploadCTA (): JSX.Element {
+  const t = useTranslations()
   return (
     <BaseUploader
       className='relative aspect-video mt-8 md:mt-0 lg:aspect-auto
@@ -25,7 +27,7 @@ export default function UploadCTA (): JSX.Element {
     >
       <div className='flex flex-col items-center'>
         <CameraIcon className='w-24 h-24 text-base-content/80' />
-        <span className='text-base-content text-sm'>Click to upload</span>
+        <span className='text-base-content text-sm'>{t('Gallery.upload')}</span>
       </div>
     </BaseUploader>
   )

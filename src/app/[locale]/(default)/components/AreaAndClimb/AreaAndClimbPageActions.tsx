@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { useMemo } from 'react'
 import { PencilSimpleIcon, MapTrifoldIcon } from '@phosphor-icons/react/dist/ssr'
 import clz from 'classnames'
@@ -12,10 +13,11 @@ import { TagTargetType, AreaType } from '@/js/types'
  * In an area page, pass in the same uuid for both `uuid` and `parentUuid` but `parentUuid` is not used.
  */
 export const AreaAndClimbPageActions: React.FC<{ uuid: string, name: string, targetType: TagTargetType, parentUuid: string, area: AreaType }> = ({ uuid, name, targetType, parentUuid, area }) => {
+  const t = useTranslations()
   let url: string
   let sharePath: string
   let enableEdit = true
-  let editLabel = 'Edit'
+  let editLabel = t('Common.edit')
   let navigateUuid = ''
   switch (targetType) {
     case TagTargetType.area:
@@ -27,7 +29,7 @@ export const AreaAndClimbPageActions: React.FC<{ uuid: string, name: string, tar
       url = `/editClimb/${uuid}`
       sharePath = `/climb/${uuid}`
       enableEdit = true
-      editLabel = 'Edit'
+      editLabel = t('Common.edit')
       navigateUuid = parentUuid ?? ''
   }
 
@@ -53,7 +55,7 @@ export const AreaAndClimbPageActions: React.FC<{ uuid: string, name: string, tar
         href={mapHref}
         className='btn no-animation'
       >
-        <MapTrifoldIcon size={20} className='hidden md:inline' /> Map
+        <MapTrifoldIcon size={20} className='hidden md:inline' /> {t('Common.map')}
       </Link>
       <SharePageURLButton path={sharePath} name={name} />
     </div>

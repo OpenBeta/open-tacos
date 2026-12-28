@@ -1,7 +1,8 @@
+import { getTranslations } from 'next-intl/server'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { fetchGalleryData } from '../util/galleryUtils'
 import GalleryModalOpener from '../components/GalleryModalOpener'
 import { decodeHtmlEntities } from '@/js/utils'
@@ -23,22 +24,23 @@ interface GalleryPageProps {
 export async function generateMetadata (
   { params, searchParams }: GalleryPageProps
 ): Promise<Metadata> {
+  const t = await getTranslations()
   const { uuid } = await params
   const { type = 'area' } = await searchParams
 
   if (uuid === undefined) {
-    return { title: 'Gallery' }
+    return { title: t('Common.gallery') }
   }
 
   const gallery = await fetchGalleryData(uuid, type)
 
   if (gallery === null) {
-    return { title: 'Gallery Not Found' }
+    return { title: t('Gallery.notFound') }
   }
 
   return {
-    title: `${gallery.name} Gallery`,
-    description: `Photo gallery for ${gallery.name}`
+    title: t('Gallery.title', { name: gallery.name }),
+    description: t('Gallery.description', { name: gallery.name })
   }
 }
 
@@ -46,6 +48,7 @@ export default async function GalleryPage ({
   params,
   searchParams
 }: GalleryPageProps): Promise<JSX.Element> {
+  const t = await getTranslations()
   const { uuid } = await params
   const { type = 'area', photoId } = await searchParams
 
@@ -59,12 +62,12 @@ export default async function GalleryPage ({
     return (
       <div className='min-h-screen bg-base-100 flex items-center justify-center'>
         <div className='text-center space-y-4'>
-          <h1 className='text-2xl font-bold'>No Photos Found</h1>
+          <h1 className='text-2xl font-bold'>{t('Gallery.empty')}</h1>
           <p className='text-base-content/60'>
-            This {gallery == null ? 'location' : gallery.type} doesn't have any photos yet.
+            {t('Gallery.emptyText', { type: gallery?.type ?? 'location' })}
           </p>
           <Link href='/' className='btn btn-primary'>
-            Back to Home
+            {t('Gallery.backHome')}
           </Link>
         </div>
       </div>
@@ -82,17 +85,17 @@ export default async function GalleryPage ({
               href={`/${type}/${uuid}/${gallery.slug}`}
               className='text-ob-primary hover:opacity-80 text-sm'
             >
-              ← Back to {gallery.name}
+              {t('Gallery.returnTo', { name: gallery.name })}
             </Link>
           </div>
 
           {/* Header */}
           <div className='mb-8'>
             <h1 className='text-3xl font-bold text-base-content mb-2'>
-              {gallery.name} Gallery
+              {t('Gallery.title', { name: gallery.name })}
             </h1>
             <p className='text-base-content/60'>
-              {gallery.mediaList.length} photo{gallery.mediaList.length !== 1 ? 's' : ''}
+              {t('Gallery.count', { count: gallery.mediaList.length })}
             </p>
           </div>
 
@@ -109,7 +112,7 @@ export default async function GalleryPage ({
                 >
                   <Image
                     src={media.mediaUrl}
-                    alt={mediaTitle ?? `Photo ${index + 1}`}
+                    alt={mediaTitle ?? t('Gallery.numbered', { count: index + 1 })}
                     fill
                     className='object-cover group-hover:scale-105 transition-transform'
                     sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'

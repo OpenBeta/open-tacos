@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { useState, useEffect, type JSX } from 'react'
 import { useRouter } from 'next/router'
 import dynamic from 'next/dynamic'
@@ -11,7 +12,7 @@ import { Summary } from '@/app/[locale]/(default)/components/ui/Summary'
 import { AreaUpdatableFieldsType, AreaType, ClimbDisciplineRecord, ClimbDiscipline, ChangesetType, AuthorMetadata, OrganizationType } from '../../js/types'
 import { IndividualClimbChangeInput, UpdateOneAreaInputType } from '../../js/graphql/gql/contribs'
 import { getMapHref, sortByLeftRightIndex, removeTypenameFromDisciplines } from '../../js/utils'
-import { AREA_NAME_FORM_VALIDATION_RULES, AREA_LATLNG_FORM_VALIDATION_RULES, AREA_DESCRIPTION_FORM_VALIDATION_RULES } from '../edit/EditAreaForm'
+import { areaNameRules, areaLatlngRules, areaDescriptionRules } from '../edit/EditAreaForm'
 import { AreaDesignationRadioGroupProps, areaDesignationToDb, areaDesignationToForm } from '../edit/form/AreaDesignationRadioGroup'
 import { ClimbListPreview, findDeletedCandidates } from './ClimbListPreview'
 import useUpdateClimbsCmd from '../../js/hooks/useUpdateClimbsCmd'
@@ -67,6 +68,7 @@ interface CragSummaryProps {
   history: ChangesetType[]
 }
 export default function CragSummary ({ area, history }: CragSummaryProps): JSX.Element {
+  const t = useTranslations()
   const {
     uuid,
     areaName: initTitle,
@@ -240,7 +242,7 @@ export default function CragSummary ({ area, history }: CragSummaryProps): JSX.E
     const hasSomethingToDelete = deleteCandidiates.length > 0
 
     if (!isCragSummaryDirty && !isClimbListDirty && !hasSomethingToDelete) {
-      toast.warn('Nothing to save.  Please make at least 1 edit.')
+      toast.warn(t('Feedback.noEdits'))
       return
     }
 
@@ -402,9 +404,9 @@ export default function CragSummary ({ area, history }: CragSummaryProps): JSX.E
             {!isEmpty(history) && (
               <MobileDialog>
                 <DialogTrigger className='btn btn-secondary btn-sm'>
-                  Show Change History
+                  {t('Editor.showHistory')}
                 </DialogTrigger>
-                <DialogContent title='Change history'>
+                <DialogContent title={t('Editor.history')}>
                   <RecentChangeHistory history={history} />
                 </DialogContent>
               </MobileDialog>
@@ -448,7 +450,7 @@ export default function CragSummary ({ area, history }: CragSummaryProps): JSX.E
           {editMode && canAddClimbs && (
             <div className='mt-12 fadeinEffect flex flex-col gap-4'>
               <div className='flex items-center gap-4'>
-                <h3>Power Editor</h3>
+                <h3>{t('Editor.advanced')}</h3>
                 <BulkEditorTooltip />
               </div>
 
@@ -550,6 +552,7 @@ const AreaDesignationRadioGroup = dynamic<AreaDesignationRadioGroupProps>(
 const AreaSection: React.FC<{ areaName: string, resetSignal: number, editMode: boolean, currentLatLngStr: string, latlngPair: [number, number] | null, authorMetadata: AuthorMetadata, canChangeAreaType: boolean }> = ({
   areaName, resetSignal, editMode, currentLatLngStr, latlngPair, authorMetadata, canChangeAreaType
 }) => {
+  const t = useTranslations()
   return (
     <>
       <h1 className='text-4xl md:text-5xl'>
@@ -558,8 +561,8 @@ const AreaSection: React.FC<{ areaName: string, resetSignal: number, editMode: b
           name='areaName'
           reset={resetSignal}
           editable={editMode}
-          placeholder='Area name'
-          rules={AREA_NAME_FORM_VALIDATION_RULES}
+          placeholder={t('Edit.areaName')}
+          rules={areaNameRules(t)}
         />
       </h1>
 
@@ -570,8 +573,8 @@ const AreaSection: React.FC<{ areaName: string, resetSignal: number, editMode: b
             name='latlng'
             reset={resetSignal}
             editable={editMode}
-            placeholder='Enter a latitude,longitude. Ex: 46.433333,11.85'
-            rules={AREA_LATLNG_FORM_VALIDATION_RULES}
+            placeholder={t('Editor.coordinateExample')}
+            rules={areaLatlngRules(t)}
           />
           )
         : (
@@ -587,7 +590,7 @@ const AreaSection: React.FC<{ areaName: string, resetSignal: number, editMode: b
                 >
                   <MapPinIcon className='w-5 h-5' />
                   <span className='mt-0.5'>
-                    <b>LAT,LNG</b>&nbsp;
+                    <b>{t('Common.coordinates')}</b>&nbsp;
                     <span className='link-dotted'>
                       {latlngPair[0].toFixed(5)}, {latlngPair[1].toFixed(5)}
                     </span>
@@ -601,12 +604,12 @@ const AreaSection: React.FC<{ areaName: string, resetSignal: number, editMode: b
       {editMode && (
         <div className='fadeinEffect'>
           <div className='mt-8'>
-            <h3>Housekeeping</h3>
+            <h3>{t('Editor.maintenance')}</h3>
             <AreaDesignationRadioGroup disabled={!canChangeAreaType} />
           </div>
           <div className='mt-6 form-control'>
             <label className='label'>
-              <span className='label-text font-semibold'>Permanently delete this area</span>
+              <span className='label-text font-semibold'>{t('Editor.deleteArea')}</span>
             </label>
             <div className='ml-2' id='deleteButtonPlaceholder' />
           </div>
@@ -619,17 +622,18 @@ const AreaSection: React.FC<{ areaName: string, resetSignal: number, editMode: b
 const DescriptionSection: React.FC<{ description: string, resetSignal: number, editMode: boolean, organizations: OrganizationType[] }> = ({
   description, resetSignal, editMode, organizations
 }) => {
+  const t = useTranslations()
   return (
     <>
-      <h3>Description</h3>
+      <h3>{t('Common.description')}</h3>
 
       <InplaceEditor
         initialValue={description}
         name='description'
         reset={resetSignal}
         editable={editMode}
-        placeholder='Area description'
-        rules={AREA_DESCRIPTION_FORM_VALIDATION_RULES}
+        placeholder={t('Editor.areaDescription')}
+        rules={areaDescriptionRules(t)}
       />
       {!editMode && <LCOBanner orgs={organizations} />}
     </>

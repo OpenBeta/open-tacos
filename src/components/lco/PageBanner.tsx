@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { HandHeart, ArrowUpRight, ArrowRight } from '@phosphor-icons/react/dist/ssr'
 import { OrganizationType } from '../../js/types'
 import { MobileDialog, DialogContent, DialogTrigger } from '../ui/MobileDialog'
@@ -46,19 +47,20 @@ const getLcoList = (orgs: OrganizationType[]): LCOProfileType[] => {
  * Display LCO banner if there is one.  An area may have multiple LCOs.
  */
 export const PageBanner: React.FC<PageBannerProps> = ({ orgs }) => {
+  const t = useTranslations()
   const lcoList = getLcoList(orgs)
 
   return (
     <div>
       <div className='flex items-center flex-wrap gap-2 '>
-        <h3 className='font-bold'>Local climbing organizations</h3>
+        <h3 className='font-bold'>{t('Area.localOrganizations')}</h3>
         <span className='text-xs'>
           [
           <a
             href='https://openbeta.substack.com/p/openbeta-and-lcos'
             target='_blank' rel='noreferrer' className='hover:underline'
           >
-            Learn more
+            {t('Area.learnMore')}
           </a>
           ]
         </span>
@@ -113,6 +115,7 @@ interface ContentProps {
 }
 
 const LcoCard: React.FC<ContentProps> = ({ profile }) => {
+  const t = useTranslations()
   const { name, description, email, website, facebook, instagram, report, donation } = profile
   return (
     <div className='card card-bordered'>
@@ -122,7 +125,7 @@ const LcoCard: React.FC<ContentProps> = ({ profile }) => {
             <HandHeart size={48} className='border rounded-btn p-1' />
           </div>
           <div>
-            <p className='text-secondary font-semibold'>Local Climbing Organization</p>
+            <p className='text-secondary font-semibold'>{t('Area.localOrganization')}</p>
             <h3 className='card-title mt-4 uppercase'>{name}</h3>
             {website != null && (
               <a
@@ -150,7 +153,7 @@ const LcoCard: React.FC<ContentProps> = ({ profile }) => {
                   target='_blank'
                   rel='noreferrer'
                 >
-                  Make a Donation <ArrowUpRight />
+                  {t('Area.donate')} <ArrowUpRight />
                 </a>
               )}
               {report != null && (
@@ -160,7 +163,7 @@ const LcoCard: React.FC<ContentProps> = ({ profile }) => {
                   target='_blank'
                   rel='noreferrer'
                 >
-                  Report Hardware Replacement{' '}
+                  {t('Area.hardware')}{' '}
                   <ArrowUpRight />
                 </a>
               )}
@@ -173,6 +176,7 @@ const LcoCard: React.FC<ContentProps> = ({ profile }) => {
 }
 
 const SocialLinks: React.FC<{ email?: string, facebook?: string, instagram?: string }> = ({ email, facebook, instagram }) => {
+  const t = useTranslations()
   if (email == null && facebook == null && instagram == null) return null
 
   return (
@@ -184,7 +188,7 @@ const SocialLinks: React.FC<{ email?: string, facebook?: string, instagram?: str
           target='_blank'
           rel='noreferrer'
         >
-          contact info
+          {t('Area.contact')}
         </a>
       )}
       {instagram != null && (
@@ -212,18 +216,19 @@ const SocialLinks: React.FC<{ email?: string, facebook?: string, instagram?: str
 }
 
 const AddLCOCallToAction: React.FC = () => {
+  const t = useTranslations()
   return (
     <div>
-      <p className='italic'>No organizations found for this area.</p>
+      <p className='italic'>{t('Area.noOrganizations')}</p>
       <div className='alert mt-2'>
         <p className='text-sm'>
-          Do you know a great local organization?&nbsp;
+          {t('Area.recommend')}
           <a
             href='https://openbeta.substack.com/p/openbeta-and-lcos'
             target='_blank' rel='noreferrer'
             className='link-dotted inline-flex items-center gap-1'
           >
-            Let us know <ArrowRight />
+            {t('Area.tellUs')} <ArrowRight />
           </a>
         </p>
       </div>

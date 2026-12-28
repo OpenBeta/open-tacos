@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import * as React from 'react'
 import useResponsive from '../../js/hooks/useResponsive'
 import { AreaType } from '../../js/types'
@@ -14,6 +15,7 @@ interface SubAreaItemProps {
 
 export default function SubAreaItem ({ subArea, onFocus, selected }:
 SubAreaItemProps): JSX.Element {
+  const t = useTranslations()
   const { isMobile } = useResponsive()
   const styling = selected ? 'bg-gray-100' : ''
 
@@ -47,7 +49,7 @@ SubAreaItemProps): JSX.Element {
             {decodeHtmlEntities(subArea.areaName)}
           </h4>
           <div className=''>
-            {subArea.totalClimbs !== 0 ? subArea.totalClimbs : 'No'} Climbs <span className='hidden sm:inline'>in Area</span>
+            {t('Area.climbCount', { count: subArea.totalClimbs })} <span className='hidden sm:inline'>{t('Area.inArea')}</span>
           </div>
         </div>
       </div>
@@ -58,6 +60,7 @@ SubAreaItemProps): JSX.Element {
 /** Progressive disclosure seems more appropriate (if not necessary) on smaller displays */
 function SubAreaItemMobile ({ subArea, onFocus, selected }:
 SubAreaItemProps): JSX.Element {
+  const t = useTranslations()
   const styling = selected ? 'bg-gray-200 border border-slate-400 rounded-xl my-4' : ''
 
   const preFlight = (event: React.SyntheticEvent): void => {
@@ -87,7 +90,7 @@ SubAreaItemProps): JSX.Element {
           {decodeHtmlEntities(subArea.areaName)}
         </h4>
         <div className=''>
-          {subArea.totalClimbs !== 0 ? subArea.totalClimbs : 'No'} Climbs <span className='hidden sm:inline'>in Area</span>
+          {t('Area.climbCount', { count: subArea.totalClimbs })} <span className='hidden sm:inline'>{t('Area.inArea')}</span>
         </div>
 
       </div>
@@ -107,7 +110,7 @@ SubAreaItemProps): JSX.Element {
           <button
             className='text-center p-2 px-6 hover:font-bold'
           >
-            Visit Area
+            {t('Area.visit')}
           </button>
         </Link>
       </div>

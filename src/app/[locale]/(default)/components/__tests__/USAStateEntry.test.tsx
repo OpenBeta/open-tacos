@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { screen, fireEvent } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { USAStateEntry, ToCAreaSummary } from '../USAStateEntry'
 import { DEFAULT_MAX_AREAS_PER_STATE } from '@/js/graphql/usaTableOfContent'
 

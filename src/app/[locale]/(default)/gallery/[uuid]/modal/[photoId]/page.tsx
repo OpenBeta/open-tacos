@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import ModalWrapper from '@/app/[locale]/(default)/gallery/components/ModalWrapper'
 import ModalContent from '@/app/[locale]/(default)/gallery/components/ModalContent'
@@ -10,6 +11,7 @@ import { decodeHtmlEntities } from '@/js/utils'
 import type { JSX } from 'react'
 
 export default async function Modal ({ params, searchParams }: GalleryPageProps): Promise<JSX.Element | null> {
+  const t = await getTranslations()
   const { uuid, photoId } = await params
   const { type: entityType = 'area' } = await searchParams
 
@@ -44,17 +46,17 @@ export default async function Modal ({ params, searchParams }: GalleryPageProps)
               href={`/${entityType}/${uuid}/${gallery.slug}`}
               className='text-ob-primary hover:opacity-80 text-sm'
             >
-              ← Back to {gallery.name}
+              {t('Gallery.returnTo', { name: gallery.name })}
             </Link>
           </div>
 
           {/* Header */}
           <div className='mb-8'>
             <h1 className='text-3xl font-bold text-base-content mb-2'>
-              {gallery.name} Gallery
+              {t('Gallery.title', { name: gallery.name })}
             </h1>
             <p className='text-base-content/60'>
-              {gallery.mediaList.length} photo{gallery.mediaList.length !== 1 ? 's' : ''}
+              {t('Gallery.count', { count: gallery.mediaList.length })}
             </p>
           </div>
 
@@ -71,7 +73,7 @@ export default async function Modal ({ params, searchParams }: GalleryPageProps)
                 >
                   <Image
                     src={media.mediaUrl}
-                    alt={mediaTitle ?? `Photo ${idx + 1}`}
+                    alt={mediaTitle ?? t('Gallery.numbered', { count: idx + 1 })}
                     fill
                     className='object-cover group-hover:scale-105 transition-transform'
                     sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'

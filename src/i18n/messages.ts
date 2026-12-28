@@ -6,10 +6,8 @@ import es from '../../messages/es.json'
 export function getCatalog (requested?: string): { locale: typeof routing.locales[number], messages: typeof en } {
   const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale
   if (locale === 'en') return { locale, messages: en }
-  const messages = {
-    Search: { ...en.Search, ...es.Search },
-    Navigation: { ...en.Navigation, ...es.Navigation },
-    Metadata: { ...en.Metadata, ...es.Metadata }
-  }
+  const messages = Object.fromEntries(Object.entries(en).map(([key, defaults]) => [
+    key, { ...defaults, ...es[key as keyof typeof es] }
+  ])) as typeof en
   return { locale, messages }
 }

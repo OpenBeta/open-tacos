@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { ReactNode, type JSX } from 'react'
 import clz from 'classnames'
 
@@ -30,14 +31,15 @@ export default async function Page (): Promise<JSX.Element> {
 }
 
 const TagsSummary = ({ tagsLeaderboard }: TagsLeaderboardProps): JSX.Element => {
+  const t = useTranslations()
   return (
     <Box className='mt-4 stats'>
       <div className='stat'>
-        <div className='stat-title font-bold'>Photos with tags</div>
+        <div className='stat-title font-bold'>{t('Home.taggedPhotos')}</div>
         <div className='stat-value'>
           {tagsLeaderboard.allTime.totalMediaWithTags}
         </div>
-        <div className='stat-desc whitespace-normal'>Tags help others learn more about the climbing areas.</div>
+        <div className='stat-desc whitespace-normal'>{t('Home.tagsHelp')}</div>
       </div>
     </Box>
   )
@@ -51,12 +53,13 @@ interface FinancialReportProps {
 }
 
 const FinancialReport: React.FC<FinancialReportProps> = ({ donationSummary }) => {
+  const t = useTranslations()
   const { totalRaised, donors } = donationSummary
 
   return (
     <Box className='text-center mb-4 lg:mt-4'>
-      <h2>Donations</h2>
-      <p className='my-4 text-sm'>This platform is supported by climbers like you.  Thanks to our financial backers we've raised ${totalRaised}.</p>
+      <h2>{t('Home.donations')}</h2>
+      <p className='my-4 text-sm'>{t('Home.raised', { amount: totalRaised })}</p>
       <div className='flex gap-2 xl:gap-4 flex-wrap items-center justify-center'>
         {donors.map(({ account }) =>
           <BackerCard key={account.id} name={account.name} imageUrl={account.imageUrl} />

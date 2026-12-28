@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { screen, fireEvent } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { TagsLeaderboard } from '../TagsLeaderboard'
 import { TagsLeaderboardType, TagsByUserType } from '@/js/types'
 

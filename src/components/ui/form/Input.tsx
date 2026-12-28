@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl'
+import { validationMessage } from '@/i18n/validation'
 import { RegisterOptions, useFormContext, UseFormReturn } from 'react-hook-form'
 import clx from 'classnames'
 
@@ -52,6 +54,7 @@ export default function Input ({ label, labelAlt, unitLabel, unitLabelPlacement 
   const formContext = useFormContext()
   const { formState: { errors } } = formContext
 
+  const t = useTranslations()
   const error = errors?.[name]
   return (
     <div className='form-control'>
@@ -93,7 +96,7 @@ export default function Input ({ label, labelAlt, unitLabel, unitLabelPlacement 
 
       <label className='label' id={`${name}-helper`} htmlFor={name}>
         {error?.message != null &&
-           (<span className='label-text-alt text-error'>{error?.message as string}</span>)}
+           (<span className='label-text-alt text-error'>{validationMessage(t, error.message as string)}</span>)}
         {(error == null) && <span className='label-text-alt label-helper'>{helper}</span>}
       </label>
     </div>
@@ -121,6 +124,7 @@ export const DashboardInput: React.FC<DashboardInputProps> = ({ name, label, pla
   const formContext = useFormContext()
   const { formState: { errors } } = formContext
 
+  const t = useTranslations()
   const error = errors?.[name]
   return (
     <div className='form-control'>
@@ -141,7 +145,7 @@ export const DashboardInput: React.FC<DashboardInputProps> = ({ name, label, pla
       />
       {error?.message != null &&
         <label className='label' id={`${name}-helper`} htmlFor={name}>
-          <span className='text-error'>{error?.message as string}</span>
+          <span className='text-error'>{validationMessage(t, error.message as string)}</span>
         </label>}
     </div>
   )

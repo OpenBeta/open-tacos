@@ -1,7 +1,8 @@
 'use client'
+import { useTranslations } from 'next-intl'
 
 import { ReactNode, useState, type JSX } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { XIcon, InfoIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
 import MobileInfoDrawer from './MobileInfoDrawer'
@@ -32,6 +33,7 @@ export default function ModalWrapper ({
   entityType = 'area',
   basePath = '/gallery'
 }: ModalWrapperProps): JSX.Element {
+  const t = useTranslations()
   const router = useRouter()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const { isMobile } = useResponsive()
@@ -86,7 +88,7 @@ export default function ModalWrapper ({
             <button
               onClick={handleClose}
               className='p-2 bg-base-100/80 backdrop-blur-sm rounded-full hover:bg-base-100 transition-colors'
-              aria-label='Close'
+              aria-label={t('Common.close')}
             >
               <XIcon className='w-5 h-5' />
             </button>
@@ -100,7 +102,7 @@ export default function ModalWrapper ({
             <button
               onClick={() => handleNavigation(prevPhoto.id)}
               className='absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-base-100/80 backdrop-blur-sm rounded-full hover:bg-base-100 transition-colors shadow-lg'
-              aria-label='Previous photo'
+              aria-label={t('Gallery.previous')}
             >
               <CaretLeftIcon className='w-6 h-6' weight='bold' />
             </button>
@@ -109,7 +111,7 @@ export default function ModalWrapper ({
             <button
               onClick={() => handleNavigation(nextPhoto.id)}
               className='absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-base-100/80 backdrop-blur-sm rounded-full hover:bg-base-100 transition-colors shadow-lg'
-              aria-label='Next photo'
+              aria-label={t('Gallery.next')}
             >
               <CaretRightIcon className='w-6 h-6' weight='bold' />
             </button>
@@ -119,7 +121,7 @@ export default function ModalWrapper ({
           <button
             onClick={() => setIsDrawerOpen(true)}
             className='absolute bottom-6 right-6 p-3 bg-ob-primary text-white rounded-full shadow-lg hover:opacity-90 transition-opacity'
-            aria-label='Show photo info'
+            aria-label={t('Gallery.info')}
           >
             <InfoIcon className='w-6 h-6' weight='bold' />
           </button>
@@ -149,7 +151,7 @@ export default function ModalWrapper ({
           <button
             onClick={handleClose}
             className='absolute top-3 right-4 z-10 p-2 hover:bg-base-200 rounded-full transition-colors flex items-center justify-center'
-            aria-label='Close modal'
+            aria-label={t('Gallery.closeModal')}
           >
             <XIcon className='w-5 h-5' />
           </button>

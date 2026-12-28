@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { TickType } from '../../../js/types'
 import Stats, { calculateLongestStreak } from '../Stats'
 

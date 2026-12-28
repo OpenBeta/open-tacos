@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useEffect, Suspense } from 'react'
 import { useSearchParams, redirect } from 'next/navigation'
 import { signIn, useSession } from 'next-auth/react'
@@ -8,6 +9,7 @@ export default function Page (): any {
 }
 
 function Login (): any {
+  const t = useTranslations()
   const { status } = useSession()
   const searchParams = useSearchParams()
   useEffect(() => {
@@ -21,7 +23,7 @@ function Login (): any {
   }, [status])
   return (
     <div className='h-screen w-screen'>
-      <div className='m-6 text-sm'>Please wait...</div>
+      <div className='m-6 text-sm'>{t('Common.wait')}</div>
     </div>
   )
 }

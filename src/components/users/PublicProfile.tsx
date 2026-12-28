@@ -1,6 +1,7 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { MouseEventHandler, useState, useEffect, type JSX } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import { UserCircle } from '@phosphor-icons/react/dist/ssr'
 import clsx from 'clsx'
@@ -19,6 +20,7 @@ interface PublicProfileProps {
 }
 
 export default function PublicProfile ({ userProfile }: PublicProfileProps): JSX.Element {
+  const t = useTranslations()
   const session = useSession()
   const userUuid = userProfile?.userUuid
   const { isAuthorized } = usePermissions({ currentUserUuid: userUuid })
@@ -59,7 +61,7 @@ export default function PublicProfile ({ userProfile }: PublicProfileProps): JSX
     return (
       <div className='flex flex-col items-center justify-center p-12 w-full col-span-3'>
         <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-ob-secondary' />
-        <span className='ml-2 mt-2 text-sm text-primary font-medium'>Loading profile...</span>
+        <span className='ml-2 mt-2 text-sm text-primary font-medium'>{t('Account.loading')}</span>
       </div>
     )
   }
@@ -92,7 +94,7 @@ export default function PublicProfile ({ userProfile }: PublicProfileProps): JSX
           {username != null &&
             <Link href={`/u/${username}/ticks`} className='text-xs'>
 
-              <div className='btn btn-outline btn-xs md:btn-sm'> View ticks</div>
+              <div className='btn btn-outline btn-xs md:btn-sm'> {t('Logbook.view')}</div>
 
             </Link>}
           {username != null && isAuthorized && <ImportFromMtnProj username={username} />}
@@ -112,6 +114,7 @@ const prettifyUrl = (url: string): string => {
 }
 
 export const ProfileImage = ({ avatar, className = 'w-24 h-24' }: { avatar: string, className?: string }): JSX.Element => {
+  const t = useTranslations()
   const [imageNotFound, setImageNotFound] = useState(false)
 
   return (
@@ -122,7 +125,7 @@ export const ProfileImage = ({ avatar, className = 'w-24 h-24' }: { avatar: stri
           <Image
             className={clsx('object-cover rounded-full', className)}
             src={avatar}
-            alt='Profile Photo'
+            alt={t('Account.photo')}
             width={100}
             height={100}
             onError={(e) => setImageNotFound(true)}
@@ -142,7 +145,7 @@ export const TinyProfile = ({ userProfile, onClick }: PublicProfileProps): any =
   }
   const { username, avatar } = userProfile
   return (
-    <Link as={`/u/${username}`} href='/u/[uid]' onClick={onClickHandler}>
+    <Link href={`/u/${username}`} onClick={onClickHandler}>
       <section className='flex items-center space-x-2.5'>
         <div>
           {avatar != null && avatar !== '' && <ProfileImage avatar={avatar} className='w-8 h-8' />}

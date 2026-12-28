@@ -1,5 +1,8 @@
 import React from 'react'
-import { render, screen, waitFor, act } from '@testing-library/react'
+import { toast } from 'react-toastify'
+import axios from 'axios'
+import { screen, waitFor, act } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { useSession, signIn } from 'next-auth/react'
 import { VerifyEmailPendingContent } from '../VerifyEmailPendingContent'
 
@@ -18,14 +21,38 @@ jest.mock('next/navigation', () => ({
   }))
 }))
 
+jest.mock('react-toastify', () => ({ toast: { error: jest.fn(), success: jest.fn() } }))
+
 jest.mock('axios', () => ({
   get: async () => await Promise.resolve({ data: { auth0UserId: 'test-user' } }),
-  post: async () => await Promise.resolve({ data: { success: true } })
+  post: jest.fn()
 }))
 
 describe('VerifyEmailPendingContent', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  it('explains email verification in Spanish', () => {
+    render(<VerifyEmailPendingContent />, 'es')
+    expect(screen.getByText(/Busca el correo de verificación/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reenviar el correo de verificación' })).toBeEnabled()
+  })
+
+  it('explains expired verification links and resend failures in Spanish', async () => {
+    mockSearchParams.delete('session_token')
+    const view = render(<VerifyEmailPendingContent />, 'es')
+    const resend = screen.getByRole('button', { name: 'Reenviar el correo de verificación' })
+    await act(async () => { resend.click() })
+    expect(toast.error).toHaveBeenCalledWith('La sesión ha caducado. Vuelve a iniciar sesión.')
+    expect(axios.post).not.toHaveBeenCalled()
+
+    mockSearchParams.set('session_token', 'test-token-123')
+    jest.mocked(axios.post).mockRejectedValueOnce(new Error('offline'))
+    view.rerender(<VerifyEmailPendingContent />)
+    await act(async () => { resend.click() })
+    expect(toast.error).toHaveBeenCalledWith('No se pudo enviar el correo de verificación. Vuelve a iniciar sesión.')
+    expect(resend).toBeEnabled()
   })
 
   it('renders without crashing', () => {

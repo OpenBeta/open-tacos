@@ -1,10 +1,11 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import React, { type JSX } from 'react'
 import { MediaType } from '../../../../js/types'
 import {
   UserCircleIcon,
   TagIcon
 } from '@heroicons/react/24/outline'
+import { useDateLocale } from '@/i18n/useDateLocale'
 import { getUploadDateSummary, urlResolver } from '../../../../js/utils'
 import { ATagWrapper } from '../../../../components/Utils'
 
@@ -19,13 +20,14 @@ export function PostBody ({
   mtime,
   title
 }: PostBodyProps): JSX.Element {
+  const locale = useDateLocale()
   return (
     <>
       <Link href={destUrl} legacyBehavior>
         <h2 className='cursor-pointer card-title'>{title}</h2>
       </Link>
       <div className='card-actions items-center relative py-2'>
-        <div className='absolute left-0'>{getUploadDateSummary(mtime)}</div>
+        <div className='absolute left-0'>{getUploadDateSummary(mtime, locale)}</div>
         <Link href={destUrl} legacyBehavior>
           <div className='absolute right-0'>
             <Link href={destUrl} passHref>

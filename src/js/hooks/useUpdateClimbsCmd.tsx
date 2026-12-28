@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useMutation } from '@apollo/client'
 import { GraphQLError } from 'graphql'
 import { toast } from 'react-toastify'
@@ -29,6 +30,7 @@ interface UpdateClimbsHookReturn {
  * @param accessToken JWT token
  */
 export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpdateCompleted, onUpdateError, onDeleteCompleted, onDeleteError }: UpdateClimbsHookProps): UpdateClimbsHookReturn {
+  const t = useTranslations()
   /**
    * Add/Update Climbs API
    */
@@ -41,7 +43,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
 
   const updateClimbCmd: UpdateClimbCmdType = async (input) => {
     if (input.changes.length === 0) {
-      toast('Nothing to submit.  Please check your input.')
+      toast(t('Feedback.empty'))
       return
     }
     try {
@@ -58,7 +60,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
       })
 
       if (res.errors != null) {
-        toast.error(`Climb update error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+        toast.error(t('Feedback.updateError', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
         if (onUpdateError != null) {
           onUpdateError(res.errors)
         }
@@ -81,14 +83,14 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
           invalidateAreaPageCache(parentId)
         ])
 
-        toast('Climbs updated ✨')
+        toast(t('Feedback.climbsUpdated'))
 
         if (onUpdateCompleted != null) {
           onUpdateCompleted(res.data)
         }
       }
     } catch (error) {
-      toast.error(`Climb update error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.updateError', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
       if (onUpdateError != null) {
         onUpdateError(error)
       }
@@ -123,7 +125,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
       })
 
       if (rs.errors != null) {
-        toast.error(`Climb delete error: ${rs.errors[0]?.message ?? 'Unknown error'}`)
+        toast.error(t('Feedback.deleteError', { message: rs.errors[0]?.message ?? t('Common.unknownError') }))
         if (onDeleteError != null) {
           onDeleteError(rs.errors)
         }
@@ -135,7 +137,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
       }
 
       await invalidateAreaPageCache(parentId)
-      toast('Climbs deleted ✔️')
+      toast(t('Feedback.climbsDeleted'))
       if (onDeleteCompleted != null) {
         onDeleteCompleted(rs.data)
       }
@@ -145,7 +147,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
       if (error instanceof GraphQLError) {
         throw error
       }
-      toast.error(`Climb delete error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.deleteError', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
       if (onDeleteError != null) {
         onDeleteError(error)
       }

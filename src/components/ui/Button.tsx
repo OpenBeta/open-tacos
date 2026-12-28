@@ -1,5 +1,5 @@
 import React, { type JSX } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 
 export const Button: React.FC<any> = ({ label, onClick, className }) => {
   return (

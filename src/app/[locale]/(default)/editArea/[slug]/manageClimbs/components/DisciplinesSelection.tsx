@@ -1,5 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
+import { useEffect } from 'react'
 import { UseFormReturn, useWatch, FieldPath } from 'react-hook-form'
 import clx from 'classnames'
 import { getScale } from '@openbeta/sandbag'
@@ -22,6 +24,7 @@ interface FieldArrayInputProps {
  * When the climb name is not empty, at least one discipline must be selected.
  */
 export const DisciplinesSelection: React.FC<FieldArrayInputProps> = ({ formContext, index, gradeContext }) => {
+  const t = useTranslations()
   const { setValue, setError, clearErrors, formState: { errors }, control } = formContext
 
   const disciplines = useWatch({
@@ -42,10 +45,10 @@ export const DisciplinesSelection: React.FC<FieldArrayInputProps> = ({ formConte
       if (hasDiscipline) {
         clearErrors(`${CLIMB_ARRAY_FIELD_NAME}.${index}.disciplines` as FieldPath<AddClimbsFormData>)
       } else if (climbName != null && climbName.trim() !== '') {
-        setError(`${CLIMB_ARRAY_FIELD_NAME}.${index}.disciplines` as FieldPath<AddClimbsFormData>, { type: 'custom', message: 'Please select at least one discipline.' })
+        setError(`${CLIMB_ARRAY_FIELD_NAME}.${index}.disciplines` as FieldPath<AddClimbsFormData>, { type: 'custom', message: t('Edit.selectDiscipline') })
       }
     }
-  }, [disciplines, climbName, index, setError, clearErrors])
+  }, [t, disciplines, climbName, index, setError, clearErrors])
 
   const clearAll = (): void => {
     setValue(`${CLIMB_ARRAY_FIELD_NAME}.${index}.disciplines` as FieldPath<AddClimbsFormData>, defaultDisciplines())
@@ -56,33 +59,33 @@ export const DisciplinesSelection: React.FC<FieldArrayInputProps> = ({ formConte
   return (
     <>
       <fieldset className='border rounded-box p-4 '>
-        <legend className='text-sm py-2 px-1'>Disciplines:</legend>
+        <legend className='text-sm py-2 px-1'>{t('Edit.disciplines')}</legend>
         <div className='flex flex-col gap-5'>
           <div className='flex items-center gap-3 flex-wrap'>
-            <Checkbox label='Sport' index={index} discipline='sport' formContext={formContext} />
-            <Checkbox label='Trad' index={index} discipline='trad' formContext={formContext} />
-            <Checkbox label='Bouldering' index={index} discipline='bouldering' formContext={formContext} />
+            <Checkbox label={t('Common.sport')} index={index} discipline='sport' formContext={formContext} />
+            <Checkbox label={t('Common.trad')} index={index} discipline='trad' formContext={formContext} />
+            <Checkbox label={t('Common.bouldering')} index={index} discipline='bouldering' formContext={formContext} />
           </div>
 
           <div className='flex items-center gap-3 flex-wrap'>
-            <Checkbox label='Aid' index={index} discipline='aid' formContext={formContext} />
-            <Checkbox label='Top Rope' index={index} discipline='tr' formContext={formContext} />
-            <Checkbox label='Deep Water Soloing' index={index} discipline='deepwatersolo' formContext={formContext} />
+            <Checkbox label={t('Common.aid')} index={index} discipline='aid' formContext={formContext} />
+            <Checkbox label={t('Common.topRope')} index={index} discipline='tr' formContext={formContext} />
+            <Checkbox label={t('Common.deepWaterSolo')} index={index} discipline='deepwatersolo' formContext={formContext} />
           </div>
 
           <div className='flex items-center gap-3 flex-wrap'>
-            <Checkbox label='Mixed' index={index} discipline='mixed' formContext={formContext} />
-            <Checkbox label='Ice' index={index} discipline='ice' formContext={formContext} />
-            <Checkbox label='Snow' index={index} discipline='snow' formContext={formContext} />
-            <Checkbox label='Alpine' index={index} discipline='alpine' formContext={formContext} />
+            <Checkbox label={t('Common.mixed')} index={index} discipline='mixed' formContext={formContext} />
+            <Checkbox label={t('Common.ice')} index={index} discipline='ice' formContext={formContext} />
+            <Checkbox label={t('Common.snow')} index={index} discipline='snow' formContext={formContext} />
+            <Checkbox label={t('Common.alpine')} index={index} discipline='alpine' formContext={formContext} />
           </div>
 
           <div className='self-end'>
-            <button className='btn btn-link btn-sm' disabled={numberOfCheckedDisciplines === 0} onClick={clearAll}>Clear all</button>
+            <button className='btn btn-link btn-sm' disabled={numberOfCheckedDisciplines === 0} onClick={clearAll}>{t('Edit.clear')}</button>
           </div>
 
           <div className='label-text-alt text-error'>
-            {hasError && 'Please select at least one discipline'}
+            {hasError && t('Edit.disciplineRequired')}
           </div>
         </div>
 
@@ -121,7 +124,7 @@ const Checkbox: React.FC<{ label: string, discipline: keyof ClimbDisciplineRecor
  * Grade textbox
  */
 const GradeInput: React.FC<FieldArrayInputProps> = ({ formContext, index, gradeContext }) => {
-  const [inputState, setInputState] = useState<GradeInputState>({})
+  const t = useTranslations()
 
   const { control, formState: { errors }, setValue, getValues, clearErrors } = formContext
 
@@ -131,27 +134,25 @@ const GradeInput: React.FC<FieldArrayInputProps> = ({ formContext, index, gradeC
     name: `${CLIMB_ARRAY_FIELD_NAME}.${index}.disciplines` as FieldPath<AddClimbsFormData>
   }) as ClimbDisciplineRecord
 
+  const { rules: validationRules, scale: gradeScale, unsupportedMessage } = getGradeInputState(t, gradeContext, disciplines)
   useEffect(() => {
-    const nextState = getGradeInputState(gradeContext, disciplines)
-    setInputState(nextState)
-    if (nextState.unsupportedMessage != null) {
+    if (unsupportedMessage != null) {
       if (getValues(fieldName) !== '') setValue(fieldName, '')
       clearErrors(fieldName)
     }
-  }, [gradeContext, disciplines, fieldName, setValue, getValues, clearErrors])
+  }, [unsupportedMessage, fieldName, setValue, getValues, clearErrors])
 
   const disciplinesError = errors?.climbList?.[index]?.grade?.message as string
-  const { rules: validationRules, scale: gradeScale, unsupportedMessage } = inputState
   const gradeScaleDisplay = unsupportedMessage != null
-    ? 'Unsupported'
-    : gradeScale?.displayName?.toUpperCase() ?? 'Unknown'
+    ? t('Edit.unsupported')
+    : gradeScale?.displayName?.toUpperCase() ?? t('Common.unknown')
   return (
     <div>
       <label className='label' htmlFor='grade'>
         <span className='label-text flex items-center gap-2'>
-          Grade
-          <span className='badge badge-sm bg-base-300/60'>Context={gradeContext.toUpperCase()}</span>
-          <span className='badge badge-sm bg-blue-300'>Scale={gradeScaleDisplay}</span>
+          {t('Common.grade')}
+          <span className='badge badge-sm bg-base-300/60'>{t('Edit.context')}{gradeContext.toUpperCase()}</span>
+          <span className='badge badge-sm bg-blue-300'>{t('Edit.scale')}{gradeScaleDisplay}</span>
         </span>
       </label>
       <BaseInput
@@ -197,10 +198,10 @@ const GRADE_DISCIPLINE_PRIORITY: Array<keyof ClimbDisciplineRecord> = [
   'snow'
 ]
 
-const getGradeInputState = (gradeContext: GradeContexts, disciplines: Partial<ClimbDisciplineRecord>): GradeInputState => {
+const getGradeInputState = (t: Translator, gradeContext: GradeContexts, disciplines: Partial<ClimbDisciplineRecord>): GradeInputState => {
   const gradescales = gradeContextToGradeScales?.[gradeContext]
   if (gradescales == null) {
-    return { unsupportedMessage: `Grades are not available for context ${String(gradeContext)} yet.` }
+    return { unsupportedMessage: t('Edit.unavailableGrades', { context: String(gradeContext) }) }
   }
 
   const selectedDiscipline = GRADE_DISCIPLINE_PRIORITY.find(discipline => disciplines?.[discipline] === true)
@@ -211,13 +212,13 @@ const getGradeInputState = (gradeContext: GradeContexts, disciplines: Partial<Cl
   const scaleId = gradescales[selectedDiscipline]
   const gradeScale = scaleId != null ? getScale(scaleId) : undefined
   if (gradeScale == null) {
-    return { unsupportedMessage: `Grades for ${selectedDiscipline} are not available in ${gradeContext} yet.` }
+    return { unsupportedMessage: t('Edit.unavailableDiscipline', { discipline: selectedDiscipline, context: gradeContext }) }
   }
 
   const isValidGrade = (userInput: string): string | undefined => {
     if (userInput == null || userInput === '') return undefined // possible to have unknown grade (Ex: route under development)
     const score = gradeScale.getScore(userInput)
-    return Array.isArray(score) || score >= 0 ? undefined : 'Invalid grade'
+    return Array.isArray(score) || score >= 0 ? undefined : t('Edit.invalidGrade')
   }
 
   return {

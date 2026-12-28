@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, screen, fireEvent, waitFor, RenderResult } from '@testing-library/react'
+import { screen, fireEvent, waitFor, RenderResult } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import '@testing-library/jest-dom'
 import { AreaLatLngForm } from '../AreaLatLngForm'
 import { FormProvider, useForm } from 'react-hook-form'

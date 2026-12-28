@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { type JSX } from 'react'
 import classNames from 'classnames'
 import { SafetyType } from '../../js/types'
@@ -8,10 +9,11 @@ interface RouteGradeChipProps {
   size?: string
 }
 export default function RouteGradeChip ({ gradeStr, safety, size = Size.md }: RouteGradeChipProps): JSX.Element | null {
+  const t = useTranslations()
   const friendly = gradeStr == null || gradeStr.trim() === '' ? 'UNKNOWN' : gradeStr
   return (
     <span
-      title='Route Grade - Click for disambiguation'
+      title={t('Area.explainGrade')}
       className={
       classNames(
         'rounded border-2 border-base-content cursor-pointer',

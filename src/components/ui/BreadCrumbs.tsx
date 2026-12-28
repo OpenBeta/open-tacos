@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl'
 import React, { type JSX } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import clx from 'classnames'
 
 import { sanitizeName } from '../../js/utils'
@@ -29,12 +30,13 @@ interface BreakCrumbsProps {
  * @deprecated
  */
 function BreadCrumbs ({ pathTokens, ancestors, isClimbPage = false }: BreakCrumbsProps): JSX.Element {
+  const t = useTranslations()
   return (
-    <div aria-label='area-breadcrumbs' className='inline-flex flex-wrap gap-2 text-sm items-center text-base-300 tracking-tight'>
+    <div aria-label={t('Area.breadcrumbs')} className='inline-flex flex-wrap gap-2 text-sm items-center text-base-300 tracking-tight'>
       <Link href='/a' className='inline-flex items-center gap-2'>
 
         <GlobeAltIcon className='inline w-5 h-5' />
-        <span className='hover:underline mt-0.5'>Home</span>
+        <span className='hover:underline mt-0.5'>{t('Common.home')}</span>
 
       </Link>
 
@@ -80,10 +82,11 @@ const SEPARATOR = ' / '
  * @param MiniBreadCrumbsProps
  */
 export const MiniCrumbs = ({ pathTokens, skipLast = false }: MiniBreadCrumbsProps): JSX.Element => {
+  const t = useTranslations()
   const subArrayCount = skipLast ? pathTokens.length - 1 : undefined
   return (
     <div
-      aria-label='area-minicrumbs'
+      aria-label={t('Area.shortBreadcrumbs')}
       className='text-xs text-base-300'
     >{pathTokens.slice(0, subArrayCount).map(sanitizeName).join(SEPARATOR)}
     </div>
@@ -97,10 +100,11 @@ type TextOnlyCrumbsProps = Pick<TypesenseAreaType, 'pathTokens' | 'highlightIndi
  * scratch.  We should combine the two.
  */
 export const TextOnlyCrumbs = ({ pathTokens, highlightIndices }: TextOnlyCrumbsProps): JSX.Element => {
+  const t = useTranslations()
   const shouldHighlight = (index: number): boolean => highlightIndices.some(element => element === index) ?? false
   return (
     <div
-      aria-label='area-minicrumbs'
+      aria-label={t('Area.shortBreadcrumbs')}
       className='text-sm flex flex-wrap'
     >
       {pathTokens.map((path, index) => (

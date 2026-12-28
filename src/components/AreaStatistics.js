@@ -1,9 +1,11 @@
+import { useTranslations } from 'next-intl'
 import React from 'react'
 import SingleStat from './ui/SingleStat'
 import BarPercent from './ui/BarPercent'
 import { computeClimbingPercentsAndColors } from '../js/utils'
 
 function AreaStatistics ({ climbs }) {
+  const t = useTranslations()
   const totalClimbsInArea = climbs.length
 
   // If there are no climbs in an area do not render the stats
@@ -27,8 +29,8 @@ function AreaStatistics ({ climbs }) {
       </tbody>
       <tfoot className='text-xs text-center text-gray-500'>
         <tr>
-          <th>Climbs</th>
-          <th>Type</th>
+          <th>{t('Common.climbs')}</th>
+          <th>{t('Common.type')}</th>
         </tr>
       </tfoot>
     </table>

@@ -1,5 +1,6 @@
 import ''
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { v4 as uuidv4 } from 'uuid'
 
 import type PublicProfileType from '@/components/users/PublicProfile'

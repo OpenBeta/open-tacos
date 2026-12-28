@@ -1,4 +1,6 @@
+import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 export default function Loading (): JSX.Element {
-  return <p>Loading...</p>
+  const t = useTranslations()
+  return <p>{t('Common.loading')}</p>
 }

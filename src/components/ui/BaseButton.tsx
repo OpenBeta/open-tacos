@@ -1,6 +1,6 @@
 import React, { type JSX } from 'react'
 import classnames from 'classnames'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 
 interface BaseButtonProps {
   onClick?: any

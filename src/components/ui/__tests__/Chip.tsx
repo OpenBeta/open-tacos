@@ -1,6 +1,6 @@
 import React from 'react'
 import ''
-import { render } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import Chip from '../Chip'
 
 test('Chip has route_name', () => {

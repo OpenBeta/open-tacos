@@ -1,34 +1,35 @@
+import type { Translator } from '@/i18n/translator'
 import { RulesType } from '@/js/types'
 
-export const CLIMB_NAME_FORM_VALIDATION_RULES: RulesType = {
-  required: 'A name is required.',
+export const climbNameRules = (t: Translator): RulesType => ({
+  required: t('Validation.nameRequired'),
   minLength: {
     value: 2,
-    message: 'Minimum 2 characters.'
+    message: t('Validation.minTwo')
   },
   maxLength: {
     value: 120,
-    message: 'Maximum 120 characters.'
+    message: t('Validation.maxName')
   }
-}
+})
 
-export const CLIMB_DESCRIPTION_FORM_VALIDATION_RULES: RulesType = {
+export const climbDescriptionRules = (t: Translator): RulesType => ({
   maxLength: {
     value: 3500,
-    message: 'Maximum 3500 characters.'
+    message: t('Validation.maxDescription')
   }
-}
+})
 
-export const CLIMB_LOCATION_FORM_VALIDATION_RULES: RulesType = {
+export const climbLocationRules = (t: Translator): RulesType => ({
   maxLength: {
     value: 3500,
-    message: 'Maximum 3500 characters.'
+    message: t('Validation.maxDescription')
   }
-}
+})
 
-export const CLIMB_PROTECTION_FORM_VALIDATION_RULES: RulesType = {
+export const climbProtectionRules = (t: Translator): RulesType => ({
   maxLength: {
     value: 800,
-    message: 'Maximum 800 characters.'
+    message: t('Validation.maxProtection')
   }
-}
+})

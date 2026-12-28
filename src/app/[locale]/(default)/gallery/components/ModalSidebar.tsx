@@ -1,5 +1,6 @@
 'use client'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { ArrowDownTrayIcon, CameraIcon } from '@heroicons/react/24/outline'
 import TagList from '@/components/media/TagList'
 import PhotoNavButtons from '@/app/[locale]/(default)/gallery/components/PhotoNavButtons'
@@ -31,6 +32,7 @@ export default function ModalSidebar ({
   uuid,
   entityType
 }: ModalSidebarProps): JSX.Element {
+  const t = useTranslations()
   const handleDownload = (): void => {
     if (currentPhoto.mediaUrl === undefined) return
     const fileName = `photo-${currentIndex + 1}.jpg`
@@ -52,7 +54,7 @@ export default function ModalSidebar ({
       {/* Tags section */}
       {currentPhoto.entityTags != null && currentPhoto.entityTags.length > 0 && (
         <div>
-          <h3 className='text-xs font-semibold text-base-content mb-2'>Tags</h3>
+          <h3 className='text-xs font-semibold text-base-content mb-2'>{t('Gallery.tags')}</h3>
           <TagList mediaWithTags={currentPhoto} />
         </div>
       )}
@@ -61,7 +63,7 @@ export default function ModalSidebar ({
       {currentPhoto.username != null && (
         <div className='text-xs border-t border-base-300 pt-3'>
           <p>
-            Uploaded by{' '}
+            {t('Gallery.uploadedBy')}{' '}
             <Link
               href={`/u/${currentPhoto.username}`}
               className='text-ob-primary hover:opacity-90 hover:underline transition-opacity'
@@ -76,12 +78,12 @@ export default function ModalSidebar ({
       <div className='flex-1 flex flex-col items-end justify-end'>
         {/* Photo counter with download button */}
         <div className='text-sm text-base-content/60 mb-3 w-full flex items-center justify-between'>
-          <span>Photo {currentIndex + 1} of {totalPhotos}</span>
+          <span>{t('Gallery.position', { index: currentIndex + 1, total: totalPhotos })}</span>
           <button
             onClick={handleDownload}
             className='w-8 h-8 flex items-center justify-center text-base-content/60 hover:text-base-content hover:bg-base-200 rounded transition-colors'
-            title='Download photo'
-            aria-label='Download photo'
+            title={t('Gallery.download')}
+            aria-label={t('Gallery.download')}
           >
             <ArrowDownTrayIcon className='w-5 h-5' />
           </button>
@@ -108,7 +110,7 @@ export default function ModalSidebar ({
             uuid={uuid}
           >
             <CameraIcon className='w-6 h-6 text-base-content/60 mb-2' />
-            <span className='text-xs text-base-content/60'>Share a photo</span>
+            <span className='text-xs text-base-content/60'>{t('Gallery.share')}</span>
           </BaseUploader>
         </div>
       </div>

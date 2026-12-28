@@ -1,3 +1,5 @@
+import { useDisciplineLabel } from '@/i18n/discipline'
+import { useTranslations } from 'next-intl'
 import React, { type JSX } from 'react'
 import classNames from 'classnames'
 import { ClimbDiscipline } from '../../js/types'
@@ -28,10 +30,13 @@ this is what we should wrap {type} in:
 */
 
 export default function Chip ({ type, size }: ChipProps): JSX.Element {
+  const t = useTranslations()
+  const displayName = useDisciplineLabel()
+  const label = displayName(type)
   return (
     <span
-      title={`Discipline: ${type} - Click for disambiguation`}
-      aria-label='climb-discipline'
+      title={t('Area.discipline', { type: label })}
+      aria-label={t('Area.disciplineLabel')}
       className={
         classNames(
           'cursor-pointer',
@@ -42,7 +47,7 @@ export default function Chip ({ type, size }: ChipProps): JSX.Element {
       }
     >
       <a href='https://www.nicas.co.uk/about/types-of-climbing' target='blank'>
-        {type}
+        {label}
       </a>
     </span>
   )

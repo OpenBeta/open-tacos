@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { TickType } from '../../../js/types'
 import ActivityHeat, { tickFormatScoreToYdsVscale } from '../ActivityHeat'

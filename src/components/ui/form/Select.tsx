@@ -9,6 +9,7 @@ interface SelectProps {
   labelAlt?: string | JSX.Element
   name: string
   options: string[]
+  displayName?: (name: string) => string
   defaultOption: string
   helper?: string | JSX.Element
 }
@@ -18,6 +19,7 @@ interface BaseSelectProps {
   formContext: UseFormReturn
   defaultOption: string
   options: string[]
+  displayName?: (name: string) => string
   selectClassName?: string
 }
 
@@ -28,7 +30,7 @@ interface BaseSelectProps {
  * @returns
  */
 export const BaseSelect: React.FC<BaseSelectProps> = ({
-  name, formContext, defaultOption, options, selectClassName = ''
+  name, formContext, defaultOption, options, displayName = name => name, selectClassName = ''
 }) => {
   const { control } = formContext
 
@@ -42,14 +44,14 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({
       }) => (
         <DropdownMenu modal={false}>
           <DropdownTrigger className={clx(SELECT_DEFAULT_CSS, selectClassName)}>
-            {value}
+            {displayName(value)}
           </DropdownTrigger>
 
           <DropdownContent align='start'>
             <div key={0}>
               {options.length >= 1 &&
                 <DropdownItem
-                  text={options[0]}
+                  text={displayName(options[0])}
                   onSelect={() => onChange(options[0])}
                 />}
             </div>
@@ -59,7 +61,7 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({
                 <div key={idx + 1}>
                   <DropdownSeparator />
                   <DropdownItem
-                    text={option}
+                    text={displayName(option)}
                     onSelect={() => onChange(option)}
                   />
                 </div>
@@ -76,7 +78,7 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({
  * A reusable react-hook-form select field
  */
 export default function Select ({
-  label, labelAlt, name, options, defaultOption, helper
+  label, labelAlt, name, options, displayName, defaultOption, helper
 }: SelectProps): JSX.Element {
   const formContext = useFormContext()
   const { formState: { errors } } = formContext
@@ -92,6 +94,7 @@ export default function Select ({
         name={name}
         formContext={formContext}
         options={options}
+        displayName={displayName}
         defaultOption={defaultOption}
       />
       <label className='label' id={`${name}-helper`} htmlFor={name}>

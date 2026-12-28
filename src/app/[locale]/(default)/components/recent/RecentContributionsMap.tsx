@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 import { Map, NavigationControl, FullscreenControl, MapRef, GeoJSONSource, LngLat, Marker } from 'react-map-gl/maplibre'
 import { point, featureCollection } from '@turf/helpers'
@@ -18,6 +19,7 @@ type HISTORY_FEATURE = Feature<Point, FEATURE_PROPS>
 const fitBoundsOptions = { padding: 50 }
 
 export const RecentContributionsMap: React.FC<{ history: ChangesetType[] }> = ({ history }) => {
+  const t = useTranslations()
   const features = history.reduce < HISTORY_FEATURE[] >((acc, curr, index) => {
     /**
      * Find 1 change with lat/lng
@@ -107,7 +109,7 @@ export const RecentContributionsMap: React.FC<{ history: ChangesetType[] }> = ({
         {lastMarker != null && <Marker longitude={lastMarker.lng} latitude={lastMarker.lat}><div className='z-20 w-8 h-8 bg-accent/50 border rounded' /></Marker>}
 
         <div className='absolute bottom-8 right-2'>
-          <button className='btn btn-sm' onClick={() => mapRef.current?.fitBounds(bbox, fitBoundsOptions)}>Reset</button>
+          <button className='btn btn-sm' onClick={() => mapRef.current?.fitBounds(bbox, fitBoundsOptions)}>{t('Common.reset')}</button>
         </div>
       </Map>
     </div>
@@ -115,6 +117,7 @@ export const RecentContributionsMap: React.FC<{ history: ChangesetType[] }> = ({
 }
 
 const Panel: React.FC<{ features: Array<Feature<Point, FEATURE_PROPS>>, history: ChangesetType[], onClose: () => void }> = ({ features, history, onClose }) => {
+  const t = useTranslations()
   if (features.length === 0) return null
   return (
     <div className='absolute top-2 left-2 card card-compact card-bordered bg-base-100 max-h-[300px] overflow-hidden'>
@@ -125,7 +128,7 @@ const Panel: React.FC<{ features: Array<Feature<Point, FEATURE_PROPS>>, history:
         })}
       </div>
       <div className='mx-auto'>
-        <button className='btn btn-sm btn-wide' onClick={onClose}>Close</button>
+        <button className='btn btn-sm btn-wide' onClick={onClose}>{t('Common.close')}</button>
       </div>
     </div>
   )

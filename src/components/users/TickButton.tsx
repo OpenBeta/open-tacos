@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import React, { useEffect, useState, type JSX } from 'react'
 import { getTicksByUserAndClimb } from '../../js/graphql/api'
@@ -15,18 +16,20 @@ interface Props {
 }
 
 const IsTicked: React.FC<any> = ({ loading, onClick }) => {
+  const t = useTranslations()
   return (
     <button
       type='button'
       disabled={loading}
       onClick={onClick}
       className='btn btn-primary btn-sm'
-    >👀 View Ticks
+    >{t('Logbook.viewTicks')}
     </button>
   )
 }
 
 export default function TickButton ({ climbId, areaId, name, grade, climbType }: Props): JSX.Element | null {
+  const t = useTranslations()
   const [loading, setLoading] = useState(false)
   const [isTicked, setIsTicked] = useState<boolean>(false)
   const [viewTicks, setViewTicks] = useState<boolean>(false)
@@ -76,10 +79,10 @@ export default function TickButton ({ climbId, areaId, name, grade, climbType }:
           {loading
             ? (
               <span className='animate-pulse'>
-                Working on it...
+                {t('Logbook.working')}
               </span>
               )
-            : 'Tick this climb'}
+            : t('Logbook.tick')}
         </button>}
       {isTicked && <IsTicked loading={loading} onClick={() => setViewTicks(true)} />}
       <TickForm open={open} setTicks={setTicks} ticks={ticks} setOpen={setOpen} isTicked={setIsTicked} climbId={climbId} name={name} grade={grade} climbType={climbType} />

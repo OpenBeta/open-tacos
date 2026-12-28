@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { validate } from 'uuid'
 import { Metadata } from 'next'
@@ -20,6 +21,7 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
+  const t = await getTranslations()
   try {
     const { slug } = await params
     const pageDataForEdit = await getPageDataForEdit(slug)
@@ -29,7 +31,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
 
     const { area: { areaName } } = pageDataForEdit
     return {
-      title: `Editing area ${decodeHtmlEntities(areaName)}`
+      title: t('Edit.areaTitle', { name: decodeHtmlEntities(areaName) })
     }
   } catch {
     return {}
@@ -43,6 +45,7 @@ export interface DashboardPageProps {
 }
 
 export default async function AreaEditPage ({ params }: DashboardPageProps): Promise<any> {
+  const t = await getTranslations()
   const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
@@ -99,14 +102,14 @@ export default async function AreaEditPage ({ params }: DashboardPageProps): Pro
       <SectionContainer id='manageClimbs'>
         <div className='card card-bordered border-base-300 /40 overflow-hidden w-full bg-base-100'>
           <div className='card-body'>
-            <h4 className='font-semibold text-2xl'>Manage Climbs</h4>
+            <h4 className='font-semibold text-2xl'>{t('Edit.manageRoutes')}</h4>
             {canAddClimbs
               ? (
                 <div className='alert'>
-                  <a href={`/editArea/${uuid}/manageClimbs`} className='btn btn-link'>Manage climbs page <ArrowCircleRight size={20} /></a>
+                  <a href={`/editArea/${uuid}/manageClimbs`} className='btn btn-link'>{t('Edit.managePage')} <ArrowCircleRight size={20} /></a>
                 </div>
                 )
-              : <div className='alert'>This area contains subareas.  Please add climbs to areas designated as crags or boulders. </div>}
+              : <div className='alert'>{t('Edit.addToCrag')} </div>}
           </div>
         </div>
       </SectionContainer>

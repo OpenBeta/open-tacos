@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import CountryList from '../CountryList'
 
 let mockAutocompleteProps: any
@@ -10,34 +11,19 @@ jest.mock('../Autocomplete', () => ({
   }
 }))
 
-jest.mock('i18n-iso-countries', () => {
-  const countries = {
-    registerLocale: jest.fn(),
-    getNames: jest.fn(() => ({
-      US: 'United States',
-      CA: 'Canada',
-      FR: 'France'
-    })),
-    getSimpleAlpha3Code: jest.fn((name: string) => {
-      const map: Record<string, string> = {
-        'United States': 'USA',
-        Canada: 'CAN',
-        France: 'FRA'
-      }
-      return map[name] ?? ''
-    })
-  }
-  return { __esModule: true, default: countries }
-})
-
-jest.mock('i18n-iso-countries/langs/en.json', () => ({
-  __esModule: true,
-  default: {}
-}))
-
 describe('CountryList', () => {
   beforeEach(() => {
     mockAutocompleteProps = undefined
+  })
+
+  it('looks up localized countries by their ISO code', () => {
+    const onSelect = jest.fn()
+    render(<CountryList onSelect={onSelect} />, 'es')
+    const [source] = mockAutocompleteProps.getSources({ query: 'Alemania' })
+    const [item] = source.getItems()
+    expect(item.item).toBe('Alemania')
+    source.onSelect({ item })
+    expect(onSelect).toHaveBeenCalledWith({ official: 'Alemania', isoCode: 'DEU' })
   })
 
   it('wires Autocomplete with country search sources and selection callback', () => {
@@ -50,19 +36,19 @@ describe('CountryList', () => {
     expect(mockAutocompleteProps.placeholder).toBe('Find country')
     expect(mockAutocompleteProps.forceFocus).toBe(true)
 
-    const sources = mockAutocompleteProps.getSources({ query: 'united' })
+    const sources = mockAutocompleteProps.getSources({ query: 'united states of america' })
     expect(sources).toHaveLength(1)
     const source = sources[0]
     expect(source.sourceId).toBe('countrySuggestions')
 
     const results = source.getItems()
-    expect(results[0].item).toBe('United States')
-    expect(source.getItemInputValue({ item: results[0] })).toBe('United States')
-    expect(source.templates.noResults()).toBe('no results')
+    expect(results[0].item).toBe('United States of America')
+    expect(source.getItemInputValue({ item: results[0] })).toBe('United States of America')
+    expect(source.templates.noResults()).toBe('No results')
 
-    source.onSelect({ item: { item: 'United States' } })
+    source.onSelect({ item: { item: 'United States of America' } })
     expect(onSelect).toHaveBeenCalledWith({
-      official: 'United States',
+      official: 'United States of America',
       isoCode: 'USA'
     })
 

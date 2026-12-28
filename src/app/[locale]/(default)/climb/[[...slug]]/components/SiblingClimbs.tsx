@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { ClimbList } from '@/app/[locale]/(default)/editArea/[slug]/general/components/climb/ClimbListForm'
 import { AreaType } from '@/js/types'
 import { decodeHtmlEntities } from '@/js/utils'
@@ -9,11 +10,12 @@ export const SiblingClimbs: React.FC<{ parentArea: AreaType, climbId: string }> 
   parentArea,
   climbId
 }) => {
+  const t = useTranslations()
   const areaName = decodeHtmlEntities(parentArea.areaName)
   return (
     <>
       <h4>
-        Routes in{' '}
+        {t('Common.routesIn')}{' '}
         {areaName.includes(', The')
           ? 'The '.concat(areaName.slice(0, -5))
           : areaName}

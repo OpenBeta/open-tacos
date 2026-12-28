@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useSession, signIn } from 'next-auth/react'
 import { toast } from 'react-toastify'
@@ -159,7 +160,7 @@ describe('UpdateProfileForm', () => {
     await user.click(save)
 
     await waitFor(() => {
-      expect(mockedToast.error).toHaveBeenCalledWith('Unexpected error.  Please try again.')
+      expect(mockedToast.error).toHaveBeenCalledWith('Unexpected error. Please try again.')
     })
   })
 

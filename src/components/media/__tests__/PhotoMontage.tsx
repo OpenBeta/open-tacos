@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import type PhotoMontageType from '../PhotoMontage'
 import { mediaList } from './data'
 
@@ -25,6 +26,11 @@ describe('PhotoMontage tests', () => {
 
   beforeEach(() => {
     mockIsMobile = false
+  })
+
+  test('links a Spanish photo count to the same gallery', () => {
+    render(<PhotoMontage photoList={mediaList.slice(0, 5)} totalPhotos={8} entityUuid='area-1' entityType='area' />, 'es')
+    expect(screen.getByRole('link', { name: 'Ver 8 fotos en la galería' })).toHaveAttribute('href', '/es/gallery/area-1?type=area')
   })
 
   test('PhotoMontage can render 1 photo', async () => {
@@ -57,7 +63,7 @@ describe('PhotoMontage tests', () => {
     )
     const elements = container.querySelectorAll<HTMLImageElement>('img')
     expect(elements.length).toBe(5)
-    const galleryLink = screen.getByRole('link', { name: /See 3261 photos in gallery/ })
+    const galleryLink = screen.getByRole('link', { name: /See 3,261 photos in gallery/ })
     expect(galleryLink).toHaveAttribute('href', '/gallery/area-1?type=area')
   })
 
@@ -71,7 +77,7 @@ describe('PhotoMontage tests', () => {
         entityType='area'
       />
     )
-    const galleryLink = await screen.findByRole('link', { name: /See all 3261 photos/ })
+    const galleryLink = await screen.findByRole('link', { name: /See all 3,261 photos/ })
     expect(galleryLink).toHaveAttribute('href', '/gallery/area-1?type=area')
   })
 })

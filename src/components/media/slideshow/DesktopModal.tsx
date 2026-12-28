@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Dialog } from '@headlessui/react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { ReactElement, type JSX } from 'react'
@@ -22,6 +23,7 @@ export default function DesktopModal ({
   rhsContainer,
   controlContainer = null
 }: DesktopModalProps): JSX.Element {
+  const t = useTranslations()
   return (
     <Dialog
       open={isOpen}
@@ -36,7 +38,7 @@ export default function DesktopModal ({
         </div>
         <div className='z-50 absolute right-3 top-2 flex flex-col justify-center hover:font-bold'>
           <Button
-            ariaLabel='close'
+            ariaLabel={t('Gallery.close')}
             label={<XMarkIcon className='w-4 h-4' />}
             variant={ButtonVariant.ROUNDED_ICON_SOLID}
             onClick={onClose}

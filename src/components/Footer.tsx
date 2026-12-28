@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { ArrowRightIcon } from '@heroicons/react/20/solid'
 import LinkedIn from '../assets/icons/li.inline.svg'
 import Instagram from '../assets/icons/ig.inline.svg'
@@ -7,12 +8,13 @@ import Twitter from '../assets/icons/twitter.inline.svg'
 import type { JSX } from 'react'
 
 function Footer (): JSX.Element {
+  const t = useTranslations()
   return (
     <footer className='bg-contrast text-primary text-sm pb-8 lg:pb-24'>
       <nav className='max-w-7xl p-4 text-sm mx-auto'>
         <div className='mt-4 flex flex-col sm:flex-row gap-y-6 md:gap-y-0 items-center md:items-end justify-center md:justify-between'>
           <div className='align-center'>
-            Help: {' '}
+            {t('Home.help')} {' '}
             <a
               className='font-semibold no-underline hover:underline'
               href='mailto:support@openbeta.io'
@@ -28,7 +30,7 @@ function Footer (): JSX.Element {
             target='_blank'
             rel='noopener noreferrer'
           >
-            Make a donation <ArrowRightIcon className='w-4 h-4' />
+            {t('Common.donate')} <ArrowRightIcon className='w-4 h-4' />
           </a>
         </div>
         <hr className='my-6 md:my-4 border-black' />
@@ -38,7 +40,7 @@ function Footer (): JSX.Element {
               className='no-underline hover:underline'
               href='https://docs.openbeta.io'
             >
-              Documentation
+              {t('Common.documentation')}
             </a>
             <a
               className='no-underline hover:underline'
@@ -51,14 +53,14 @@ function Footer (): JSX.Element {
               href='http://openbeta.io/blog/openbeta-vs-mountain-project-vs-thecrag'
               rel='noopener noreferrer'
             >
-              OpenBeta vs others
+              {t('Home.compare')}
             </a>
             <a
               className='no-underline hover:underline'
               href='https://openbeta.io/blog'
               rel='noopener noreferrer'
             >
-              Blog
+              {t('Common.blog')}
             </a>
           </div>
           <div className='flex flex-row items-center gap-x-4'>

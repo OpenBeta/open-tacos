@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import LeanPopover, { ContentPanel } from './LeanPopver'
 import MobileFilterPopover, { MobileContentPanel } from './MobileFilterPopover'
 import type { JSX } from 'react'
@@ -50,14 +51,15 @@ interface MinMaxProps {
 }
 
 export const MinMax = ({ min, max }: MinMaxProps): JSX.Element => {
+  const t = useTranslations()
   return (
     <div className='mt-6 max-w-screen-sm px-4 mx-auto flex justify-between text-sm'>
       <div className='flex flex-col items-center'>
-        <div className='text-secondary text-xs'>Min</div>
+        <div className='text-secondary text-xs'>{t('Filters.min')}</div>
         <div className='pt-1 text-primary border-t-2 border-slate-400'>{min}</div>
       </div>
       <div className='flex flex-col items-center'>
-        <div className='text-secondary text-xs'>Max</div>
+        <div className='text-secondary text-xs'>{t('Filters.max')}</div>
         <div className='pt-1 text-primary border-t-2 border-slate-400'>{max}</div>
       </div>
     </div>

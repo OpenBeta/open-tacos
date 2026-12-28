@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -28,6 +29,7 @@ import { GradeContexts } from '@/js/grades/Grade'
  * Sort climbs form
  */
 export const SortClimbsForm: React.FC<{ parentAreaId: string, climbs: ClimbType[], gradeContext: GradeContexts, canSortClimbs: boolean }> = ({ parentAreaId, climbs, gradeContext, canSortClimbs }) => {
+  const t = useTranslations()
   const router = useRouter()
   const session = useSession({ required: true })
   const { updateClimbCmd } = useUpdateClimbsCmd({
@@ -91,11 +93,11 @@ export const SortClimbsForm: React.FC<{ parentAreaId: string, climbs: ClimbType[
         strategy={rectSortingStrategy}
       >
         <SingleEntryForm<{ dummyField: string }>
-          title='Sort climbs'
+          title={t('Edit.sortClimbs')}
           validationMode='onSubmit'
           alwaysEnableSubmit
           submitHandler={submitHandler}
-          helperText='Drag and drop climbs to set their left-to-right order.'
+          helperText={t('Edit.orderClimbs')}
         >
           <div className='flex flex-col gap-6'>
             <div>
@@ -107,27 +109,27 @@ export const SortClimbsForm: React.FC<{ parentAreaId: string, climbs: ClimbType[
                   setEnabled(curr => !curr)
                 }}
               >
-                {enabled ? 'Cancel' : 'Sort climbs'}
+                {enabled ? t('Common.cancel') : t('Edit.sortClimbs')}
               </button>
             </div>
             {!canSortClimbs &&
               <div className='alert alert-info'>
-                <p className='text-sm'>Operation not available.</p>
+                <p className='text-sm'>{t('Edit.unavailable')}</p>
               </div>}
           </div>
 
-          {enabled && sortedList.length < 2 && (<div>Please create at least 2 climbs.</div>)}
+          {enabled && sortedList.length < 2 && (<div>{t('Edit.minimumClimbs')}</div>)}
 
           {enabled && sortedList.length >= 2 && (
             <div className='border-t'>
-              <p className='mt-4'>Climbs are ordered from left to right.  Drag and drop climbs to change their position.</p>
+              <p className='mt-4'>{t('Edit.climbOrder')}</p>
 
               <table className='mt-4 table-auto border-separate border-spacing-y-2'>
 
                 <thead>
                   <tr>
-                    <th className='border-b border-base-300 py-2'>Position</th>
-                    <th className='border-b border-base-300 py-2'>Name</th>
+                    <th className='border-b border-base-300 py-2'>{t('Edit.position')}</th>
+                    <th className='border-b border-base-300 py-2'>{t('Common.name')}</th>
                     <th />
                   </tr>
                 </thead>
@@ -164,7 +166,7 @@ export const SortClimbsForm: React.FC<{ parentAreaId: string, climbs: ClimbType[
                   <tr>
                     <td className='border-t border-base-300 py-2' />
                     <td className='border-t border-base-300 text-right py-2'>
-                      <button className='btn btn-sm' onClick={reset} type='button'>Reset</button>
+                      <button className='btn btn-sm' onClick={reset} type='button'>{t('Common.reset')}</button>
                     </td>
                   </tr>
                 </tfoot>

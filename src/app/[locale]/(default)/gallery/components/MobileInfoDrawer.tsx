@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 
 import { ReactNode, type JSX } from 'react'
 import { XIcon } from '@phosphor-icons/react'
@@ -11,6 +12,7 @@ interface MobileInfoDrawerProps {
 }
 
 export default function MobileInfoDrawer ({ isOpen, onClose, children }: MobileInfoDrawerProps): JSX.Element {
+  const t = useTranslations()
   // Lock body scroll when drawer is open
   useBodyScrollLock(isOpen)
 
@@ -39,7 +41,7 @@ export default function MobileInfoDrawer ({ isOpen, onClose, children }: MobileI
         <button
           onClick={onClose}
           className='absolute top-3 right-3 p-2 hover:bg-base-200 rounded-full transition-colors'
-          aria-label='Close info'
+          aria-label={t('Gallery.closeInfo')}
         >
           <XIcon className='w-5 h-5' />
         </button>

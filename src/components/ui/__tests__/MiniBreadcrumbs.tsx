@@ -1,6 +1,6 @@
 import React from 'react'
 import ''
-import { render } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { MiniCrumbs } from '../BreadCrumbs'
 
 const pathTokens = [

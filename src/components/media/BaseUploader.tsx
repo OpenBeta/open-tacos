@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import React, { useCallback, MouseEventHandler } from 'react'
 import { validate } from 'uuid'
 import { useSession, signIn } from 'next-auth/react'
@@ -43,6 +44,7 @@ export const BaseProfilePhotoUploader: React.FC<BaseUploaderProps> = ({
   className = '',
   children
 }) => {
+  const t = useTranslations()
   const session = useSession()
 
   const { getInputProps, openFileDialog } = usePhotoUploader({ uuid, isProfilePhoto: true })
@@ -61,11 +63,11 @@ export const BaseProfilePhotoUploader: React.FC<BaseUploaderProps> = ({
     <button
       onClick={handleClick}
       className={className}
-      aria-label='Edit photo'
+      aria-label={t('Gallery.edit')}
       type='button'
     >
       <input
-        aria-label='Upload profile photo'
+        aria-label={t('Gallery.uploadAvatar')}
         {...getInputProps()}
       />
       {children}

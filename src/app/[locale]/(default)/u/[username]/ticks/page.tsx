@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTicksByUser } from '@/js/graphql/api'
@@ -9,11 +10,12 @@ interface PageProps {
 }
 
 export async function generateMetadata ({ params }: PageProps): Promise<Metadata> {
+  const t = await getTranslations()
   const { username } = await params
 
   return {
-    title: `${username}'s Ticks - OpenBeta`,
-    description: `View ${username}'s climbing logbook and tick list`
+    title: t('Logbook.pageTitle', { name: username }),
+    description: t('Logbook.description', { name: username })
   }
 }
 

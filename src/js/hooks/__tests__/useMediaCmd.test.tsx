@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { renderHookWithIntl as renderHook } from '@/tests/renderWithIntl'
 import { useLazyQuery, useMutation } from '@apollo/client'
 import { toast } from 'react-toastify'
 import { TagTargetType } from '../../types'
@@ -129,7 +129,7 @@ describe('useMediaCmd', () => {
     fetchMoreMediaGQL.mockResolvedValueOnce({ error: { message: 'fetch failed' } })
     await expect(result.current.fetchMoreMediaForward({ userUuid: 'user-1', first: 2, after: 'cursor' }))
       .resolves.toBeNull()
-    expect(mockedToast.error).toHaveBeenCalledWith('fetch failed')
+    expect(mockedToast.error).toHaveBeenCalledWith('Unexpected error: fetch failed')
 
     fetchMoreMediaGQL.mockRejectedValueOnce(new Error('network'))
     await expect(result.current.fetchMoreMediaForward({ userUuid: 'user-1' })).resolves.toBeNull()
@@ -243,7 +243,7 @@ describe('useMediaCmd', () => {
       entityId: 'area-1',
       entityType: TagTargetType.area
     } as any, 'token-1')).resolves.toEqual([null, null])
-    expect(mockedToast.error).toHaveBeenCalledWith('bad tag')
+    expect(mockedToast.error).toHaveBeenCalledWith('Unexpected error: bad tag')
 
     addEntityTagGQL.mockResolvedValueOnce({ errors: [{}] })
     await expect(result.current.addEntityTagCmd({

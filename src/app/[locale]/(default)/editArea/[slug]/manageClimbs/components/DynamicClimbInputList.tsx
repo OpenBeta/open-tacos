@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useFieldArray, useFormContext } from 'react-hook-form'
+import { useTranslations } from 'next-intl'
+import { useCallback } from 'react'
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 import { ListPlus, LightbulbFilament } from '@phosphor-icons/react/dist/ssr'
 
 import { BaseInput } from '@/components/ui/form/Input'
 import { DisciplinesSelection } from './DisciplinesSelection'
 import { GradeContexts } from '@/js/grades/Grade'
-import { AREA_NAME_FORM_VALIDATION_RULES } from '@/components/edit/EditAreaForm'
+import { areaNameRules } from '@/components/edit/EditAreaForm'
 import { AddClimbsFormData } from './AddClimbsForm'
 import { defaultDisciplines } from '@/js/grades/util'
-import { RulesType } from '@/js/types'
 
 export const CLIMB_ARRAY_FIELD_NAME = 'climbList'
 const EMPTY_ENTRY_PER_CLICK = 5
@@ -18,6 +18,7 @@ const MAX_EMPTY_ENTRIES = 30
  * New climb entry form
  */
 export const DynamicClimbInputList: React.FC<{ parentAreaUuid: string, gradeContext: GradeContexts }> = ({ parentAreaUuid, gradeContext }) => {
+  const t = useTranslations()
   const {
     fields,
     append,
@@ -52,7 +53,7 @@ export const DynamicClimbInputList: React.FC<{ parentAreaUuid: string, gradeCont
       <div role='alert' className='mt-6 alert shadow'>
         <LightbulbFilament size={24} />
         <div>
-          <div className='text-sm'>Entering more than one climb?</div>
+          <div className='text-sm'>{t('Edit.multiple')}</div>
           <div>
             <button
               type='button'
@@ -60,7 +61,7 @@ export const DynamicClimbInputList: React.FC<{ parentAreaUuid: string, gradeCont
               onClick={addMoreFields}
               disabled={fields.length >= MAX_EMPTY_ENTRIES}
             >
-              <ListPlus size={18} /> Bulk entry
+              <ListPlus size={18} /> {t('Edit.bulk')}
             </button>
           </div>
         </div>
@@ -71,31 +72,24 @@ export const DynamicClimbInputList: React.FC<{ parentAreaUuid: string, gradeCont
 
 const NewClimbInput: React.FC<{ gradeContext: GradeContexts, index: number, count: number, onRemove: (index: number) => void }> =
   ({ gradeContext, index, count, onRemove }) => {
+    const t = useTranslations()
     const formContext = useFormContext<AddClimbsFormData>()
-    const { getValues } = formContext
     const inputName = `${CLIMB_ARRAY_FIELD_NAME}[${index}].name`
 
     const { formState: { errors } } = formContext
     const errorMsg = errors?.[CLIMB_ARRAY_FIELD_NAME]?.[index]?.name?.message as string ?? null
 
-    const [validationRules, setValidationRules] = useState<RulesType | undefined>()
-    useEffect(() => {
-      const disciplines = getValues(`climbList.${index}.disciplines`)
-      if (disciplines != null && Object.values(disciplines).some(el => el)) {
-        setValidationRules(AREA_NAME_FORM_VALIDATION_RULES)
-      } else {
-        setValidationRules(undefined)
-      }
-    })
+    const disciplines = useWatch({ control: formContext.control, name: `climbList.${index}.disciplines` })
+    const validationRules = Object.values(disciplines ?? {}).some(Boolean) ? areaNameRules(t) : undefined
     return (
       <div className='form-control'>
-        <label className='label' htmlFor={inputName}><span className='label-text font-semibold'>Climb name {count > 1 ? index + 1 : ''}</span></label>
+        <label className='label' htmlFor={inputName}><span className='label-text font-semibold'>{t('Common.climbName')} {count > 1 ? index + 1 : ''}</span></label>
         <div className='flex items-center gap-4'>
           <BaseInput
             // @ts-expect-error
             formContext={formContext}
             name={inputName}
-            label={`Climb #${index + 1}`}
+            label={t('Edit.climbNumber', { count: index + 1 })}
             className='w-full'
             registerOptions={validationRules}
           />
@@ -105,7 +99,7 @@ const NewClimbInput: React.FC<{ gradeContext: GradeContexts, index: number, coun
               className='btn btn-sm btn-outline btn-glass'
               onClick={() => onRemove(index)}
             >
-              Remove
+              {t('Common.remove')}
             </button>}
         </div>
 

@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Trash } from '@phosphor-icons/react/dist/ssr'
 
@@ -6,6 +7,7 @@ import { MobileDialog, DialogContent, DialogTrigger } from '@/components/ui/Mobi
 import DeleteAreaAndClimbForm from '@/components/edit/DeleteAreaAndClimbForm'
 
 export const ClimbListMiniToolbar: React.FC<{ parentAreaId: string, climbId: string, climbName: string }> = ({ parentAreaId, climbId, climbName }) => {
+  const t = useTranslations()
   const [isOpen, setOpen] = useState(false)
   const onSuccessHandler = (): void => {
     setOpen(false)
@@ -18,9 +20,9 @@ export const ClimbListMiniToolbar: React.FC<{ parentAreaId: string, climbId: str
           className='btn btn-xs btn-glass'
           type='button'
         >
-          <Trash size={16} />Delete
+          <Trash size={16} />{t('Common.delete')}
         </DialogTrigger>
-        <DialogContent title='Delete climb'>
+        <DialogContent title={t('Edit.deleteClimb')}>
           <DeleteAreaAndClimbForm
             name={climbName}
             uuid={climbId}

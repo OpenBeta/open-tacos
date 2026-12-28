@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { validate } from 'uuid'
 import { Metadata } from 'next'
@@ -22,6 +23,7 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
+  const t = await getTranslations()
   const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug, 'cache-first')
   if (pageDataForEdit == null) {
@@ -30,7 +32,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
 
   const { name } = pageDataForEdit
   return {
-    title: `Editing climb ${decodeHtmlEntities(String(name))}`
+    title: t('Edit.climbTitle', { name: decodeHtmlEntities(String(name)) })
   }
 }
 
@@ -41,6 +43,7 @@ export interface DashboardPageProps {
 }
 
 export default async function ClimbEditPage ({ params }: DashboardPageProps): Promise<any> {
+  const t = await getTranslations()
   const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null) {
@@ -54,14 +57,14 @@ export default async function ClimbEditPage ({ params }: DashboardPageProps): Pr
   return (
     <div className='relative w-full h-full'>
       <div className='px-12 pt-8 pb-4'>
-        <div className='text-3xl tracking-tight font-semibold'>Edit climb</div>
+        <div className='text-3xl tracking-tight font-semibold'>{t('Common.editClimb')}</div>
 
         <div className='text-sm flex justify-end'>
           <a
             href={getClimbPageFriendlyUrl(id, name)}
             className='flex items-center gap-2 hover:underline'
           >
-            Return to public version <ArrowUUpLeft size={18} />
+            {t('Edit.return')} <ArrowUUpLeft size={18} />
           </a>
         </div>
       </div>

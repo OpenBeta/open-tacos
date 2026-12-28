@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { SortClimbsForm } from '../components/sorting/SortClimbsForm'
 
 jest.mock('next-auth/react', () => ({

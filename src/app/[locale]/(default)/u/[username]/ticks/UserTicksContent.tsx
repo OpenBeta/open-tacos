@@ -1,9 +1,11 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useState, useMemo } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import dynamic from 'next/dynamic'
 import { TickType } from '@/js/types'
-import { formatTickDate, isValidTickDate, sortTicksByDateDesc } from '@/js/tickDate'
+import { useTickLabel, useTickDate } from '@/i18n/tick'
+import { isValidTickDate, sortTicksByDateDesc } from '@/js/tickDate'
 import { decodeHtmlEntities } from '@/js/utils'
 import ImportFromMtnProj from '@/components/users/ImportFromMtnProj'
 import { ChartsSectionProps } from '@/components/logbook/ChartsSection'
@@ -17,6 +19,9 @@ interface UserTicksContentProps {
 const PAGE_SIZE = 20
 
 export function UserTicksContent ({ username, ticks }: UserTicksContentProps): React.JSX.Element {
+  const t = useTranslations()
+  const displayName = useTickLabel()
+  const formatTickDate = useTickDate()
   const [currentPage, setCurrentPage] = useState(1)
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards')
   const [filterStyle, setFilterStyle] = useState<string>('all')
@@ -34,7 +39,7 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
       total: ticks.length,
       styles: Array.from(uniqueStyles),
       attemptTypes: Array.from(uniqueAttemptTypes),
-      latestDate: latestTick != null ? formatTickDate(latestTick.dateClimbed) : null
+      latestDate: latestTick?.dateClimbed ?? null
     }
   }, [ticks])
 
@@ -75,17 +80,17 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
         <div className='mb-8'>
           <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6'>
             <div>
-              <h1 className='text-3xl font-bold mb-2'>{username}'s Logbook</h1>
+              <h1 className='text-3xl font-bold mb-2'>{t('Logbook.title', { name: username })}</h1>
               {stats != null && (
                 <div className='flex flex-wrap items-center gap-4 text-sm text-base-content/70'>
                   <div className='flex items-center gap-1.5'>
                     <TrophyIcon className='w-4 h-4' />
-                    <span>{stats.total} total ticks</span>
+                    <span>{t('Logbook.ticksTotal', { count: stats.total })}</span>
                   </div>
-                  {stats.latestDate != null && stats.latestDate !== '' && (
+                  {stats.latestDate != null && (
                     <div className='flex items-center gap-1.5'>
                       <CalendarIcon className='w-4 h-4' />
-                      <span>Last tick: {stats.latestDate}</span>
+                      <span>{t('Logbook.last')} {formatTickDate(stats.latestDate)}</span>
                     </div>
                   )}
                 </div>
@@ -95,7 +100,7 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
             <div className='flex items-center gap-3'>
               <ImportFromMtnProj username={username} />
               <Link href={`/u/${username}`} className='btn btn-xs md:btn-sm btn-outline'>
-                View Profile
+                {t('Logbook.profile')}
               </Link>
             </div>
           </div>
@@ -106,12 +111,13 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
               {stats != null && stats.styles.length > 1 && (
                 <select
                   className='select select-sm select-bordered'
+                  aria-label={t('Logbook.style')}
                   value={filterStyle}
                   onChange={(e) => handleFilterChange('style', e.target.value)}
                 >
-                  <option value='all'>All styles</option>
+                  <option value='all'>{t('Logbook.allStyles')}</option>
                   {stats.styles.map(style => (
-                    <option key={style} value={style}>{style}</option>
+                    <option key={style} value={style}>{displayName(style)}</option>
                   ))}
                 </select>
               )}
@@ -119,12 +125,13 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
               {stats != null && stats.attemptTypes.length > 1 && (
                 <select
                   className='select select-sm select-bordered'
+                  aria-label={t('Logbook.attempt')}
                   value={filterAttemptType}
                   onChange={(e) => handleFilterChange('attemptType', e.target.value)}
                 >
-                  <option value='all'>All types</option>
+                  <option value='all'>{t('Logbook.allTypes')}</option>
                   {stats.attemptTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
+                    <option key={type} value={type}>{displayName(type)}</option>
                   ))}
                 </select>
               )}
@@ -138,7 +145,7 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
                     setCurrentPage(1)
                   }}
                 >
-                  Clear filters
+                  {t('Logbook.clear')}
                 </button>
               )}
             </div>
@@ -147,14 +154,14 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
               <button
                 className={`btn btn-sm ${viewMode === 'cards' ? 'btn-active' : 'btn-outline'}`}
                 onClick={() => setViewMode('cards')}
-                aria-label='Card view'
+                aria-label={t('Logbook.cards')}
               >
                 <ListBulletsIcon className='w-4 h-4' />
               </button>
               <button
                 className={`btn btn-sm ${viewMode === 'table' ? 'btn-active' : 'btn-outline'}`}
                 onClick={() => setViewMode('table')}
-                aria-label='Table view'
+                aria-label={t('Logbook.table')}
               >
                 <RowsIcon className='w-4 h-4' />
               </button>
@@ -163,7 +170,7 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
 
           {filteredTicks.length !== ticks.length && (
             <div className='mt-3 text-sm text-base-content/70'>
-              Showing {filteredTicks.length} of {ticks.length} ticks
+              {t('Logbook.showing', { visible: filteredTicks.length, count: ticks.length })}
             </div>
           )}
         </div>
@@ -188,8 +195,8 @@ export function UserTicksContent ({ username, ticks }: UserTicksContentProps): R
           : (
             <div className='text-center py-16'>
               <TrophyIcon className='w-16 h-16 mx-auto mb-4 text-base-content/20' />
-              <h3 className='text-xl font-semibold mb-2'>No ticks yet</h3>
-              <p className='text-base-content/70 mb-4'>Start logging your climbs to build your logbook</p>
+              <h3 className='text-xl font-semibold mb-2'>{t('Logbook.empty')}</h3>
+              <p className='text-base-content/70 mb-4'>{t('Logbook.start')}</p>
               <ImportFromMtnProj username={username} />
             </div>
             )}
@@ -209,16 +216,17 @@ function CardsView ({ ticks }: { ticks: TickType[] }): React.JSX.Element {
 }
 
 function TableView ({ ticks }: { ticks: TickType[] }): React.JSX.Element {
+  const t = useTranslations()
   return (
     <div className='overflow-x-auto'>
       <table className='table table-zebra'>
         <thead>
           <tr>
-            <th>Climb</th>
-            <th>Grade</th>
-            <th className='hidden md:table-cell'>Style</th>
-            <th className='hidden lg:table-cell'>Type</th>
-            <th>Date</th>
+            <th>{t('Common.climb')}</th>
+            <th>{t('Common.grade')}</th>
+            <th className='hidden md:table-cell'>{t('Logbook.style')}</th>
+            <th className='hidden lg:table-cell'>{t('Common.type')}</th>
+            <th>{t('Common.date')}</th>
           </tr>
         </thead>
         <tbody>
@@ -232,6 +240,8 @@ function TableView ({ ticks }: { ticks: TickType[] }): React.JSX.Element {
 }
 
 function TickCard ({ tick }: { tick: TickType }): React.JSX.Element {
+  const displayName = useTickLabel()
+  const formatTickDate = useTickDate()
   const { name, climbId, dateClimbed, grade, style, attemptType, notes } = tick
 
   return (
@@ -244,8 +254,8 @@ function TickCard ({ tick }: { tick: TickType }): React.JSX.Element {
 
         <div className='flex flex-wrap gap-2 my-2'>
           <div className='badge badge-lg badge-primary'>{grade}</div>
-          {style != null && style !== '' && <div className='badge badge-outline'>{style}</div>}
-          {attemptType != null && attemptType !== '' && <div className='badge badge-outline badge-success'>{attemptType}</div>}
+          {style != null && style !== '' && <div className='badge badge-outline'>{displayName(style)}</div>}
+          {attemptType != null && attemptType !== '' && <div className='badge badge-outline badge-success'>{displayName(attemptType)}</div>}
         </div>
 
         {notes != null && notes !== '' && (
@@ -262,6 +272,8 @@ function TickCard ({ tick }: { tick: TickType }): React.JSX.Element {
 }
 
 function TickRow ({ tick }: { tick: TickType }): React.JSX.Element {
+  const displayName = useTickLabel()
+  const formatTickDate = useTickDate()
   const { name, climbId, dateClimbed, grade, style, attemptType } = tick
 
   return (
@@ -275,10 +287,10 @@ function TickRow ({ tick }: { tick: TickType }): React.JSX.Element {
         <div className='badge badge-primary badge-sm'>{grade}</div>
       </td>
       <td className='hidden md:table-cell'>
-        {style != null && style !== '' && <div className='badge badge-outline badge-sm'>{style}</div>}
+        {style != null && style !== '' && <div className='badge badge-outline badge-sm'>{displayName(style)}</div>}
       </td>
       <td className='hidden lg:table-cell'>
-        {attemptType != null && attemptType !== '' && <div className='badge badge-success badge-outline badge-sm'>{attemptType}</div>}
+        {attemptType != null && attemptType !== '' && <div className='badge badge-success badge-outline badge-sm'>{displayName(attemptType)}</div>}
       </td>
       <td className='text-sm text-base-content/70'>
         {formatTickDate(dateClimbed)}
@@ -294,6 +306,7 @@ interface PaginationProps {
 }
 
 function Pagination ({ currentPage, totalPages, onPageChange }: PaginationProps): React.JSX.Element {
+  const t = useTranslations()
   const getPageNumbers = (): Array<number | string> => {
     const pages: Array<number | string> = []
     const showEllipsisStart = currentPage > 3
@@ -335,6 +348,7 @@ function Pagination ({ currentPage, totalPages, onPageChange }: PaginationProps)
     <div className='flex justify-center items-center gap-2 mt-8'>
       <button
         className='btn btn-sm btn-outline'
+        aria-label={t('Common.previous')}
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
       >
@@ -348,6 +362,7 @@ function Pagination ({ currentPage, totalPages, onPageChange }: PaginationProps)
               <button
                 key={page}
                 className={`btn btn-sm ${currentPage === page ? 'btn-primary' : 'btn-outline'}`}
+                aria-current={currentPage === page ? 'page' : undefined}
                 onClick={() => onPageChange(page)}
               >
                 {page}
@@ -361,6 +376,7 @@ function Pagination ({ currentPage, totalPages, onPageChange }: PaginationProps)
 
       <button
         className='btn btn-sm btn-outline'
+        aria-label={t('Common.next')}
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
       >

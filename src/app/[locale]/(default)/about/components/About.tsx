@@ -1,6 +1,7 @@
+import { useTranslations } from 'next-intl'
 import React, { ReactNode } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 
 import bouldering from '@/public/ray-phung-bouldering.jpg'
 import LightBulbSvg from '@/assets/illustrations/brainstorming-31'
@@ -8,6 +9,7 @@ import EcologySvg from '@/assets/illustrations/ecology-46'
 import DiversitySvg from '@/assets/illustrations/diversity-1-69'
 
 export function About (): ReactNode {
+  const t = useTranslations()
   return (
     <>
       <section className='border border-neutral  bg-base-100'>
@@ -20,8 +22,8 @@ export function About (): ReactNode {
                     <LightBulbSvg className='w-40 block mx-auto stroke-slate-800' />
                   </div>
                 }
-                title='Climbing data is the building block of knowledge'
-                description='We stand on the shoulders of those who came before us. We want to ensure the knowledge of these great experiences remains irrevocably accessible to everyone. All climbing content (excluding photos) is available under the Creative Commons Public Domain license.'
+                title={t('About.knowledge')}
+                description={t('About.dataLicense')}
               />
             </div>
             <div className='p-12'>
@@ -31,8 +33,8 @@ export function About (): ReactNode {
                     <EcologySvg className='mx-auto block w-40 stroke-slate-800' />
                   </div>
                 }
-                title='Make an impact today'
-                description={<>All contributions are welcome. You can share climbing photos, add new routes, write a guest article on our blog, help fix a bug, and more. Check out the <a href='https://github.com/orgs/OpenBeta/projects/8' target='_blank' rel='noreferrer' className='underline'>project board on GitHub</a>.</>}
+                title={t('About.contribute')}
+                description={<>{t('About.contributions')} <a href='https://github.com/orgs/OpenBeta/projects/8' target='_blank' rel='noreferrer' className='underline'>{t('About.projectBoard')}</a>.</>}
               />
             </div>
           </div>
@@ -50,15 +52,15 @@ export function About (): ReactNode {
                     <DiversitySvg className='mx-auto block w-48 stroke-slate-800' />
                   </div>
                 }
-                title='Donate'
-                description={<>OpenBeta is neither backed by venture capitalists nor supported by ads. Fortunately, an active group of volunteers donates their time and expertise to keep the project running and to further its development.  <i>All donated money goes directly to fund OpenBeta's infrastructure.</i><br /> <a href='https://opencollective.com/openbeta' className='mt-4 btn btn-sm btn-primary'>Donate now</a></>}
+                title={t('About.donate')}
+                description={<>{t('About.funding')}  <i>{t('About.donations')}</i><br /> <a href='https://opencollective.com/openbeta' className='mt-4 btn btn-sm btn-primary'>{t('About.donateNow')}</a></>}
               />
             </div>
             <div className='relative bg-black'>
               <div className='relative block'>
                 <Image
                   src={bouldering}
-                  alt='Picture of a rock climber bouldering in Bishop, California.'
+                  alt={t('About.climber')}
                   width={700}
                 />
                 <div className='absolute left-0 bottom-0 bg-base-200/80 p-2 text-xs'>

@@ -1,4 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { english } from '@/tests/translator'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useSession } from 'next-auth/react'
 import { ClimbNameForm } from '../components/ClimbNameForm'
@@ -7,10 +9,10 @@ import { ClimbLocationForm } from '../components/ClimbLocationForm'
 import { ClimbProtectionForm } from '../components/ClimbProtectionForm'
 import EditClimbLoading from '../loading'
 import {
-  CLIMB_DESCRIPTION_FORM_VALIDATION_RULES,
-  CLIMB_LOCATION_FORM_VALIDATION_RULES,
-  CLIMB_NAME_FORM_VALIDATION_RULES,
-  CLIMB_PROTECTION_FORM_VALIDATION_RULES
+  climbDescriptionRules,
+  climbLocationRules,
+  climbNameRules,
+  climbProtectionRules
 } from '../validation'
 import useUpdateClimbsCmd from '../../../../../../js/hooks/useUpdateClimbsCmd'
 
@@ -62,20 +64,20 @@ describe('edit climb forms', () => {
   })
 
   it('exposes climb validation rule constants', () => {
-    expect(CLIMB_NAME_FORM_VALIDATION_RULES).toEqual({
+    expect(climbNameRules(english)).toEqual({
       required: 'A name is required.',
       minLength: { value: 2, message: 'Minimum 2 characters.' },
       maxLength: { value: 120, message: 'Maximum 120 characters.' }
     })
-    expect(CLIMB_DESCRIPTION_FORM_VALIDATION_RULES.maxLength).toEqual({
+    expect(climbDescriptionRules(english).maxLength).toEqual({
       value: 3500,
       message: 'Maximum 3500 characters.'
     })
-    expect(CLIMB_LOCATION_FORM_VALIDATION_RULES.maxLength).toEqual({
+    expect(climbLocationRules(english).maxLength).toEqual({
       value: 3500,
       message: 'Maximum 3500 characters.'
     })
-    expect(CLIMB_PROTECTION_FORM_VALIDATION_RULES.maxLength).toEqual({
+    expect(climbProtectionRules(english).maxLength).toEqual({
       value: 800,
       message: 'Maximum 800 characters.'
     })

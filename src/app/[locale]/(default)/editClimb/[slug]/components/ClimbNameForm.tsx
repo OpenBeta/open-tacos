@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import { ValidationValueMessage } from 'react-hook-form'
 
@@ -6,9 +7,10 @@ import { SingleEntryForm } from '@/app/[locale]/(default)/components/AreaAndClim
 import { DashboardInput } from '@/components/ui/form/Input'
 import useUpdateClimbsCmd from '@/js/hooks/useUpdateClimbsCmd'
 import { decodeHtmlEntities } from '@/js/utils'
-import { CLIMB_NAME_FORM_VALIDATION_RULES } from '../validation'
+import { climbNameRules } from '../validation'
 
 export const ClimbNameForm: React.FC<{ initialValue: string, uuid: string, parentId: string }> = ({ uuid, initialValue, parentId }) => {
+  const t = useTranslations()
   const session = useSession({ required: true })
 
   const { updateClimbCmd } = useUpdateClimbsCmd({
@@ -17,11 +19,11 @@ export const ClimbNameForm: React.FC<{ initialValue: string, uuid: string, paren
   }
   )
 
-  const maxLengthValidation = CLIMB_NAME_FORM_VALIDATION_RULES.maxLength as ValidationValueMessage
+  const maxLengthValidation = climbNameRules(t).maxLength as ValidationValueMessage
 
   return (
     <SingleEntryForm<{ climbName: string }>
-      title='Climb name'
+      title={t('Common.climbName')}
       initialValues={{ climbName: decodeHtmlEntities(initialValue) }}
       submitHandler={async ({ climbName }) => {
         const input = {
@@ -30,12 +32,12 @@ export const ClimbNameForm: React.FC<{ initialValue: string, uuid: string, paren
         }
         await updateClimbCmd(input)
       }}
-      helperText={`Please use ${maxLengthValidation.value.toString()} characters at maximum.`}
+      helperText={t('Edit.characterLimit', { count: maxLengthValidation.value.toString() })}
     >
       <DashboardInput
         name='climbName'
-        label='This is the name of the climb.'
-        registerOptions={CLIMB_NAME_FORM_VALIDATION_RULES}
+        label={t('Edit.climbNameHint')}
+        registerOptions={climbNameRules(t)}
         className='w-full'
       />
     </SingleEntryForm>

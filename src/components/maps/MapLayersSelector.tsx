@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import * as Popover from '@radix-ui/react-popover'
 import { MAP_STYLES, type MapStyles } from './MapSelector'
 import { useState } from 'react'
@@ -7,6 +8,8 @@ interface Props {
 }
 
 const MapLayersSelector: React.FC<Props> = ({ emit }) => {
+  const t = useTranslations()
+  const labels = { outdoor: t('Maps.outdoor'), light: t('Maps.light'), dark: t('Maps.dark'), satellite: t('Maps.satellite') }
   const [mapImgUrl, setMapImgUrl] = useState<string>(MAP_STYLES.light.imgUrl)
   const [mapName, setMapName] = useState<string>('light')
 
@@ -26,7 +29,7 @@ const MapLayersSelector: React.FC<Props> = ({ emit }) => {
             <img
               className='w-12 h-12 md:w-16 md:h-16 rounded border-[1px] border-base-300'
               src={mapImgUrl}
-              alt='Currently selected map style'
+              alt={t('Maps.selectedStyle')}
             />
           </button>
         </Popover.Trigger>
@@ -42,9 +45,9 @@ const MapLayersSelector: React.FC<Props> = ({ emit }) => {
                       <img
                         className={`w-12 h-12 md:w-16 md:h-16 rounded col-span-1 shadow border-base-300 ${mapKey === mapName ? 'border-2' : ''}`}
                         src={imgUrl}
-                        alt={`${key} map style`}
+                        alt={t('Maps.style', { name: labels[mapKey] })}
                       />
-                      <span className='col-span-1 text-[0.65rem] '>{key}</span>
+                      <span className='col-span-1 text-[0.65rem] '>{labels[mapKey]}</span>
                     </span>
                   </div>
                 )

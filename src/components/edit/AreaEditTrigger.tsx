@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useRef, useState, useCallback, type JSX } from 'react'
 import { PencilIcon, PencilSquareIcon, FolderPlusIcon, ChevronDoubleDownIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/router'
@@ -18,6 +19,7 @@ interface AreaEditActionTriggerProps extends AreaType {
  * A responsive button (wider on mobile) to trigger Area edit popup menu.
  */
 export default function AreaTrigger (props: AreaEditActionTriggerProps): JSX.Element {
+  const t = useTranslations()
   const { isMobile } = useResponsive()
   const submitCountRef = useRef<number>(0)
   const [action, setAction] = useState('none')
@@ -38,12 +40,12 @@ export default function AreaTrigger (props: AreaEditActionTriggerProps): JSX.Ele
     <>
       <DropdownMenu>
         <DropdownTrigger className='btn btn-primary btn-sm w-full md:w-fit gap-2 items-center'>
-          Edit <ChevronDoubleDownIcon className='w-3 h-3 lg:w-4 lg:w-4' />
+          {t('Common.edit')} <ChevronDoubleDownIcon className='w-3 h-3 lg:w-4 lg:w-4' />
         </DropdownTrigger>
 
         <DropdownContent align={isMobile ? 'center' : 'end'}>
           <DropdownItem
-            text={`Change history (${history.length})`}
+            text={t('Editor.changes', { count: history.length })}
             onSelect={() => setAction('history')}
             disabled={history.length === 0}
           />
@@ -51,40 +53,40 @@ export default function AreaTrigger (props: AreaEditActionTriggerProps): JSX.Ele
           <DropdownItem
             className='font-bold'
             icon={<PencilIcon className='w-5 h-5' />}
-            text='Quick Edit'
+            text={t('Editor.quick')}
             onSelect={() => setAction('edit')}
           />
           <DropdownSeparator />
           <DropdownItem
             icon={<FolderPlusIcon className='w-5 h-5' />}
-            text='Add new area'
+            text={t('Edit.newArea')}
             onSelect={() => setAction('add')}
           />
           <DropdownSeparator />
           <DropdownItem
             icon={<PencilSquareIcon className='w-5 h-5' />}
-            text='Advanced Edit'
+            text={t('Editor.advancedEdit')}
             onSelect={() => { void router.push(`/crag/${props.uuid}`) }}
           />
           <DropdownSeparator />
-          <DropdownItem text='Cancel' />
+          <DropdownItem text={t('Common.cancel')} />
         </DropdownContent>
       </DropdownMenu>
 
       <MobileDialog modal open={action === 'edit'} onOpenChange={postCreateUpdateHandler}>
-        <DialogContent title='Edit area'>
+        <DialogContent title={t('Common.editArea')}>
           <EditAreaForm {...props} formRef={submitCountRef} />
         </DialogContent>
       </MobileDialog>
 
       <MobileDialog modal open={action === 'add'} onOpenChange={postCreateUpdateHandler}>
-        <DialogContent title='Add new child area'>
+        <DialogContent title={t('Editor.addChild')}>
           <AddChildAreaForm parentName={areaName} parentUuid={uuid} onSuccess={() => setShouldReloadPage(true)} />
         </DialogContent>
       </MobileDialog>
 
       <MobileDialog modal open={action === 'history'} onOpenChange={postCreateUpdateHandler}>
-        <DialogContent title='Change history'>
+        <DialogContent title={t('Editor.history')}>
           <RecentChangeHistory history={history} />
         </DialogContent>
       </MobileDialog>

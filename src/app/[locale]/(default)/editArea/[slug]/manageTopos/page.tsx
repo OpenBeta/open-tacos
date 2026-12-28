@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { Metadata } from 'next'
 import { DashboardPageProps, getPageDataForEdit } from '../general/page'
 import { TopoEditor } from './components/TopoEditor'
@@ -11,6 +12,7 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
+  const t = await getTranslations()
   try {
     const { slug } = await params
     const pageDataForEdit = await getPageDataForEdit(slug)
@@ -21,7 +23,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
     const { area: { areaName } } = pageDataForEdit
     const displayAreaName = decodeHtmlEntities(areaName)
     return {
-      title: `Manage topos in area ${displayAreaName}`
+      title: t('Edit.topoTitle', { name: displayAreaName })
     }
   } catch {
     return {}
@@ -29,6 +31,7 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
 }
 
 export default async function EditToposPage ({ params }: DashboardPageProps): Promise<any> {
+  const t = await getTranslations()
   const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
@@ -39,7 +42,7 @@ export default async function EditToposPage ({ params }: DashboardPageProps): Pr
 
   return (
     <PageContainer>
-      {area.metadata.leaf ? <TopoEditor area={area} /> : <div className='mx-auto bg-amber-100 border-amber-200 border-2 border-solid rounded text-lg mt-10 p-4'>Topo drawing is currently only avaible for areas with routes</div>}
+      {area.metadata.leaf ? <TopoEditor area={area} /> : <div className='mx-auto bg-amber-100 border-amber-200 border-2 border-solid rounded text-lg mt-10 p-4'>{t('Edit.needRoutes')}</div>}
     </PageContainer>
   )
 }
