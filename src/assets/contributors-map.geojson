@@ -90,6 +90,21 @@
           39.7243542
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "firstName": "Joseph",
+        "githubId": "jspataro99",
+        "favoriteCrag": "58994c28-e56a-5a34-a931-ba2324ea4a91"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.89105,
+          40.76078
+        ]
+      }
     }
   ]
 }
