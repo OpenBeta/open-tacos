@@ -1,4 +1,4 @@
-import { MouseEventHandler, useCallback } from 'react'
+import { MouseEventHandler, useCallback, type JSX } from 'react'
 import ContentLoader from 'react-content-loader'
 import { basename } from 'path'
 import Link from 'next/link'

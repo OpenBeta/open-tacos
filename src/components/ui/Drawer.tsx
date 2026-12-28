@@ -4,6 +4,8 @@ import { GradeScales, isVScale } from '@openbeta/sandbag'
 import GradeGraph from './Graphs/GradeGraphs'
 import { decodeHtmlEntities } from '../../js/utils'
 
+import type { JSX } from 'react'
+
 interface DrawerProps {
   areas: AreaType[]
   className?: string

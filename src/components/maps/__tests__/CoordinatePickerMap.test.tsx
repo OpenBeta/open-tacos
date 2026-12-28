@@ -5,6 +5,8 @@ import { CoordinatePickerMap } from '../CoordinatePickerMap'
 import { MAP_STYLES } from '../MapSelector'
 import { mapMockState, resetMapMockState } from '../../../tests/mapsMocks'
 
+import type { JSX } from 'react'
+
 const mockUseResponsive = jest.fn(() => ({ isMobile: false, isTablet: false, isDesktop: true }))
 
 jest.mock('react-map-gl/maplibre', () => jest.requireActual('../../../tests/mapsMocks').createMapMock())

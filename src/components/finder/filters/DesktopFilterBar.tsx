@@ -4,6 +4,8 @@ import BoulderRangeFilter from './BoulderRangeFilter'
 import DisciplineFilter from './DisciplineFilter'
 import Bar from '../../ui/Bar'
 
+import type { JSX } from 'react'
+
 export default function DesktopFilterBar (): JSX.Element {
   return (
     <Bar

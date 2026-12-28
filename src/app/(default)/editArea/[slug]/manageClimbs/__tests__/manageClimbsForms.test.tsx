@@ -10,6 +10,8 @@ import { GradeContexts } from '../../../../../../js/grades/Grade'
 import { defaultDisciplines } from '../../../../../../js/grades/util'
 import useUpdateClimbsCmd from '../../../../../../js/hooks/useUpdateClimbsCmd'
 
+import type { JSX } from 'react'
+
 jest.mock('../../../../../../js/graphql/Client', () => ({}))
 jest.mock('next-auth/react', () => ({
   useSession: jest.fn()
@@ -211,6 +213,57 @@ describe('manageClimbs form components', () => {
     expect(await screen.findByText('Please select at least one discipline')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Clear all' })).toBeDisabled()
     expect(screen.queryByText('Invalid grade')).not.toBeInTheDocument()
+  })
+
+  it('supports Norwegian and Saxon route grade scales', async () => {
+    const { unmount } = render(
+      <DisciplinesHarness
+        initial={{ disciplines: { ...defaultDisciplines(), sport: true } }}
+        gradeContext={GradeContexts.NWG}
+      />
+    )
+    expect(await screen.findByText(/Scale=NORWEGIAN SCALE/)).toBeInTheDocument()
+    const nwgInput = screen.getByRole('textbox')
+    fireEvent.change(nwgInput, { target: { value: '7-' } })
+    await waitFor(() => expect(screen.queryByText('Invalid grade')).not.toBeInTheDocument())
+    fireEvent.change(nwgInput, { target: { value: 'V3' } })
+    expect(await screen.findByText('Invalid grade')).toBeInTheDocument()
+    unmount()
+
+    render(
+      <DisciplinesHarness
+        initial={{ disciplines: { ...defaultDisciplines(), sport: true } }}
+        gradeContext={GradeContexts.SX}
+      />
+    )
+    expect(await screen.findByText(/Scale=SAXON SCALE/)).toBeInTheDocument()
+    const sxInput = screen.getByRole('textbox')
+    fireEvent.change(sxInput, { target: { value: '7a' } })
+    await waitFor(() => expect(screen.queryByText('Invalid grade')).not.toBeInTheDocument())
+  })
+
+  it('allows bouldering in partially mapped contexts and disables unsupported grades', async () => {
+    const { unmount } = render(
+      <DisciplinesHarness
+        initial={{ disciplines: { ...defaultDisciplines(), bouldering: true } }}
+        gradeContext={GradeContexts.UK}
+      />
+    )
+    expect(await screen.findByText(/Scale=FONTAINEBLEAU/)).toBeInTheDocument()
+    const boulderInput = screen.getByRole('textbox')
+    fireEvent.change(boulderInput, { target: { value: '6a' } })
+    await waitFor(() => expect(screen.queryByText('Invalid grade')).not.toBeInTheDocument())
+    unmount()
+
+    render(
+      <DisciplinesHarness
+        initial={{ disciplines: { ...defaultDisciplines(), trad: true } }}
+        gradeContext={GradeContexts.UK}
+      />
+    )
+    expect(await screen.findByText(/Scale=Unsupported/)).toBeInTheDocument()
+    expect(screen.getByText('Grades for trad are not available in UK yet.')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toBeDisabled()
   })
 
   it.each([

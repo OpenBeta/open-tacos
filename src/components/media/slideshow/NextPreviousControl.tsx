@@ -3,6 +3,8 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button, ButtonVariant } from '../../ui/BaseButton'
 
+import type { JSX } from 'react'
+
 interface NavBarProps {
   currentImageIndex: number
   onChange: (newIndex: number) => void

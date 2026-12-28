@@ -1,6 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, JSX } from 'react'
 import clx from 'classnames'
 import {
   DndContext,

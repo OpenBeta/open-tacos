@@ -1,5 +1,6 @@
 import Icon from '../Icon'
 import CragsNearBy from './CragsNearBy'
+import type { JSX } from 'react'
 interface PlaceTemplateType {
   placeName: string
   shortName: string

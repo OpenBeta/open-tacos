@@ -5,6 +5,8 @@ import DisciplineDistribution from '../../crag/disciplineDist'
 import MediumHistogram from '../../crag/mediumHistogram'
 import TinyHistogram from '../../crag/tinyHistogram'
 
+import type { JSX } from 'react'
+
 interface AggregateShape {
   byDiscipline: CountByDisciplineType
   byGradeBand: CountByGradeBandType

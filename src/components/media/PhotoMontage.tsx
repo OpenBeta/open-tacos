@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import clx from 'classnames'

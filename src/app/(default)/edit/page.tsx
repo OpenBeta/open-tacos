@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 1800
 
-export default async function Page (): Promise<ReactElement> {
+export default async function Page (): Promise<ReactElement<any>> {
   const history = await getChangeHistoryServerSide()
   return (
     <section className='max-w-lg mx-auto w-full'>

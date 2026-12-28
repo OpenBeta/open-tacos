@@ -99,12 +99,48 @@ The application is now available at http://localhost:3000
 
 Some parts of the code such as user profiles, page edit and photo upload require additional API keys.  Without them you'll see a bunch of errors in the log.  If you want to work on those tasks, email viet at openbeta.io for API keys.  See https://github.com/OpenBeta/open-tacos/issues/389 for more info.
 
-### Full stack dev
+### Full stack development
 
-By default, your local dev environment connects to our staging GraphQL API server.  To connect your environment to the Graph API server running locally:
-```
-yarn dev-local
-```
+By default, your local dev environment connects to our staging GraphQL API server (`https://stg-api.openbeta.io`). If you want to develop full-stack features or run both the frontend and backend locally:
+
+1. **Clone the backend repository and install dependencies**
+   Clone [openbeta-graphql](https://github.com/OpenBeta/openbeta-graphql) alongside this repository. The backend requires **Node 22** (see its `.nvmrc`), while the frontend requires **Node 24**.
+   ```bash
+   git clone git@github.com:OpenBeta/openbeta-graphql.git
+   cd openbeta-graphql
+   nvm use # Node 22
+   yarn install
+   ```
+
+2. **Start MongoDB**
+   The backend expects MongoDB with a replica set and the dev settings from its `docker-compose.yml`. From the `openbeta-graphql` directory, add `127.0.0.1 mongodb` to your `/etc/hosts` file (or the Windows hosts file) and start the compose stack:
+   ```bash
+   docker compose up -d
+   ```
+   This also starts a web-based Mongo admin console at `http://localhost:8081`.
+
+3. **Seed the local database**
+   Download the staging database snapshot (requires `mongorestore` from MongoDB Database Tools and `wget`):
+   ```bash
+   yarn seed-db
+   ```
+   This may take a few minutes because the snapshot is large.
+
+4. **Start the local GraphQL server**
+   ```bash
+   yarn serve-dev
+   ```
+   `serve-dev` starts the Apollo server at `http://localhost:4000/graphql` with local auth bypass enabled so you can test edits without setting up Auth0. Use `yarn serve` instead if you want real bearer-token auth.
+
+5. **Connect Open-Tacos to your local backend**
+   In this repository (`open-tacos`):
+   ```bash
+   yarn dev-local
+   ```
+   This points `NEXT_PUBLIC_API_SERVER` to `http://localhost:4000` and starts the Next.js dev server at `http://localhost:3000`.
+
+For backend troubleshooting and more details, see the [openbeta-graphql README](https://github.com/OpenBeta/openbeta-graphql#development).
+
 ### Typescript version warning
 You might get build errors or be prompted to downgrade your version of TypeScript. This is due to the linter ```ts-standard``` using an older version of TypeScript.  You can ignore the warning message.
 

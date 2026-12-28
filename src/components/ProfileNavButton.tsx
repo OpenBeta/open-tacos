@@ -8,6 +8,8 @@ import GitHubIcon from '@/assets/icons/github.inline.svg'
 import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
 import { DISCORD_INVITE_URL } from '@/js/constants'
 
+import type { JSX } from 'react'
+
 interface ProfileNavButtonProps {
   isMobile?: boolean
 }

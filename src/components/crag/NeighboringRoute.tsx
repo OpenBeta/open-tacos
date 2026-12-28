@@ -5,6 +5,8 @@ import Grade from '@/js/grades/Grade'
 import { AreaType, Climb } from '@/js/types'
 import { decodeHtmlEntities, getClimbPageFriendlyUrl, removeTypenameFromDisciplines } from '@/js/utils'
 
+import type { JSX } from 'react'
+
 interface NeighboringRoutesNavProps {
   climbs: Array<Climb | null>
   parentArea: AreaType

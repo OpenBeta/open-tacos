@@ -1,3 +1,4 @@
+import { getScale } from '@openbeta/sandbag'
 import { ClimbDisciplineRecord, GradeValuesType } from '../../types'
 import { EditableClimbType } from '../../../components/crag/cragSummary'
 import Grade, { GradeContexts, GradeHelper, gradeContextToGradeScales } from '../Grade'
@@ -94,6 +95,55 @@ describe('Grade', () => {
     expect(isValid?.('')).toBeUndefined()
     expect(isValid?.('V3')).toBeUndefined()
     expect(isValid?.('not-a-grade')).toBe('Invalid grade')
+  })
+
+  it('covers every grade context with valid sandbag scales', () => {
+    for (const context of Object.values(GradeContexts)) {
+      const scales = gradeContextToGradeScales[context]
+      expect(scales).toBeDefined()
+      for (const scaleId of Object.values(scales ?? {})) {
+        expect(scaleId).toBeDefined()
+        expect(getScale(scaleId)).toBeDefined()
+      }
+    }
+  })
+
+  it('formats and validates new and partial-context grades safely', () => {
+    const nwg = new Grade(
+      GradeContexts.NWG,
+      valuesFor(GradeContexts.NWG, 'sport', '7-'),
+      { sport: true },
+      false
+    )
+    expect(nwg.toString()).toBe('7-')
+    expect(nwg.routeScaleName).toBe('NORWEGIAN')
+
+    const sx = new Grade(
+      GradeContexts.SX,
+      valuesFor(GradeContexts.SX, 'sport', '7a'),
+      { sport: true },
+      false
+    )
+    expect(sx.toString()).toBe('7a')
+
+    const ukBoulder = new Grade(GradeContexts.UK, { font: '6a' }, { bouldering: true }, true)
+    expect(ukBoulder.toString()).toBe('6a')
+    expect(ukBoulder.boulderingScaleName).toBe('font')
+
+    const ukTrad = new Grade(GradeContexts.UK, {}, { trad: true }, false)
+    expect(ukTrad.toString()).toBeUndefined()
+
+    const unknownContext = new Grade('UNKNOWN' as GradeContexts, {}, { sport: true }, false)
+    expect(unknownContext.toString()).toBeUndefined()
+
+    const ukHelper = new GradeHelper(GradeContexts.UK, true)
+    expect(ukHelper.validate('6a', 'bouldering')).toBeUndefined()
+    expect(ukHelper.validate('6a', 'sport')).toBeUndefined()
+    expect(ukHelper.validate('6a', 'trad')).toBe('Invalid grade')
+
+    const unknownHelper = new GradeHelper('UNKNOWN' as GradeContexts, false)
+    expect(() => unknownHelper.validate('5.10a', 'sport')).not.toThrow()
+    expect(unknownHelper.validate('5.10a', 'sport')).toBe('Invalid grade')
   })
 
   it('validates sport/trad grades via discipline validation rules', () => {

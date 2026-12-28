@@ -1,6 +1,6 @@
 'use client'
 import { useSession } from 'next-auth/react'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, type JSX } from 'react'
 import { getTicksByUserAndClimb } from '../../js/graphql/api'
 import { TickType } from '../../js/types'
 import TickForm from './TickForm'

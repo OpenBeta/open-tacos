@@ -1,5 +1,7 @@
 import { SectionContainer } from '../../components/AreaAndClimb/EditAreaContainers'
 
+import type { JSX } from 'react'
+
 /**
  * Loading skeleton
  */

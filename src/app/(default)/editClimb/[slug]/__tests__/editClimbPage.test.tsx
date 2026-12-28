@@ -101,7 +101,7 @@ describe('editClimb page', () => {
     expect(climbPageDynamic).toBe('force-dynamic')
     expect(climbFetchCache).toBe('force-no-store')
 
-    const element = await ClimbEditPage({ params: { slug: validUuid } })
+    const element = await ClimbEditPage({ params: Promise.resolve({ slug: validUuid }) })
     render(element)
 
     expect(screen.getByText('Edit climb')).toBeInTheDocument()
@@ -124,26 +124,26 @@ describe('editClimb page', () => {
   })
 
   it('generates metadata for existing climbs and handles missing data', async () => {
-    await expect(generateMetadata({ params: { slug: validUuid } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ slug: validUuid }) })).resolves.toEqual({
       title: 'Editing climb Regular Northwest Face'
     })
     expect(mockedGetClimbByIdRSC).toHaveBeenCalledWith(validUuid, 'cache-first')
 
     mockedNotFound.mockImplementationOnce(() => undefined as never)
     mockedGetClimbByIdRSC.mockResolvedValueOnce(null)
-    await expect(generateMetadata({ params: { slug: validUuid } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: validUuid }) })).resolves.toEqual({})
   })
 
   it('validates page slugs and calls notFound for invalid or missing climbs', async () => {
     mockedGetClimbByIdRSC.mockClear()
-    await expect(ClimbEditPage({ params: { slug: 'not-a-uuid' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(ClimbEditPage({ params: Promise.resolve({ slug: 'not-a-uuid' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(mockedGetClimbByIdRSC).not.toHaveBeenCalled()
 
-    await expect(ClimbEditPage({ params: { slug: null as any } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(ClimbEditPage({ params: Promise.resolve({ slug: null as any }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(mockedGetClimbByIdRSC).not.toHaveBeenCalled()
 
     mockedGetClimbByIdRSC.mockResolvedValueOnce(null)
-    await expect(ClimbEditPage({ params: { slug: validUuid } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(ClimbEditPage({ params: Promise.resolve({ slug: validUuid }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(mockedNotFound).toHaveBeenCalledTimes(3)
   })
 
@@ -151,7 +151,7 @@ describe('editClimb page', () => {
     mockedGetClimbByIdRSC.mockResolvedValueOnce(
       makeClimb({ content: undefined })
     )
-    const element = await ClimbEditPage({ params: { slug: validUuid } })
+    const element = await ClimbEditPage({ params: Promise.resolve({ slug: validUuid }) })
     render(element)
     expect(screen.getByTestId('climb-description-form')).not.toHaveAttribute('data-value')
     expect(screen.getByTestId('climb-location-form')).not.toHaveAttribute('data-value')

@@ -1,5 +1,5 @@
 'use client'
-import { MouseEventHandler, useState, useEffect } from 'react'
+import { MouseEventHandler, useState, useEffect, type JSX } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { UserCircle } from '@phosphor-icons/react/dist/ssr'

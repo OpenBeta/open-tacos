@@ -1,6 +1,8 @@
 import clx from 'classnames'
 import { useFormContext } from 'react-hook-form'
 
+import type { JSX } from 'react'
+
 export interface FormSaveActionProps {
   editMode: boolean
   cache: any

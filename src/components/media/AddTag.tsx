@@ -4,6 +4,8 @@ import ClimbSearchForTagging from '../search/ClimbSearchForTagging'
 import { EntityType, MediaWithTags, TagTargetType, TypesenseAreaType, TypesenseDocumentType } from '../../js/types'
 import { AddEntityTagProps } from '../../js/graphql/gql/tags'
 
+import type { JSX } from 'react'
+
 interface ImageTaggerProps {
   mediaWithTags: MediaWithTags
   label?: JSX.Element
