@@ -2,6 +2,8 @@ import * as React from 'react'
 import { AreaType } from '../../js/types'
 import SubAreaItem from './subAreaItem'
 
+import type { JSX } from 'react'
+
 interface AreaListProps {
   subAreas: AreaType[]
   onFocus: (id: string | null) => void

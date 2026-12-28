@@ -61,21 +61,24 @@ describe('manageClimbs page', () => {
     expect(manageClimbsFetchCache).toBe('force-no-store')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: { areaName: 'Yosemite' } })
-    await expect(generateMetadata({ params: { slug: 'slug-1' } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-1' }) })).resolves.toEqual({
       title: 'Manage climbs in area Yosemite'
     })
-    expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1', 'cache-first')
+    expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
-    await expect(generateMetadata({ params: { slug: 'slug-2' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-2' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
-    await expect(generateMetadata({ params: { slug: 'slug-3' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-3' }) })).resolves.toEqual({})
+
+    mockedGetPageDataForEdit.mockRejectedValueOnce(new Error('API timeout'))
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-4' }) })).resolves.toEqual({})
   })
 
   it('renders sort, climb list and add climb sections for leaf areas', async () => {
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: makeArea() })
-    const element = await AddClimbsPage({ params: { slug: 'area-1' } })
+    const element = await AddClimbsPage({ params: Promise.resolve({ slug: 'area-1' }) })
     const { container } = render(element)
 
     expect(container.querySelector('#leftToRight')).toBeInTheDocument()
@@ -106,7 +109,7 @@ describe('manageClimbs page', () => {
         climbs: []
       })
     })
-    const boulderElement = await AddClimbsPage({ params: { slug: 'boulder-1' } })
+    const boulderElement = await AddClimbsPage({ params: Promise.resolve({ slug: 'boulder-1' }) })
     const { unmount } = render(boulderElement)
     expect(screen.getByTestId('sort-climbs-form')).toHaveAttribute('data-can-sort', 'true')
     expect(screen.getByTestId('add-climbs-form')).toHaveAttribute('data-can-add', 'true')
@@ -119,7 +122,7 @@ describe('manageClimbs page', () => {
         climbs: [{ id: 'c1' }]
       })
     })
-    const nonLeafElement = await AddClimbsPage({ params: { slug: 'area-2' } })
+    const nonLeafElement = await AddClimbsPage({ params: Promise.resolve({ slug: 'area-2' }) })
     render(nonLeafElement)
     expect(screen.getByTestId('sort-climbs-form')).toHaveAttribute('data-can-sort', 'false')
     expect(screen.getByTestId('add-climbs-form')).toHaveAttribute('data-can-add', 'false')
@@ -127,9 +130,9 @@ describe('manageClimbs page', () => {
 
   it('returns an empty element when page data or area is missing', async () => {
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
-    await expect(AddClimbsPage({ params: { slug: 'missing' } })).resolves.toEqual({})
+    await expect(AddClimbsPage({ params: Promise.resolve({ slug: 'missing' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
-    await expect(AddClimbsPage({ params: { slug: 'missing-area' } })).resolves.toEqual({})
+    await expect(AddClimbsPage({ params: Promise.resolve({ slug: 'missing-area' }) })).resolves.toEqual({})
   })
 })

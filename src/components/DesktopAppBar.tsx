@@ -10,6 +10,9 @@ import { ButtonVariant } from './ui/BaseButton'
 import ProfileNavButton from './ProfileNavButton'
 import LogoWithText from '../assets/brand/openbeta-logo-with-text.svg'
 import GitHubStars from './GitHubStars'
+import { DISCORD_INVITE_URL } from '../js/constants'
+
+import type { JSX } from 'react'
 
 interface DesktopAppBarProps {
   showFilterBar?: boolean
@@ -52,7 +55,7 @@ const navListDefault: JSX.Element[] = [
     variant: ButtonVariant.SOLID_PRIMARY
   },
   {
-    route: 'https://discord.gg/ptpnWWNkJx',
+    route: DISCORD_INVITE_URL,
     title: 'Discord',
     variant: ButtonVariant.OUTLINED_SECONDARY
   },

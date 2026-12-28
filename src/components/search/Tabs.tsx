@@ -1,5 +1,7 @@
 import { Tab } from '@headlessui/react'
 
+import type { JSX } from 'react'
+
 interface TabsProps {
   labels: string[]
   panelCompList: JSX.Element[]

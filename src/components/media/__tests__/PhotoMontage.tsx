@@ -28,26 +28,26 @@ describe('PhotoMontage tests', () => {
   })
 
   test('PhotoMontage can render 1 photo', async () => {
-    render(<PhotoMontage photoList={mediaList.slice(0, 1)} />)
-    const elements: HTMLImageElement[] = await screen.findAllByRole('img')
+    const { container } = render(<PhotoMontage photoList={mediaList.slice(0, 1)} />)
+    const elements = container.querySelectorAll<HTMLImageElement>('img')
     expect(elements.length).toBe(1)
     expect(elements[0].src).toMatch(encodeURIComponent(mediaList[0].mediaUrl))
   })
 
   test('PhotoMontage always renders 2 photos when provided with a list of 2 to 4', async () => {
-    render(<PhotoMontage photoList={mediaList.slice(0, 3)} />)
-    const elements: HTMLImageElement[] = await screen.findAllByRole('img')
+    const { container } = render(<PhotoMontage photoList={mediaList.slice(0, 3)} />)
+    const elements = container.querySelectorAll<HTMLImageElement>('img')
     expect(elements.length).toBe(2) // should be 2
   })
 
   test('PhotoMontage always renders 5 photos when provided with a list > 5', async () => {
-    render(<PhotoMontage photoList={mediaList} />)
-    const elements: HTMLImageElement[] = await screen.findAllByRole('img')
+    const { container } = render(<PhotoMontage photoList={mediaList} />)
+    const elements = container.querySelectorAll<HTMLImageElement>('img')
     expect(elements.length).toBe(5) // should be 5
   })
 
   test('PhotoMontage shows totalPhotos when given a truncated preview', async () => {
-    render(
+    const { container } = render(
       <PhotoMontage
         photoList={mediaList.slice(0, 5)}
         totalPhotos={3261}
@@ -55,7 +55,7 @@ describe('PhotoMontage tests', () => {
         entityType='area'
       />
     )
-    const elements: HTMLImageElement[] = await screen.findAllByRole('img')
+    const elements = container.querySelectorAll<HTMLImageElement>('img')
     expect(elements.length).toBe(5)
     const galleryLink = screen.getByRole('link', { name: /See 3261 photos in gallery/ })
     expect(galleryLink).toHaveAttribute('href', '/gallery/area-1?type=area')

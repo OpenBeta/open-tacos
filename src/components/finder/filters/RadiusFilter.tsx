@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, type JSX } from 'react'
 import { AdjustmentsHorizontalIcon } from '@heroicons/react/24/outline'
 import { actions, cragFiltersStore } from '../../../js/stores'
 import { RadiusRangeSlider, radiusRangeToString, prettifyLabel } from '../../ui/RadiusRangeSlider'

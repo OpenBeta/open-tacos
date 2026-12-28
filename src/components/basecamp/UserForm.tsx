@@ -8,7 +8,7 @@ import useSWR from 'swr'
 import { UserInfoResponse } from 'auth0'
 import { UserRole } from '../../js/types'
 import MultiSelect from '../ui/form/MultiSelect'
-import { useEffect } from 'react'
+import { useEffect, type JSX } from 'react'
 
 interface UserFormProps {
   user: UserProfile

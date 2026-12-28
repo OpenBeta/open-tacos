@@ -10,19 +10,25 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug, 'cache-first')
-  if (pageDataForEdit == null || pageDataForEdit.area == null) {
-    return {}
-  }
+  try {
+    const { slug } = await params
+    const pageDataForEdit = await getPageDataForEdit(slug)
+    if (pageDataForEdit == null || pageDataForEdit.area == null) {
+      return {}
+    }
 
-  const { area: { areaName } } = pageDataForEdit
-  const displayAreaName = decodeHtmlEntities(areaName)
-  return {
-    title: `Manage child areas in ${displayAreaName}`
+    const { area: { areaName } } = pageDataForEdit
+    const displayAreaName = decodeHtmlEntities(areaName)
+    return {
+      title: `Manage child areas in ${displayAreaName}`
+    }
+  } catch {
+    return {}
   }
 }
 
-export default async function AddClimbsPage ({ params: { slug } }: DashboardPageProps): Promise<any> {
+export default async function AddClimbsPage ({ params }: DashboardPageProps): Promise<any> {
+  const { slug } = await params
   const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
     return {}

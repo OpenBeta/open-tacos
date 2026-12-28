@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import ''
 
 import { render } from '@testing-library/react'

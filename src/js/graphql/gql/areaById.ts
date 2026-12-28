@@ -128,6 +128,19 @@ export const QUERY_AREA_BY_ID = gql`
  * Area query for the area page: fetch only 5 preview photos plus the total count
  * instead of every photo in the area subtree.
  */
+/**
+ * Area query for the edit dashboard: same editable area fields as the full
+ * area query, without the full media payload.
+ */
+export const QUERY_AREA_EDIT = gql`
+  ${FRAGMENT_AREA_FIELDS}
+  query ($uuid: ID) {
+    area(uuid: $uuid) {
+      ...AreaFields
+    }
+  }
+`
+
 export const QUERY_AREA_PAGE_BY_ID = gql`
   ${FRAGMENT_MEDIA_WITH_TAGS}
   ${FRAGMENT_AREA_FIELDS}

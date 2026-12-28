@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, type JSX } from 'react'
 import { useQuery } from '@apollo/client'
 import { formatDistanceToNow } from 'date-fns'
 import { useSession, signIn } from 'next-auth/react'

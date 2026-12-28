@@ -167,6 +167,7 @@ describe('user tick surfaces', () => {
     expect(Array.from(attemptSelect().options).map(o => o.value)).toEqual(expect.arrayContaining(['Onsight', 'Repeat']))
     fireEvent.change(styleSelect, { target: { value: 'Boulder' } })
     expect(Array.from(attemptSelect().options).map(o => o.value)).toEqual(expect.arrayContaining(['Flash', 'Send', 'Attempt']))
+    expect(attemptSelect().value).toBe('Send')
     fireEvent.change(styleSelect, { target: { value: 'TR' } })
     expect(Array.from(attemptSelect().options).map(o => o.value)).toEqual(expect.arrayContaining(['Send', 'Attempt']))
     fireEvent.change(styleSelect, { target: { value: 'Aid' } })
@@ -234,6 +235,43 @@ describe('user tick surfaces', () => {
       expect(setTicks).toHaveBeenCalledWith([existing, { _id: 'new-tick', name: 'Route' }])
     })
     expect(screen.getByLabelText('Notes')).toHaveValue('')
+  })
+
+  it('defaults boulder ticks to Send and keeps Send after submitting/resetting', async () => {
+    const setOpen = jest.fn()
+    const setTicks = jest.fn()
+    const isTicked = jest.fn()
+    render(
+      <TickForm
+        open
+        setOpen={setOpen}
+        setTicks={setTicks}
+        ticks={[]}
+        isTicked={isTicked}
+        climbId='climb-1'
+        name='Boulder Problem'
+        grade='V4'
+        climbType={{ bouldering: true }}
+      />
+    )
+
+    const attemptSelect = (): HTMLSelectElement => screen.getByLabelText<HTMLSelectElement>('Attempt Type')
+    expect(attemptSelect().value).toBe('Send')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit Tick' }))
+    await waitFor(() => {
+      expect(mockMutationFns.addTick).toHaveBeenCalledWith({
+        variables: {
+          input: expect.objectContaining({
+            name: 'Boulder Problem',
+            style: 'Boulder',
+            attemptType: 'Send'
+          })
+        }
+      })
+    })
+    await waitFor(() => expect(setOpen).toHaveBeenCalledWith(false))
+    expect(attemptSelect().value).toBe('Send')
   })
 
   it('validates invalid ticks and displays duplicate and generic errors', async () => {
@@ -422,7 +460,7 @@ describe('user tick surfaces', () => {
 
   it('renders ticks page with metadata and notFound handling', async () => {
     expect(ticksRevalidate).toBe(10)
-    await expect(generateMetadata({ params: { username: 'alice' } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ username: 'alice' }) })).resolves.toEqual({
       title: "alice's Ticks - OpenBeta",
       description: "View alice's climbing logbook and tick list"
     })
@@ -440,7 +478,7 @@ describe('user tick surfaces', () => {
 
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
     mockedGetTicksByUser.mockRejectedValueOnce(new Error('network'))
-    await expect(UserTicksPage({ params: { username: 'broken' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(UserTicksPage({ params: Promise.resolve({ username: 'broken' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(errorSpy).toHaveBeenCalledWith('Error fetching ticks:', expect.any(Error))
     errorSpy.mockRestore()
   })

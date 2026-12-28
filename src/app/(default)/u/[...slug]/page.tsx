@@ -1,10 +1,11 @@
-import dynamic from 'next/dynamic'
 import { notFound, redirect } from 'next/navigation'
 
 import PublicProfile from '@/components/users/PublicProfile'
-import type { UserGalleryProps } from '../../components/media/UserGallery'
+import DynamicComponent from '../../components/media/UserGalleryClient'
 import useUserProfileCmd from '@/js/hooks/useUserProfileCmd'
 import { UserPublicPage } from '@/js/types/User'
+
+import type { JSX } from 'react'
 
 async function getUserPublicPage (uid: string): Promise<UserPublicPage> {
   const { getUserPublicPage } = useUserProfileCmd({ accessToken: '' })
@@ -20,15 +21,16 @@ export async function generateStaticParams (): Promise<Array<{ slug: string[] }>
   }))
 }
 
-export default async function UserHomePage ({ params }: { params: { slug: string[] } }): Promise<JSX.Element> {
-  const uid = params.slug?.[0] ?? null
-  const postId = params.slug?.[1] ?? null
+export default async function UserHomePage ({ params }: { params: Promise<{ slug: string[] }> }): Promise<JSX.Element> {
+  const resolvedParams = await params
+  const uid = resolvedParams.slug?.[0] ?? null
+  const postId = resolvedParams.slug?.[1] ?? null
 
   if (uid == null) {
     notFound()
   }
 
-  if (postId != null && params.slug?.[2] !== 'gallery') {
+  if (postId != null && resolvedParams.slug?.[2] !== 'gallery') {
     redirect(`/p/${uid}/${postId}`)
   }
 
@@ -51,8 +53,3 @@ export default async function UserHomePage ({ params }: { params: { slug: string
     </>
   )
 }
-
-const DynamicComponent = dynamic<UserGalleryProps>(
-  async () => await import('../../components/media/UserGallery').then((module) => module.default),
-  { ssr: false }
-)

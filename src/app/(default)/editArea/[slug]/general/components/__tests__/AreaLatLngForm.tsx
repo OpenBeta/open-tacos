@@ -13,7 +13,7 @@ jest.mock('../../../../../../../components/maps/CoordinatePickerMap.tsx', () => 
   CoordinatePickerMap: () => <div data-testid='coordinate-picker-map' />
 }))
 
-const renderWithForm = (component: React.ReactElement): RenderResult => {
+const renderWithForm = (component: React.ReactElement<any>): RenderResult => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const methods = useForm()
     return <FormProvider {...methods}>{children}</FormProvider>

@@ -4,6 +4,8 @@ import { TextOnlyCrumbs } from '../../ui/BreadCrumbs'
 import { TypesenseDocumentType, TypesenseAreaType } from '../../../js/types'
 import { decodeHtmlEntities } from '@/js/utils'
 
+import type { JSX } from 'react'
+
 interface ItemProps {
   item: TypesenseDocumentType
 }

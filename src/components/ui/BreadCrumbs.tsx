@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Link from 'next/link'
 import clx from 'classnames'
 

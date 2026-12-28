@@ -1,13 +1,13 @@
 import { Dialog } from '@headlessui/react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
-import { ReactElement } from 'react'
+import { ReactElement, type JSX } from 'react'
 
 import { Button, ButtonVariant } from '../../ui/BaseButton'
 
 interface DesktopModalProps {
   isOpen: boolean
   mediaContainer: JSX.Element | null
-  rhsContainer: ReactElement
+  rhsContainer: ReactElement<any>
   controlContainer?: JSX.Element | null
   onClose?: () => void
 }

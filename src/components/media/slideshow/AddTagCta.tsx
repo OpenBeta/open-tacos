@@ -5,6 +5,8 @@ import { WithPermission } from '../../../js/types/User'
 import { Button, ButtonVariant } from '../../ui/BaseButton'
 import useMyProfileUrl from '../../../js/hooks/useMyProfileUrl'
 
+import type { JSX } from 'react'
+
 interface AddTagCtaProps {
   auth: WithPermission
   tagCount: number

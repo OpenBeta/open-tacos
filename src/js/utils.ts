@@ -5,7 +5,7 @@ import { formatDistanceToNowStrict, differenceInYears, format } from 'date-fns'
 
 import { ClimbTypeToColor } from './constants'
 import { AreaType, ClimbType, ClimbDisciplineRecord, ClimbDiscipline, MediaWithTags, MediaConnection, AreaMetadataType } from './types'
-import { PageWithCatchAllUuidProps } from './types/pages'
+import { PageSlugType } from './types/pages'
 
 /**
  * Given a path or parent id and the type of the page generate the GitHub URL
@@ -139,7 +139,7 @@ export const decodeHtmlEntities = (value: string | null | undefined): string => 
  * @param {String} s
  */
 export const sanitizeName = (s: string): string =>
-  decodeHtmlEntities(s).replace(/^(\(.{1,3}\) *)|((\d?[1-9]|[1-9]0)[:])|[a-zA-Z]{1,2}\./, '')
+  decodeHtmlEntities(s).replace(/^(?:(?:\(.{1,3}\)\s*)|(?:(?:\d?[1-9]|[1-9]0):\s*)|(?:[a-z]{1,2}\.\s+)|(?:[A-Z]\.(?![A-Za-z]\.)\s*))/, '')
 
 export const getSlug = (areaID: string, isLeaf: boolean, childAreasCount: number = -1): string => {
   const type = isLeaf || childAreasCount === 0 ? 'crag' : 'areas'
@@ -381,7 +381,7 @@ export const areaLeftRightIndexComparator = (a: SortableAreaType, b: SortableAre
 /**
  * Extract and validate uuid as the first param in a catch-all route
  */
-export const parseUuidAsFirstParam = ({ params }: PageWithCatchAllUuidProps): string => {
+export const parseUuidAsFirstParam = ({ params }: { params: PageSlugType }): string => {
   if (params.slug == null || params.slug?.length === 0) {
     notFound()
   }

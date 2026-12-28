@@ -6,6 +6,9 @@ import { UserCircleIcon, HandHeartIcon, ChatCircleDotsIcon, GearIcon, ChartBarIc
 import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownItem, DropdownSeparator } from '@/components/ui/DropdownMenu'
 import GitHubIcon from '@/assets/icons/github.inline.svg'
 import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
+import { DISCORD_INVITE_URL } from '@/js/constants'
+
+import type { JSX } from 'react'
 
 interface ProfileNavButtonProps {
   isMobile?: boolean
@@ -100,7 +103,7 @@ export default function AuthenticatedProfileNavButton ({ isMobile = true }: Prof
             <DropdownItem
               icon={<ChatCircleDotsIcon className='w-4 h-4' />}
               text='Discord community'
-              onSelect={() => { void router.push('https://discord.gg/ptpnWWNkJx') }}
+              onSelect={() => { void router.push(DISCORD_INVITE_URL) }}
             />
           </DropdownContent>
         </DropdownMenu>
