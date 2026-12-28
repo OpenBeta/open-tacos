@@ -13,8 +13,6 @@ import { PageContainer, SectionContainer } from '../../components/AreaAndClimb/E
 import { SidebarNav } from './components/SidebarNav'
 import { ClimbNameForm } from './components/ClimbNameForm'
 import { ClimbDescriptionForm } from './components/ClimbDescriptionForm'
-import { ClimbLocationForm } from './components/ClimbLocationForm'
-import { ClimbProtectionForm } from './components/ClimbProtectionForm'
 
 // Opt out of caching for all data requests in the route segment
 export const dynamic = 'force-dynamic'
@@ -80,14 +78,6 @@ export default async function ClimbEditPage ({ params }: DashboardPageProps): Pr
 
               <SectionContainer id='description'>
                 <ClimbDescriptionForm initialValue={content?.description} uuid={id} parentId={parent.uuid} />
-              </SectionContainer>
-
-              <SectionContainer id='location'>
-                <ClimbLocationForm initialValue={content?.location} uuid={id} parentId={parent.uuid} />
-              </SectionContainer>
-
-              <SectionContainer id='protection'>
-                <ClimbProtectionForm initialValue={content?.protection} uuid={id} parentId={parent.uuid} />
               </SectionContainer>
             </PageContainer>
           </main>

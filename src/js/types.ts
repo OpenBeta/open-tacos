@@ -66,8 +66,6 @@ export interface Climb {
   safety: SafetyType
   content: {
     description: string
-    location: string
-    protection: string
   }
   ancestors: string[]
   pathTokens: string[]

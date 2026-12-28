@@ -141,8 +141,8 @@ jest.mock('../climb/[[...slug]]/components/SiblingClimbs', () => ({
   SiblingClimbs: ({ climbId }: any) => <div data-testid='sibling-climbs' data-climb={climbId} />
 }))
 jest.mock('../climb/[[...slug]]/components/ContentBlock', () => ({
-  ContentBlock: ({ content }: { content: { description: string, location?: string, protection?: string } }) => (
-    <div data-testid='content-block'>{`${content.description}|${content.location ?? ''}|${content.protection ?? ''}`}</div>
+  ContentBlock: ({ content }: { content: { description: string } }) => (
+    <div data-testid='content-block'>{content.description}</div>
   )
 }))
 jest.mock('../gallery/components/GalleryModalOpener', () => ({
@@ -263,7 +263,7 @@ function makeClimb (overrides: any = {}): any {
     metadata: { leftRightIndex: 1 },
     ancestors: ['USA', 'California'],
     pathTokens: ['USA', 'California', 'Yosemite'],
-    content: { description: 'Classic line', location: 'East face', protection: 'Gear' },
+    content: { description: 'Classic line' },
     parent,
     media: [makeMedia('cm1')],
     authorMetadata: { createdAt: 1700000000000, updatedAt: null, createdByUser: 'alice', updatedByUser: null },
@@ -441,7 +441,7 @@ describe('area and climb content pages', () => {
     expect(screen.getByTestId('type-chips')).toBeInTheDocument()
     expect(screen.getByTestId('tick-button')).toHaveAttribute('data-climb-id', climbUuid)
     expect(screen.getByTestId('tick-button')).toHaveAttribute('data-grade', '5.12a')
-    expect(screen.getByTestId('content-block')).toHaveTextContent('Classic line|East face|Gear')
+    expect(screen.getByTestId('content-block')).toHaveTextContent('Classic line')
     expect(screen.getByTestId('sibling-climbs')).toHaveAttribute('data-climb', climbUuid)
     expect(screen.getByTestId('photo-montage')).toBeInTheDocument()
     expect(container.querySelectorAll('[data-testid="area-map"]')).toHaveLength(2)
