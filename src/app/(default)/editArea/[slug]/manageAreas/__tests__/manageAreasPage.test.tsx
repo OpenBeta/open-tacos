@@ -32,19 +32,19 @@ describe('manageAreas page', () => {
     expect(manageAreasFetchCache).toBe('force-no-store')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: { areaName: 'Yosemite' } })
-    await expect(generateMetadata({ params: { slug: 'slug-1' } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-1' }) })).resolves.toEqual({
       title: 'Manage child areas in Yosemite'
     })
     expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
-    await expect(generateMetadata({ params: { slug: 'slug-2' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-2' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
-    await expect(generateMetadata({ params: { slug: 'slug-3' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-3' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockRejectedValueOnce(new Error('API timeout'))
-    await expect(generateMetadata({ params: { slug: 'slug-4' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-4' }) })).resolves.toEqual({})
   })
 
   it('renders sort areas form for non-leaf and leaf areas', async () => {
@@ -55,7 +55,7 @@ describe('manageAreas page', () => {
         children: [{ uuid: 'child-1' }, { uuid: 'child-2' }]
       }
     })
-    const element = await ManageAreasPage({ params: { slug: 'area-1' } })
+    const element = await ManageAreasPage({ params: Promise.resolve({ slug: 'area-1' }) })
     const { container, unmount } = render(element)
     expect(container.querySelector('#sortChildAreas')).toBeInTheDocument()
     expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('area-1')
@@ -72,7 +72,7 @@ describe('manageAreas page', () => {
         children: []
       }
     })
-    const leafElement = await ManageAreasPage({ params: { slug: 'leaf-1' } })
+    const leafElement = await ManageAreasPage({ params: Promise.resolve({ slug: 'leaf-1' }) })
     render(leafElement)
     expect(screen.getByTestId('sort-areas-form')).toHaveAttribute('data-parent-id', 'leaf-1')
     expect(screen.getByTestId('sort-areas-form')).toHaveAttribute('data-can-edit', 'false')
@@ -80,9 +80,9 @@ describe('manageAreas page', () => {
 
   it('returns an empty element when page data or area is missing', async () => {
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
-    await expect(ManageAreasPage({ params: { slug: 'missing' } })).resolves.toEqual({})
+    await expect(ManageAreasPage({ params: Promise.resolve({ slug: 'missing' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
-    await expect(ManageAreasPage({ params: { slug: 'missing' } })).resolves.toEqual({})
+    await expect(ManageAreasPage({ params: Promise.resolve({ slug: 'missing' }) })).resolves.toEqual({})
   })
 })

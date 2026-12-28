@@ -113,7 +113,7 @@ describe('edit area route shell and pages', () => {
     mockedGetAreaForEdit.mockResolvedValueOnce({ area })
     const element = await EditAreaDashboardLayout({
       children: <div data-testid='child-page'>Child</div>,
-      params: { slug: validUuid }
+      params: Promise.resolve({ slug: validUuid })
     })
     render(element)
 
@@ -146,7 +146,7 @@ describe('edit area route shell and pages', () => {
     mockedGetAreaForEdit.mockResolvedValueOnce({ area })
     const element = await EditAreaDashboardLayout({
       children: <div data-testid='child-page'>Child</div>,
-      params: { slug: validUuid }
+      params: Promise.resolve({ slug: validUuid })
     })
     render(element)
 
@@ -163,7 +163,7 @@ describe('edit area route shell and pages', () => {
     mockedNotFound.mockImplementationOnce(() => undefined as never)
     const element = await EditAreaDashboardLayout({
       children: <div />,
-      params: { slug: validUuid }
+      params: Promise.resolve({ slug: validUuid })
     })
     const { container } = render(element)
     expect(container.firstChild).toBeEmptyDOMElement()
@@ -171,10 +171,10 @@ describe('edit area route shell and pages', () => {
 
   it('serves area edit index redirects and notFound', async () => {
     expect(indexPageDynamic).toBe('force-dynamic')
-    await EditAreaIndexPage({ params: { slug: 'slug-1' } })
+    await EditAreaIndexPage({ params: Promise.resolve({ slug: 'slug-1' }) })
     expect(mockedRedirect).toHaveBeenCalledWith('/editArea/slug-1/general')
 
-    await expect(EditAreaIndexPage({ params: { slug: null as any } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(EditAreaIndexPage({ params: Promise.resolve({ slug: null as any }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(mockedNotFound).toHaveBeenCalled()
   })
 
@@ -241,7 +241,7 @@ describe('edit area route shell and pages', () => {
     const area = makeArea({ climbs: [{ id: 'c1' }] })
     mockedGetAreaForEdit.mockResolvedValueOnce({ area })
 
-    const element = await AreaEditPage({ params: { slug: validUuid } })
+    const element = await AreaEditPage({ params: Promise.resolve({ slug: validUuid }) })
     render(element)
 
     expect(screen.getByTestId('area-name-form')).toHaveAttribute('data-uuid', validUuid)
@@ -267,7 +267,7 @@ describe('edit area route shell and pages', () => {
     })
     mockedGetAreaForEdit.mockResolvedValueOnce({ area })
 
-    const element = await AreaEditPage({ params: { slug: validUuid } })
+    const element = await AreaEditPage({ params: Promise.resolve({ slug: validUuid }) })
     render(element)
 
     expect(screen.queryByTestId('area-location-form')).not.toBeInTheDocument()
@@ -280,18 +280,18 @@ describe('edit area route shell and pages', () => {
   })
 
   it('generates edit page metadata and validates page slugs', async () => {
-    await expect(generateMetadata({ params: { slug: validUuid } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ slug: validUuid }) })).resolves.toEqual({
       title: 'Editing area Yosemite Valley'
     })
     expect(mockedGetAreaForEdit).toHaveBeenCalledWith(validUuid)
 
     mockedNotFound.mockImplementationOnce(() => undefined as never)
     mockedGetAreaForEdit.mockResolvedValueOnce(null)
-    await expect(generateMetadata({ params: { slug: validUuid } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: validUuid }) })).resolves.toEqual({})
 
     mockedNotFound.mockImplementationOnce(() => undefined as never)
     mockedGetAreaForEdit.mockResolvedValueOnce({ area: null })
-    await expect(generateMetadata({ params: { slug: validUuid } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: validUuid }) })).resolves.toEqual({})
 
     await expect(getPageDataForEdit('not-a-uuid')).rejects.toThrow('NEXT_NOT_FOUND')
     await expect(getPageDataForEdit(null as any)).rejects.toThrow('NEXT_NOT_FOUND')
@@ -304,7 +304,7 @@ describe('edit area route shell and pages', () => {
     await expect(getPageDataForEdit(validUuid)).rejects.toThrow('NEXT_NOT_FOUND')
 
     mockedGetAreaForEdit.mockRejectedValueOnce(new Error('API timeout'))
-    await expect(generateMetadata({ params: { slug: validUuid } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: validUuid }) })).resolves.toEqual({})
 
     mockedGetAreaForEdit.mockRejectedValueOnce(new Error('API timeout'))
     await expect(getPageDataForEdit(validUuid)).rejects.toThrow('API timeout')

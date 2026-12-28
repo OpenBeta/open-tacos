@@ -252,24 +252,24 @@ describe('manageTopos page', () => {
     expect(fetchCache).toBe('force-no-store')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: { areaName: 'Yosemite' } })
-    await expect(generateMetadata({ params: { slug: 'slug-1' } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-1' }) })).resolves.toEqual({
       title: 'Manage topos in area Yosemite'
     })
     expect(mockedGetPageDataForEdit).toHaveBeenCalledWith('slug-1')
 
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
-    await expect(generateMetadata({ params: { slug: 'slug-2' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-2' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
-    await expect(generateMetadata({ params: { slug: 'slug-3' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-3' }) })).resolves.toEqual({})
 
     mockedGetPageDataForEdit.mockRejectedValueOnce(new Error('API timeout'))
-    await expect(generateMetadata({ params: { slug: 'slug-4' } })).resolves.toEqual({})
+    await expect(generateMetadata({ params: Promise.resolve({ slug: 'slug-4' }) })).resolves.toEqual({})
   })
 
   it('renders topo editor for leaf areas and a notice for non-leaf areas', async () => {
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area })
-    const element = await EditToposPage({ params: { slug: 'slug-1' } })
+    const element = await EditToposPage({ params: Promise.resolve({ slug: 'slug-1' }) })
     const { unmount } = render(element)
     expect(screen.getByTestId('topo-canvas')).toBeInTheDocument()
     expect(screen.getByText('Topo Images')).toBeInTheDocument()
@@ -278,18 +278,18 @@ describe('manageTopos page', () => {
     mockedGetPageDataForEdit.mockResolvedValueOnce({
       area: { ...area, metadata: { leaf: false } }
     })
-    const nonLeafElement = await EditToposPage({ params: { slug: 'slug-2' } })
+    const nonLeafElement = await EditToposPage({ params: Promise.resolve({ slug: 'slug-2' }) })
     render(nonLeafElement)
     expect(screen.getByText(/Topo drawing is currently only avaible for areas with routes/)).toBeInTheDocument()
   })
 
   it('calls notFound when page data or area is missing', async () => {
     mockedGetPageDataForEdit.mockResolvedValueOnce(null)
-    await expect(EditToposPage({ params: { slug: 'slug-1' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(EditToposPage({ params: Promise.resolve({ slug: 'slug-1' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(mockedNotFound).toHaveBeenCalledTimes(1)
 
     mockedGetPageDataForEdit.mockResolvedValueOnce({ area: null })
-    await expect(EditToposPage({ params: { slug: 'slug-2' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(EditToposPage({ params: Promise.resolve({ slug: 'slug-2' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(mockedNotFound).toHaveBeenCalledTimes(2)
   })
 })
