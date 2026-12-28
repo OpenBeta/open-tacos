@@ -6,7 +6,6 @@ import userEvent from '@testing-library/user-event'
 // See TypesenseClient/__mocks__/TypesenseClient.tsx for mock data
 jest.mock('../../../js/typesense/TypesenseClient')
 
-jest.mock('../../../js/mapbox/MapboxClient')
 jest.mock('../../../js/graphql/Client')
 jest.mock('next/navigation', () => require('../../../../__mocks__/next/router'))
 

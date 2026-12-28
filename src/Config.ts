@@ -5,9 +5,6 @@ const checkAndPrintWarning = (name: string, value?: string): string => {
   return value
 }
 
-export const NEXT_PUBLIC_MAPBOX_API_KEY = checkAndPrintWarning(
-  'NEXT_PUBLIC_MAPBOX_API_KEY', process.env.NEXT_PUBLIC_MAPBOX_API_KEY)
-
 interface AUTH_CONFIG_SERVER_TYPE {
   issuer: string
   clientId: string

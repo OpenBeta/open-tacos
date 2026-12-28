@@ -42,10 +42,8 @@ export const userMediaStore = createStore('userMedia')(INITIAL_STATE, STORE_OPTS
   }))
 
 /**
- * TODO: put this behind a protected API
  * Call NextJS backend webhook to regenerate user profile page.
  * See https://nextjs.org/docs/basic-features/data-fetching/incremental-static-regeneration
- * The token is URL encoded value of .env PAGE_REVALIDATE_TOKEN
  * @param uid user id
  */
 export const revalidateUserHomePage = async (uid: string | null): Promise<any> => {

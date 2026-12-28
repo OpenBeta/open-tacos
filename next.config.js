@@ -1,16 +1,28 @@
+const path = require('path')
+
+// @openbeta/sandbag's package.json declares "type": "module" but its "require" export
+// condition (dist/index.js) is actually CommonJS. Turbopack takes that at face value and
+// evaluates it as ESM, silently producing empty exports (e.g. GradeScales.EWBANK is
+// undefined at runtime). Alias straight to the real ESM build to sidestep the broken
+// require condition. Webpack (Next 15) never hit this because it detects CJS heuristically.
+const sandbagEsmPath = path.join(path.dirname(require.resolve('@openbeta/sandbag')), 'sandbag.esm.js')
+
 module.exports = {
-  output: process.env.DEPLOYMENT_ENV === 'kubernetes' ? 'standalone' : undefined,
+  output: 'standalone',
   images: {
     loader: 'custom',
     loaderFile: './src/image-loader.js'
   },
   typescript: {
-    ignoreBuildErrors: false
+    ignoreBuildErrors: false,
+    // Scopes the production type-check to app source, excluding tests (see tsconfig.build.json).
+    tsconfigPath: './tsconfig.build.json'
   },
-  webpack (config, { isServer }) { // required by @svgr/webpack lib
+  webpack (config, { isServer }) { // required by @svgr/webpack lib (used when building with --webpack)
     const fileLoaderRule = config.module.rules.find((rule) => rule.test?.test?.('.svg'))
 
     config.externals = [...config.externals, isServer ? { canvas: 'canvas', jsdom: 'jsdom', paper: 'paper' } : {}]
+    config.resolve.alias['@openbeta/sandbag'] = sandbagEsmPath
 
     config.module.rules.push({
       test: /\.svg$/i,
@@ -22,6 +34,19 @@ module.exports = {
     fileLoaderRule.exclude = /\.svg$/i
     return config
   },
+  // Turbopack is the default bundler as of Next 16; mirrors the webpack config above
+  turbopack: {
+    rules: {
+      '*.svg': {
+        loaders: ['@svgr/webpack'],
+        as: '*.js'
+      }
+    },
+    resolveAlias: {
+      '@openbeta/sandbag': sandbagEsmPath
+    }
+  },
+  serverExternalPackages: ['canvas', 'jsdom', 'paper'],
   async rewrites () {
     return [
       { // A hack to pass ?gallery=true to getStaticProps()
@@ -83,6 +108,9 @@ module.exports = {
   experimental: {
     optimizePackageImports: ['@phosphor-icons/react']
   },
-  cacheHandler: process.env.DEPLOYMENT_ENV === 'kubernetes' ? require.resolve('./cache-handler.mjs') : undefined,
-  cacheMaxMemorySize: process.env.DEPLOYMENT_ENV === 'kubernetes' ? 0 : 512 // disable default caching because we have Redis in kubernetes deployment
+  cacheHandler: require.resolve('./cache-handler.mjs'),
+  // cache-handler.mjs always provides a handler (Redis, or an in-memory fallback
+  // when Redis isn't configured/reachable), so Next's own default in-memory layer
+  // would just be redundant on top of it.
+  cacheMaxMemorySize: 0
 }
