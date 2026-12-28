@@ -160,6 +160,8 @@ See our general [How to contribute guide](https://docs.openbeta.io/how-to-contri
 
 For local setup, running tests, writing tests and coverage expectations, see [`TESTING.md`](./TESTING.md). Contributors and coding agents should read it before changing tests.
 
+For localization architecture, translation rules and adding languages, see [`I18N.md`](./I18N.md).
+
 ## Support Us
 
 - Give this repo a star

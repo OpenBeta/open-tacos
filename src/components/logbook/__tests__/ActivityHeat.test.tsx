@@ -14,6 +14,27 @@ describe('ActivityHeat', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
+  it('renders nothing when no ticks have valid dates', () => {
+    const undated = [{ _id: 'undated', dateClimbed: null }] as unknown as TickType[]
+    const { container } = render(<ActivityHeat tickList={undated} />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('ignores undated ticks when building years', () => {
+    const undated = { _id: 'undated', dateClimbed: null } as unknown as TickType
+    const ticks = [
+      makeTick('1', new Date(2025, 5, 2, 12)),
+      undated,
+      makeTick('2', new Date(2026, 5, 1, 12))
+    ]
+
+    render(<ActivityHeat tickList={ticks} />)
+
+    expect(screen.getByRole('button', { name: '2026' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '2025' })).toBeInTheDocument()
+  })
+
   it('renders years and switches the active year', async () => {
     const ticks = [
       makeTick('1', new Date(2025, 5, 2, 12)),

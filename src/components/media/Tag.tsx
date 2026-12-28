@@ -5,7 +5,7 @@ import NetworkSquareIcon from '../../assets/icons/network-square-icon.svg'
 import clx from 'classnames'
 import { EntityTag, TagTargetType } from '../../js/types'
 import { OnDeleteCallback } from './TagList'
-import { MouseEventHandler } from 'react'
+import { MouseEventHandler, type JSX } from 'react'
 import { decodeHtmlEntities, getAreaPageFriendlyUrl, getClimbPageFriendlyUrl } from '@/js/utils'
 
 interface PhotoTagProps {

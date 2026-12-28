@@ -1,4 +1,5 @@
-import { render as reactRender } from 'react-dom'
+import { useRef } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
 import Fuse from 'fuse.js'
 import { AutocompleteSource } from '@algolia/autocomplete-js'
 
@@ -6,6 +7,8 @@ import { Autocomplete } from './Autocomplete'
 
 import countries from 'i18n-iso-countries'
 import english from 'i18n-iso-countries/langs/en.json'
+
+import type { JSX } from 'react'
 
 countries.registerLocale(english)
 
@@ -25,6 +28,9 @@ export interface OnSelectProps {
  * @param XSearchProps
  */
 export default function CountryList ({ isMobile = true, placeholder = 'Enter a country', className = '', onSelect }: XSearchProps): JSX.Element {
+  const panelRootRef = useRef<Root | null>(null)
+  const rootRef = useRef<HTMLElement | null>(null)
+
   return (
     <Autocomplete
       id={CUSTOM_CLASSES.root}
@@ -36,8 +42,12 @@ export default function CountryList ({ isMobile = true, placeholder = 'Enter a c
       containerClassname={className}
       render={({ elements }, root) => {
         const { countrySuggestions } = elements
-        reactRender(
-          <div>{countrySuggestions}</div>, root)
+        if ((panelRootRef.current == null) || rootRef.current !== root) {
+          rootRef.current = root
+          panelRootRef.current?.unmount()
+          panelRootRef.current = createRoot(root)
+        }
+        panelRootRef.current.render(<div>{countrySuggestions}</div>)
       }}
     />
   )

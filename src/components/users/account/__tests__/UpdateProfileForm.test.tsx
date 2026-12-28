@@ -197,6 +197,9 @@ describe('UpdateProfileForm', () => {
     expect(beforeClean.defaultPrevented).toBe(false)
 
     await user.type(screen.getByRole('textbox', { name: 'Display name' }), '!')
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+    })
     const beforeDirty = new Event('beforeunload', { cancelable: true })
     window.dispatchEvent(beforeDirty)
     expect(beforeDirty.defaultPrevented).toBe(true)

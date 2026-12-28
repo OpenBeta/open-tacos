@@ -4,6 +4,8 @@ import ModalSidebar from '@/app/(default)/gallery/components/ModalSidebar'
 import type { MediaWithTags } from '@/js/types'
 import type { GalleryData } from '@/app/(default)/gallery/util/galleryUtils'
 
+import type { JSX } from 'react'
+
 interface ModalContentProps {
   entityData: GalleryData
   currentPhoto: MediaWithTags

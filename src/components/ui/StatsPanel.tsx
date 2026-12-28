@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, type JSX } from 'react'
 import Counter from './Counter'
 import BrainIcon from '../../assets/icons/brain.svg'
 import PinIcon from '../../assets/icons/droppin.svg'

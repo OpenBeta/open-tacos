@@ -5,7 +5,7 @@ import { formatDistanceToNowStrict, differenceInYears, format } from 'date-fns'
 
 import { ClimbTypeToColor } from './constants'
 import { AreaType, ClimbType, ClimbDisciplineRecord, ClimbDiscipline, MediaWithTags, MediaConnection, AreaMetadataType } from './types'
-import { PageWithCatchAllUuidProps } from './types/pages'
+import { PageSlugType } from './types/pages'
 
 /**
  * Given a path or parent id and the type of the page generate the GitHub URL
@@ -381,7 +381,7 @@ export const areaLeftRightIndexComparator = (a: SortableAreaType, b: SortableAre
 /**
  * Extract and validate uuid as the first param in a catch-all route
  */
-export const parseUuidAsFirstParam = ({ params }: PageWithCatchAllUuidProps): string => {
+export const parseUuidAsFirstParam = ({ params }: { params: PageSlugType }): string => {
   if (params.slug == null || params.slug?.length === 0) {
     notFound()
   }

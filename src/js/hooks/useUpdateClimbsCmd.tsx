@@ -32,7 +32,7 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
   /**
    * Add/Update Climbs API
    */
-  const [updateClimbsApi] = useMutation<{ updateClimbs: string[] }, { input: UpdateClimbsInput }>(
+  const [updateClimbsApi] = useMutation<{ updateClimbs: Array<{ id?: string } | null> | null }, { input: UpdateClimbsInput }>(
     MUTATION_UPDATE_CLIMBS, {
       client: graphqlClient,
       errorPolicy: 'none'
@@ -68,7 +68,11 @@ export default function useUpdateClimbsCmd ({ parentId, accessToken = '', onUpda
       if (res.data != null) {
         // Trigger Next to build newly create climb pages
         const { updateClimbs } = res.data
-        const idList = Array.isArray(updateClimbs) ? updateClimbs : []
+        const idList = Array.isArray(updateClimbs)
+          ? updateClimbs
+            .map(climb => climb?.id)
+            .filter((id): id is string => typeof id === 'string')
+          : []
 
         // Wait for cache invalidation before resolving so callers can safely refresh
         await Promise.all([

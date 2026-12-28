@@ -231,7 +231,7 @@ describe('remaining app routes and pages', () => {
   })
 
   it('renders topo page and gallery thumbnail selection', async () => {
-    const element = await TopoPage({ params: { id: 'area-1' } })
+    const element = await TopoPage({ params: Promise.resolve({ id: 'area-1' }) })
     const { container } = render(element)
     expect(screen.getByRole('heading', { name: 'Yosemite' })).toBeInTheDocument()
     const images = container.querySelectorAll('img')
@@ -242,9 +242,9 @@ describe('remaining app routes and pages', () => {
     expect(container.querySelectorAll('img')[2]).toHaveAttribute('src', '/two.jpg')
 
     mockedGetArea.mockResolvedValueOnce(null)
-    await expect(TopoPage({ params: { id: 'missing' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(TopoPage({ params: Promise.resolve({ id: 'missing' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     mockedGetArea.mockResolvedValueOnce({ area: null })
-    await expect(TopoPage({ params: { id: 'missing' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(TopoPage({ params: Promise.resolve({ id: 'missing' }) })).rejects.toThrow('NEXT_NOT_FOUND')
   })
 
   it('renders gallery thumbnails empty media state', () => {

@@ -38,4 +38,19 @@ describe('ChartsSection', () => {
       expect(mock.mock.calls[0][0]).toEqual({ tickList: sorted })
     }
   })
+
+  it('does not mutate input and only gives dated ticks to date-based charts', () => {
+    const undated = { _id: 'undated', dateClimbed: null } as unknown as TickType
+    const later = makeTick('later', 200)
+    const earlier = makeTick('earlier', 100)
+    const ticks = [undated, later, earlier]
+
+    render(<ChartsSection tickList={ticks} />)
+
+    expect(ticks.map(t => t._id)).toEqual(['undated', 'later', 'earlier'])
+    expect(mockedStats.mock.calls[0][0].tickList.map((t: TickType) => t._id)).toEqual(['earlier', 'later', 'undated'])
+    expect(mockedActivityHeat.mock.calls[0][0].tickList.map((t: TickType) => t._id)).toEqual(['earlier', 'later'])
+    expect(mockedOverviewChart.mock.calls[0][0].tickList.map((t: TickType) => t._id)).toEqual(['earlier', 'later'])
+    expect(mockedDifficultyPyramid.mock.calls[0][0].tickList.map((t: TickType) => t._id)).toEqual(['earlier', 'later', 'undated'])
+  })
 })

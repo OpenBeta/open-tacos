@@ -17,6 +17,8 @@ import { PlainTextResetPlugin } from './plugins/PlainTextResetPlugin'
 import { RulesType } from '../../js/types'
 import { EditorState, LexicalEditor } from 'lexical'
 
+import type { JSX } from 'react'
+
 interface EditorProps {
   initialValue?: string
   editable?: boolean

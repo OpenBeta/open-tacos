@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 interface BackerCardProps {
   name: string
   imageUrl: string

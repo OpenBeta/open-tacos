@@ -4,6 +4,8 @@ import { RadioGroup } from '../../ui/form'
 import Tooltip from '../../ui/Tooltip'
 import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
 
+import type { JSX } from 'react'
+
 export type AreaTypeFormProp = 'crag' | 'area' | 'boulder'
 
 export interface AreaDesignationRadioGroupProps {

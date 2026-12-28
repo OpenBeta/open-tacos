@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation'
 import { validate } from 'uuid'
 import { Metadata } from 'next'
-import { FetchPolicy } from '@apollo/client'
 import { ArrowCircleRight } from '@phosphor-icons/react/dist/ssr'
 
-import { AreaPageDataProps, getArea } from '@/js/graphql/getArea'
+import { AreaPageDataProps, getAreaForEdit } from '@/js/graphql/getAreaRSC'
 import { AreaNameForm } from './components/AreaNameForm'
 import { AreaDescriptionForm } from './components/AreaDescriptionForm'
 import { AreaLocationForm } from './components/AreaLocationForm'
@@ -21,25 +20,31 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug, 'cache-first')
-  if (pageDataForEdit == null || pageDataForEdit.area == null) {
-    return {}
-  }
+  try {
+    const { slug } = await params
+    const pageDataForEdit = await getPageDataForEdit(slug)
+    if (pageDataForEdit == null || pageDataForEdit.area == null) {
+      return {}
+    }
 
-  const { area: { areaName } } = pageDataForEdit
-  return {
-    title: `Editing area ${decodeHtmlEntities(areaName)}`
+    const { area: { areaName } } = pageDataForEdit
+    return {
+      title: `Editing area ${decodeHtmlEntities(areaName)}`
+    }
+  } catch {
+    return {}
   }
 }
 
 export interface DashboardPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 export default async function AreaEditPage ({ params }: DashboardPageProps): Promise<any> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug)
+  const { slug } = await params
+  const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
     notFound()
   }
@@ -109,14 +114,14 @@ export default async function AreaEditPage ({ params }: DashboardPageProps): Pro
   )
 }
 
-export const getPageDataForEdit = async (pageSlug: string, fetchPolicy?: FetchPolicy): Promise<AreaPageDataProps> => {
+export const getPageDataForEdit = async (pageSlug: string): Promise<AreaPageDataProps> => {
   if (pageSlug == null) notFound()
 
   if (!validate(pageSlug)) {
     notFound()
   }
 
-  const pageData = await getArea(pageSlug, fetchPolicy)
+  const pageData = await getAreaForEdit(pageSlug)
   if (pageData == null || pageData.area == null) {
     notFound()
   }

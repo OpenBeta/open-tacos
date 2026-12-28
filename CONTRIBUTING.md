@@ -58,6 +58,8 @@ Explain the problem and include additional details to help maintainers reproduce
 
 See [`TESTING.md`](./TESTING.md) for how to run tests, where tests live, mocking conventions, issue/regression test expectations, coverage guidance and CI details.
 
+See [`I18N.md`](./I18N.md) for the project's localization architecture, translation rules and contributor checklist.
+
 This guide was adapted from project [Atom's](https://github.com/atom/atom)
 
 OpenBeta is a volunteer effort. We encourage you to pitch in and join the team!
