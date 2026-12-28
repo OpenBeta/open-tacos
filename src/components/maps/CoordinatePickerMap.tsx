@@ -7,6 +7,8 @@ import { useDebouncedCallback } from 'use-debounce'
 import { MAP_STYLES, type MapStyles } from '@/components/maps/MapSelector'
 import { useFormContext } from 'react-hook-form'
 import MapLayersSelector from '@/components/maps/MapLayersSelector'
+import { OBCustomLayers } from '@/components/maps/OBCustomLayers'
+import type { DataLayersDisplayState } from '@/components/maps/GlobalMap'
 import AlertDialog from '@/components/ui/micro/AlertDialogue'
 import useResponsive from '@/js/hooks/useResponsive'
 import { MapPin, Crosshair } from '@phosphor-icons/react'
@@ -14,6 +16,19 @@ import { MapPin, Crosshair } from '@phosphor-icons/react'
 interface CoordinatePickerMapProps {
   onCoordinateConfirmed: () => void
   name?: string
+  /** Area being edited. It is hidden from the reference layer because its pin already marks it. */
+  currentAreaId?: string
+}
+
+/**
+ * Show nearby crags and boulders for reference only.
+ * The map sets no interactiveLayerIds, so clicks on them still pick a coordinate.
+ */
+const REFERENCE_LAYERS: DataLayersDisplayState = {
+  areaBoundaries: false,
+  organizations: false,
+  heatmap: false,
+  crags: true
 }
 
 interface Coordinate {
@@ -26,7 +41,7 @@ interface Coord {
   newSelectedCoordinate: Coordinate | null
 }
 
-export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoordinateConfirmed }) => {
+export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoordinateConfirmed, currentAreaId }) => {
   const initialZoom = 14
   const [cursor, setCursor] = useState<string>('default')
   const [coord, setCoord] = useState<Coord>({
@@ -36,6 +51,7 @@ export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoor
   const { initialCoordinate, newSelectedCoordinate } = coord
   const { isMobile } = useResponsive()
   const [mapStyle, setMapStyle] = useState<string | StyleSpecification>(MAP_STYLES.light.style)
+  const [currentMapType, setCurrentMapType] = useState<keyof MapStyles>('light')
   const triggerButtonRef = useRef<HTMLButtonElement>(null)
   const { watch, setValue } = useFormContext()
 
@@ -68,6 +84,7 @@ export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoor
   const updateMapLayer = (key: keyof MapStyles): void => {
     const style = MAP_STYLES[key]
     setMapStyle(style.style)
+    setCurrentMapType(key)
   }
 
   const handleGeolocate = useCallback((e: GeolocateResultEvent) => {
@@ -110,6 +127,7 @@ export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoor
         cursor={cursor}
       >
         <MapLayersSelector emit={updateMapLayer} />
+        <OBCustomLayers layersState={REFERENCE_LAYERS} mapType={currentMapType} excludeAreaId={currentAreaId} />
         <ScaleControl unit='imperial' style={{ marginBottom: 10 }} position='bottom-left' />
         <ScaleControl unit='metric' style={{ marginBottom: 0 }} position='bottom-left' />
         <GeolocateControl position='top-left' onGeolocate={handleGeolocate} />
