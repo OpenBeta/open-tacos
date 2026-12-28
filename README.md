@@ -93,6 +93,23 @@ yarn dev
 
 The application is now available at http://localhost:3000
 
+## Optional analytics
+
+PostHog is disabled unless the site operator sets `NEXT_PUBLIC_POSTHOG_KEY`.
+`NEXT_PUBLIC_POSTHOG_HOST` defaults to `https://eu.i.posthog.com` and must match
+the chosen PostHog project. Set these before building the app.
+
+Setting a project key enables analytics automatically, subject to Do Not Track;
+this is operator configuration, not explicit visitor opt-in. Maintainers must
+agree on adopting PostHog, the project/host, and the privacy notice and visitor
+consent or opt-out requirements before enabling it in production.
+
+The integration uses memory-only persistence, disables autocapture and session
+recording, and records pathname changes and search-box opens. Query strings and
+hashes are removed from event URLs, referrer and campaign collection are disabled,
+and auth, login, account, API and user-profile routes are excluded from events.
+Query-only navigation does not record an additional pageview.
+
 ## Tips
 
 ### API key errors

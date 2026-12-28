@@ -7,6 +7,7 @@ import { xsearchTypesense } from './sources'
 import { entityToUrl, OnSelectType } from './sources/TypesenseXSearchSources'
 import { AddNewButton } from './templates/ClimbResultXSearch'
 import { ReactNode } from 'react'
+import { trackEvent } from '@/js/analytics/posthog'
 interface XSearchProps {
   placeholder?: string
 }
@@ -18,6 +19,7 @@ export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las V
   const openEntity = useOpenEntity()
   return (
     <Autocomplete2
+      onOpen={() => trackEvent('search_opened', { variant: 'XSearch' })}
       id={CUSTOM_CLASSES.root}
       placeholder={placeholder}
       getSources={async ({ query }) => {
@@ -34,6 +36,7 @@ export function XSearchMinimal ({ placeholder = 'Try "Cat In the Hat" or "Las Ve
   const openEntity = useOpenEntity()
   return (
     <Autocomplete2
+      onOpen={() => trackEvent('search_opened', { variant: 'XSearchMinimal' })}
       id={CUSTOM_CLASSES.root}
       placeholder={placeholder}
       open={false}
@@ -82,6 +85,7 @@ export const XSearchMobile = (): JSX.Element => {
   const openEntity = useOpenEntity()
   return (
     <Autocomplete2
+      onOpen={() => trackEvent('search_opened', { variant: 'XSearchMobile' })}
       label={
         <button className='btn btn-ghost btn-square'>
           <MagnifyingGlassIcon className='stroke-white w-6 h-6 stroke-2' />
