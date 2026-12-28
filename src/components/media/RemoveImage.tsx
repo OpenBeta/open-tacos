@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useSession } from 'next-auth/react'
 import Image from 'next/image'
 import { MediaWithTags } from '../../js/types'
@@ -11,6 +12,7 @@ interface RemoveImageProps {
 }
 
 export default function RemoveImage ({ imageInfo }: RemoveImageProps): JSX.Element | null {
+  const t = useTranslations()
   const session = useSession()
   const { deleteOneMediaObjectCmd } = useMediaCmd()
 
@@ -26,7 +28,7 @@ export default function RemoveImage ({ imageInfo }: RemoveImageProps): JSX.Eleme
       onConfirm={remove}
       hideTitle
       button={(
-        <button title='Remove Image'>
+        <button title={t('Gallery.remove')}>
           <svg
             xmlns='http://www.w3.org/2000/svg'
             className='h-10 w-10 md:w-8 md:h-8 md:marker:w-8 text-rose-100 bg-rose-500 ring-rose-500 hover:bg-rose-600
@@ -44,7 +46,7 @@ export default function RemoveImage ({ imageInfo }: RemoveImageProps): JSX.Eleme
         <div className='rounded-xl overflow-hidden shadow'>
           <Image
             src={imageInfo.mediaUrl}
-            alt='User Photo'
+            alt={t('Gallery.avatar')}
             width={200}
             height={200}
             className='bg-gray-100 w-[200px] h-auto'
@@ -53,9 +55,9 @@ export default function RemoveImage ({ imageInfo }: RemoveImageProps): JSX.Eleme
       </div>
 
       <div className='text-center'>
-        Delete photo?
+        {t('Gallery.delete')}
         <div className='text-rose-600 font-bold text-lg'>
-          This cannot be undone
+          {t('Common.irreversible')}
         </div>
       </div>
     </AlertDialogue>

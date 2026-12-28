@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
-import { AreaAndClimbPageActions, AreaPageActionsSkeleton } from '../../../app/(default)/components/AreaAndClimb/AreaAndClimbPageActions'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { AreaAndClimbPageActions, AreaPageActionsSkeleton } from '../../../app/[locale]/(default)/components/AreaAndClimb/AreaAndClimbPageActions'
 import { TagTargetType } from '../../../js/types'
 
-jest.mock('../../../app/(default)/components/SharePageURLButton', () => ({
+jest.mock('../../../app/[locale]/(default)/components/SharePageURLButton', () => ({
   SharePageURLButton: ({ path, name }: any) => (
     <button data-testid='share-button' data-path={path} data-name={name}>Share</button>
   )

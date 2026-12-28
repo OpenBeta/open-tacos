@@ -1,13 +1,5 @@
-import { toast } from 'react-toastify'
 import { graphqlClient } from '../../graphql/Client'
 import useUserProfileCmd from '../useUserProfileCmd'
-
-jest.mock('react-toastify', () => ({
-  toast: {
-    error: jest.fn(),
-    info: jest.fn()
-  }
-}))
 
 jest.mock('awesome-debounce-promise', () => ({
   __esModule: true,
@@ -31,7 +23,7 @@ jest.mock('../../graphql/gql/users', () => ({
 
 const queryMock = graphqlClient.query as jest.Mock
 const mutateMock = graphqlClient.mutate as jest.Mock
-const toastErrorMock = toast.error as jest.Mock
+const onLookupError = jest.fn()
 
 describe('useUserProfileCmd', () => {
   let consoleErrorSpy: jest.SpyInstance
@@ -48,7 +40,7 @@ describe('useUserProfileCmd', () => {
   it('gets a username by user uuid and handles query failures', async () => {
     const username = { username: 'climber_1', lastUpdated: new Date('2026-01-01') }
     queryMock.mockResolvedValue({ data: { getUsername: username } })
-    const cmd = useUserProfileCmd({ accessToken: 'token' })
+    const cmd = useUserProfileCmd({ accessToken: 'token', onLookupError })
 
     await expect(cmd.getUsernameById({ userUuid: 'user-1' })).resolves.toEqual(username)
     expect(queryMock).toHaveBeenCalledWith({
@@ -59,9 +51,7 @@ describe('useUserProfileCmd', () => {
 
     queryMock.mockRejectedValue(new Error('network'))
     await expect(cmd.getUsernameById({ userUuid: 'user-1' })).resolves.toBeNull()
-    expect(toastErrorMock).toHaveBeenCalledWith(
-      'Unexpected error.  If the problem persists please notify support@openbeta.io.'
-    )
+    expect(onLookupError).toHaveBeenCalledTimes(1)
   })
 
   it('updates a username with the bearer access token', async () => {

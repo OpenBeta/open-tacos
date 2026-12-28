@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl'
+import { validationMessage } from '@/i18n/validation'
 import { useFieldArray } from 'react-hook-form'
 import clx from 'classnames'
 import type { EditorState, LexicalEditor } from 'lexical'
@@ -37,6 +39,7 @@ interface EditorProps {
  * Comma-separate-value editor aka the Power editor that enables bulk editting of multiple climbs.
  */
 export default function CsvEditor ({ initialClimbs, name, editable = false, resetSignal, gradeHelper }: EditorProps): JSX.Element {
+  const t = useTranslations()
   const { replace, fields } = useFieldArray({ name, rules: gradeHelper.getBulkValidationRules() })
 
   const onChangeHandler = (editorState: EditorState, editor: LexicalEditor): void => {
@@ -69,7 +72,7 @@ export default function CsvEditor ({ initialClimbs, name, editable = false, rese
         <BugHighlighter fields={fields as EditableClimbType[]} />
         <label className='label ml-12' id={`${name}-helper`} htmlFor={name}>
           {thereAreErrors &&
-           (<span className='label-text-alt text-error tracking-normal font-normal'>Please fix formatting errors</span>)}
+           (<span className='label-text-alt text-error tracking-normal font-normal'>{t('Editor.formatting')}</span>)}
         </label>
       </div>
     </LexicalComposer>
@@ -77,7 +80,8 @@ export default function CsvEditor ({ initialClimbs, name, editable = false, rese
 }
 
 export function Placeholder (): JSX.Element {
-  return <div className='editor-csv-placeholder'>Climb one<br />Climb two</div>
+  const t = useTranslations()
+  return <div className='editor-csv-placeholder'>{t('Editor.firstRoute')}<br />{t('Editor.secondRoute')}</div>
 }
 
 interface BugHighlighterProps {
@@ -88,6 +92,7 @@ interface BugHighlighterProps {
  * Highline the erroneous line
  */
 const BugHighlighter: React.FC<BugHighlighterProps> = ({ fields }) => {
+  const t = useTranslations()
   return (
     <div className='absolute'>
       {fields?.map((entry, index) => {
@@ -104,7 +109,7 @@ const BugHighlighter: React.FC<BugHighlighterProps> = ({ fields }) => {
         }
         return (
           <Tooltip
-            key={index} content={<>{errorMsgs.map((s, index) => <div key={index}>· {s}</div>)}</>}
+            key={index} content={<>{errorMsgs.map((s, index) => <div key={index}>· {validationMessage(t, String(s))}</div>)}</>}
             className='ml-0.5 h-7 flex justify-center items-center'
           >
             {errorMsgs.length > 0 ? <BugAntIcon className='w-4 h-4 text-error' /> : null}

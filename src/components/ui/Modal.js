@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import * as React from 'react'
 import { Dialog } from '@headlessui/react'
 
@@ -9,8 +10,9 @@ export default function Modal ({
   actionOk,
   icon
 }) {
+  const t = useTranslations()
   const defaultActionOk = {
-    text: 'OK',
+    text: t('Common.ok'),
     action: () => setIsOpen()
   }
 

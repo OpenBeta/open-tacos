@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { YDS_DEFS } from '../../../ui/YDSRangeSlider'
 import { BOULDER_DEFS } from '../../../ui/BoulderRangeSlider'
 import { actions, cragFiltersStore } from '../../../../js/stores'

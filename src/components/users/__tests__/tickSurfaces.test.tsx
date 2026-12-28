@@ -1,13 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { useMutation } from '@apollo/client'
 import { useSession } from 'next-auth/react'
 import TickForm from '../TickForm'
 import TickCard from '../TickCard'
-import { UserTicksContent } from '../../../app/(default)/u/[username]/ticks/UserTicksContent'
+import { UserTicksContent } from '../../../app/[locale]/(default)/u/[username]/ticks/UserTicksContent'
 import UserTicksPage, {
   generateMetadata,
   revalidate as ticksRevalidate
-} from '../../../app/(default)/u/[username]/ticks/page'
+} from '../../../app/[locale]/(default)/u/[username]/ticks/page'
 import { getTicksByUser } from '../../../js/graphql/api'
 import { notFound } from 'next/navigation'
 
@@ -48,14 +49,14 @@ jest.mock('../../ui/ComboBox', () => {
   const React = jest.requireActual<typeof import('react')>('react')
   return {
     __esModule: true,
-    default: ({ options, value, onChange, label }: any) => React.createElement(
+    default: ({ options, value, onChange, label, displayName }: any) => React.createElement(
       'select',
       {
-        'aria-label': label === 'Style' ? 'Style' : 'Attempt Type',
+        'aria-label': label !== '' ? label : 'Attempt Type',
         value: value?.name ?? '',
         onChange: (event: any) => onChange(options.find((option: any) => option.name === event.target.value))
       },
-      options.map((option: any) => React.createElement('option', { key: option.id, value: option.name }, option.name))
+      options.map((option: any) => React.createElement('option', { key: option.id, value: option.name }, displayName(option.name)))
     )
   }
 })
@@ -190,6 +191,32 @@ describe('user tick surfaces', () => {
     )
     const defaultStyles = Array.from(screen.getByLabelText<HTMLSelectElement>('Style').options).map(o => o.value)
     expect(defaultStyles).toEqual(expect.arrayContaining(['Lead', 'Follow', 'TR', 'Solo', 'Boulder', 'Aid']))
+  })
+
+  it('translates tick choices without changing the submitted style, attempt or grade', async () => {
+    render(
+      <TickForm
+        open setOpen={jest.fn()} setTicks={jest.fn()} ticks={[]} isTicked={jest.fn()}
+        climbId='climb-1' name='Regular Route' grade='5.12a' climbType={{ sport: true }}
+      />, 'es'
+    )
+    expect(screen.getByLabelText('Estilo')).toHaveDisplayValue('De primero')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar ascensión' }))
+    await waitFor(() => expect(mockMutationFns.addTick).toHaveBeenCalledWith({
+      variables: { input: expect.objectContaining({ name: 'Regular Route', style: 'Lead', attemptType: 'Onsight', grade: '5.12a' }) }
+    }))
+  })
+
+  it('keeps authored logbook content and filters by canonical styles in Spanish', () => {
+    render(<UserTicksContent username='alice' ticks={[makeTick(0, { dateClimbed: null }), makeTick(1)]} />, 'es')
+    expect(screen.getByRole('heading', { name: 'Registro de alice' })).toBeInTheDocument()
+    expect(screen.getByText('Sin fecha')).toBeInTheDocument()
+    expect(screen.getByText('Note 0')).toBeInTheDocument()
+    const styles = screen.getByDisplayValue('Todos los estilos')
+    fireEvent.change(styles, { target: { value: 'Lead' } })
+    expect(styles).toHaveDisplayValue('De primero')
+    expect(screen.getByText('Route 0')).toBeInTheDocument()
+    expect(screen.queryByText('Route 1')).not.toBeInTheDocument()
   })
 
   it('submits a valid tick, resets inputs and appends the tick', async () => {
@@ -360,7 +387,7 @@ describe('user tick surfaces', () => {
       />
     )
     fireEvent.click(screen.getByRole('button', { name: 'Submit Tick' }))
-    expect(await screen.findByText('GraphQL failure')).toBeInTheDocument()
+    expect(await screen.findByText('Could not save the tick. Please try again.')).toBeInTheDocument()
   })
 
   it('does not update state when addTick returns empty data', async () => {
@@ -440,7 +467,7 @@ describe('user tick surfaces', () => {
     unmount()
 
     render(<UserTicksContent username='bob' ticks={[makeTick(3, { dateClimbed: null })]} />)
-    expect(screen.getByText('1 total ticks')).toBeInTheDocument()
+    expect(screen.getByText('1 total tick')).toBeInTheDocument()
     expect(screen.queryByText(/Last tick:/)).not.toBeInTheDocument()
     expect(screen.getAllByText('No date').length).toBeGreaterThan(0)
   })

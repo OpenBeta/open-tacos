@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import AreaMap from '../AreaMap'
 import { SelectedFeature } from '../AreaActiveMarker'
@@ -81,6 +82,15 @@ describe('map ui components', () => {
 
     fireEvent.click(boundaries)
     expect(onChange).toHaveBeenCalledWith({ ...defaultLayers, areaBoundaries: false })
+  })
+
+  it('displays localized map styles and emits the original style key', async () => {
+    const user = userEvent.setup()
+    const emit = jest.fn()
+    render(<MapLayersSelector emit={emit} />, 'es')
+    await user.click(screen.getByRole('button', { name: 'Estilo de mapa actual' }))
+    await user.click(await screen.findByText('oscuro'))
+    expect(emit).toHaveBeenCalledWith('dark')
   })
 
   it('selects a map style from MapLayersSelector', async () => {

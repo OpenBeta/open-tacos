@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl'
 import { forwardRef } from 'react'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import clx from 'classnames'
 
 import { getAreaPageFriendlyUrl, sanitizeName } from '@/js/utils'
@@ -13,10 +14,11 @@ export const AreaCrumbs: React.FC<{
   ancestors: string[]
   editMode?: boolean
 }> = ({ pathTokens, ancestors, editMode = false }) => {
+  const t = useTranslations()
   return (
     <div className='breadcrumbs text-sm font-medium'>
       <ul className='flex-wrap gap-y-2'>
-        <li><a href='/' className='text-secondary'>Home</a></li>
+        <li><a href='/' className='text-secondary'>{t('Common.home')}</a></li>
         {pathTokens.map((path, index) => {
           const uuid = ancestors[index]
           const url = makeUrl(editMode, uuid, path)

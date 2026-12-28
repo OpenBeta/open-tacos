@@ -1,3 +1,4 @@
+import { english } from '@/tests/translator'
 import { render, screen } from '@testing-library/react'
 import { areaSearchByName } from '../../../js/typesense/TypesenseClient'
 import { searchAreas } from '../sources/AreaSource'
@@ -20,7 +21,7 @@ describe('searchAreas', () => {
     mockedAreaSearchByName.mockResolvedValue(areas)
     const searchQuery = { text: 'yose', data: { latlng: [37.7, -119.5] } }
 
-    const source = await searchAreas(searchQuery as any, onSelect)
+    const source = await searchAreas(searchQuery as any, onSelect, english('Filters.noResults'))
 
     expect(source.sourceId).toBe('areaSearch')
     await expect(source.getItems?.({ query: 'yose' } as any)).resolves.toEqual(areas)
@@ -30,7 +31,7 @@ describe('searchAreas', () => {
 
   it('renders area templates and handles selection', async () => {
     mockedAreaSearchByName.mockResolvedValue([])
-    const source = await searchAreas({ text: '', data: { latlng: [0, 0] } } as any, onSelect)
+    const source = await searchAreas({ text: '', data: { latlng: [0, 0] } } as any, onSelect, english('Filters.noResults'))
     const item = { name: 'Yosemite', pathTokens: ['USA', 'California'] }
 
     expect((source.templates?.noResults as any)?.()).toBe('No results')
@@ -47,7 +48,7 @@ describe('searchAreas', () => {
 
   it('handles missing onSelect callback safely', async () => {
     mockedAreaSearchByName.mockResolvedValue([])
-    const source = await searchAreas({ text: '', data: { latlng: [0, 0] } } as any, undefined)
+    const source = await searchAreas({ text: '', data: { latlng: [0, 0] } } as any, undefined, english('Filters.noResults'))
     const refresh = jest.fn()
 
     expect(() => (source.onSelect as any)({ item: { name: 'Yosemite' }, refresh })).not.toThrow()

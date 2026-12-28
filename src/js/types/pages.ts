@@ -3,5 +3,5 @@ export interface PageSlugType {
 }
 
 export interface PageWithCatchAllUuidProps {
-  params: Promise<PageSlugType>
+  params: Promise<PageSlugType & { locale: string }>
 }

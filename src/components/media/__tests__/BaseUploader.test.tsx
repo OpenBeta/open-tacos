@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { fireEvent, screen } from '@testing-library/react'
 import { useSession, signIn } from 'next-auth/react'
 import { usePathname } from 'next/navigation'
 import usePhotoUploader from '../../../js/hooks/usePhotoUploader'
@@ -117,10 +118,10 @@ describe('BaseUploaderWithNext13Context', () => {
     })
   })
 
-  it('strips area context and renders the uploader', () => {
-    mockedUsePathname.mockReturnValue(`/area/${VALID_UUID}`)
+  it('recognizes the area after the Spanish locale prefix', () => {
+    mockedUsePathname.mockReturnValue(`/es/area/${VALID_UUID}`)
 
-    render(<BaseUploaderWithNext13Context className='area-uploader'>Area photo</BaseUploaderWithNext13Context>)
+    render(<BaseUploaderWithNext13Context className='area-uploader'>Area photo</BaseUploaderWithNext13Context>, 'es')
 
     expect(mockedUsePhotoUploader).toHaveBeenCalledWith({
       tagType: 1,

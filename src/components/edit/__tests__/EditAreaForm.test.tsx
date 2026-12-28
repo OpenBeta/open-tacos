@@ -1,4 +1,5 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useSession, signIn } from 'next-auth/react'
 import { toast } from 'react-toastify'
@@ -8,7 +9,7 @@ import EditAreaForm from '../EditAreaForm'
 
 const mockUpdateOneAreaCmd = jest.fn()
 
-jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: () => null
 }))
 

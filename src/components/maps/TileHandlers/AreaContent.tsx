@@ -1,13 +1,15 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { CragGroupFeatureProps, SubArea } from '@/components/maps/TileTypes'
 import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
-import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
+import { EntityIcon } from '@/app/[locale]/(default)/editArea/[slug]/general/components/AreaItem'
 import { BaseDrawerContent } from './Drawer'
 import { MiniCarousel } from '@/components/maps/CardGallery'
 
 export const CUSTOM_CLASS = 'max-h-screen lg:w-[420px] rounded-none'
 
 export const AreaDrawerContent: React.FC<CragGroupFeatureProps> = ({ id, areaName: name, subareas, totalClimbs, media }) => {
+  const t = useTranslations()
   const editUrl = `/editArea/${id}/general`
   const displayName = decodeHtmlEntities(name)
   return (
@@ -15,7 +17,7 @@ export const AreaDrawerContent: React.FC<CragGroupFeatureProps> = ({ id, areaNam
       media={<MiniCarousel mediaList={media} />}
       heading={<Link href={getAreaPageFriendlyUrl(id, name)}>{displayName}</Link>}
       subheading={<Subheading subareas={subareas} totalClimbs={totalClimbs} />}
-      cta={<Link className='btn btn-primary btn-outline btn-sm no-animation' href={editUrl}>Edit area</Link>}
+      cta={<Link className='btn btn-primary btn-outline btn-sm no-animation' href={editUrl}>{t('Common.editArea')}</Link>}
     >
       <SubAreas subareas={subareas} />
     </BaseDrawerContent>
@@ -56,16 +58,17 @@ export const AreaHoverCardContent: React.FC<CragGroupFeatureProps> = ({ id, area
 }
 
 const Subheading: React.FC<{ subareas: SubArea[], totalClimbs: number }> = ({ subareas, totalClimbs }) => {
+  const t = useTranslations()
   return (
     <div className='flex items-center gap-4 tracking-tight text-xs'>
       <span className='bg-area-cue/80 text-base-100 p-1'>
         <EntityIcon type='area' size={16} />
       </span>
       <span className='uppercase flex items-center gap-1'>
-        <EntityIcon type='area' size={16} withLabel={false} />{subareas.length} <span className='hidden md:inline'>Sub-areas</span>
+        <EntityIcon type='area' size={16} withLabel={false} />{subareas.length} <span className='hidden md:inline'>{t('Maps.children')}</span>
       </span>
       <span className='uppercase flex items-center gap-1'>
-        <EntityIcon type='climb' size={16} withLabel={false} />{Intl.NumberFormat().format(totalClimbs)} climbs
+        <EntityIcon type='climb' size={16} withLabel={false} />{t('Maps.climbCount', { count: totalClimbs })}
       </span>
     </div>
   )

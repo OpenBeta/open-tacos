@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useController } from 'react-hook-form'
 import clx from 'classnames'
@@ -19,7 +20,8 @@ interface EditorProps {
 /**
  * Multiline inplace editor with react-hook-form support.
  */
-export const MarkdownTextArea: React.FC<EditorProps> = ({ initialValue = '', name, placeholder = 'Enter some text', label, rules }) => {
+export const MarkdownTextArea: React.FC<EditorProps> = ({ initialValue = '', name, placeholder, label, rules }) => {
+  const t = useTranslations()
   const { fieldState: { error } } = useController({ name, rules })
   const [preview, setPreview] = useState(false)
   return (
@@ -30,14 +32,15 @@ export const MarkdownTextArea: React.FC<EditorProps> = ({ initialValue = '', nam
 
       <div className='tabs mb-4'>
         <a className={clx('tab  tab-bordered', preview ? '' : 'tab-active')} onClick={() => setPreview(false)}>
-          Write
+          {t('Editor.write')}
         </a>
         <a className={clx('tab  tab-bordered', preview ? 'tab-active' : '')} onClick={() => setPreview(true)}>
-          Preview
+          {t('Editor.preview')}
         </a>
       </div>
 
       <LazyMarkdownEditor
+        placeholder={placeholder}
         initialValue={initialValue}
         preview={preview}
         reset={0}

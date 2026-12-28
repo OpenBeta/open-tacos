@@ -1,3 +1,4 @@
+import { english } from '@/tests/translator'
 import { render, screen } from '@testing-library/react'
 import { geocoderLookup } from '../../../js/mapbox/MapboxClient'
 import { searchPoi } from '../sources/PoiSource2'
@@ -46,7 +47,7 @@ describe('PoiSource2 searchPoi', () => {
       }
     ])
 
-    const source = await searchPoi(onSelect)
+    const source = await searchPoi(onSelect, english('Filters.noResults'))
 
     expect(source.sourceId).toBe('poiSearch')
     const items = await source.getItems?.({ query: 'par' } as any)
@@ -78,7 +79,7 @@ describe('PoiSource2 searchPoi', () => {
 
   it('renders templates and triggers select/refresh callbacks', async () => {
     mockedGeocoderLookup.mockResolvedValue([])
-    const source = await searchPoi(onSelect)
+    const source = await searchPoi(onSelect, english('Filters.noResults'))
     const item = { text: 'Paris', id: 'p1', place_name: 'Paris, France', center: [2.3, 48.8], countryCode: 'FR' }
 
     expect(source.getItemInputValue?.({ item } as any)).toBe('Paris, France')

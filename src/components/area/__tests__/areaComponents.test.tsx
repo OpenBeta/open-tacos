@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import useResponsive from '../../../js/hooks/useResponsive'
 import { AreaType } from '../../../js/types'
 import AreaList from '../areaList'

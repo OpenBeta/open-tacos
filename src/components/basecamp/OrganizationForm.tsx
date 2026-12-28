@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Input, TextArea, Select } from '../ui/form'
 import { useForm, FormProvider } from 'react-hook-form'
 import { OrganizationType, OrgType, OrganizationEditableFieldsType, RulesType } from '../../js/types'
@@ -13,17 +14,9 @@ import {
   UpdateOrganizationProps
 } from '../../js/graphql/gql/organization'
 import { toast } from 'react-toastify'
-import { MUUID_VALIDATION, conjoinedStringToArray } from './utils'
+import { uuidValidation, conjoinedStringToArray } from './utils'
 
 import type { JSX } from 'react'
-
-const DISPLAY_NAME_FORM_VALIDATION_RULES: RulesType = {
-  required: 'A display name is required.',
-  minLength: {
-    value: 2,
-    message: 'Minimum 2 characters.'
-  }
-}
 
 interface HtmlFormProps extends OrganizationEditableFieldsType {
   conjoinedAssociatedAreaIds: string // Form will return one large conjoined string
@@ -43,6 +36,15 @@ interface OrganizationFormProps {
  * When not null, form updates the existingOrg instead.
 */
 export default function OrganizationForm ({ existingOrg, onClose }: OrganizationFormProps): JSX.Element {
+  const t = useTranslations()
+  const displayNameRules: RulesType = {
+    required: t('Basecamp.required'),
+    minLength: {
+      value: 2,
+      message: t('Validation.minTwo')
+    }
+  }
+
   const session = useSession()
   const [addOrganization] = useMutation<{ addOrganization: OrganizationType }, { input: AddOrganizationProps }>(
     MUTATION_ADD_ORGANIZATION, {
@@ -136,7 +138,7 @@ export default function OrganizationForm ({ existingOrg, onClose }: Organization
           }
         })
         if (res.errors != null) {
-          toast.error(`Unexpected error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+          toast.error(t('Feedback.unexpected', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
           return
         }
       } else {
@@ -153,28 +155,28 @@ export default function OrganizationForm ({ existingOrg, onClose }: Organization
           }
         })
         if (res.errors != null) {
-          toast.error(`Unexpected error: ${res.errors[0]?.message ?? 'Unknown error'}`)
+          toast.error(t('Feedback.unexpected', { message: res.errors[0]?.message ?? t('Common.unknownError') }))
           return
         }
       }
       onClose()
     } catch (error) {
-      toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      toast.error(t('Feedback.unexpected', { message: error instanceof Error ? error.message : t('Common.unknownError') }))
     }
   }
 
   return (
     <div className='px-8 pt-12 pb-4 flex flex-row flex-wrap'>
       <div className='basis-1/3 shink-0 grow min-w-[10em] pr-4'>
-        <h2>Organization Editor</h2>
+        <h2>{t('Basecamp.organizationEditor')}</h2>
         {existingOrg !== null && ( // Id, OrgId, OrgTypes are immutable and only exist during updating.
           <div className='mt-4'>
             <div className='mt-4 break-words'>
-              <h4>orgType</h4>
+              <h4>{t('Basecamp.organizationType')}</h4>
               <p className='text-xs'>{existingOrg.orgType}</p>
             </div>
             <div className='mt-4'>
-              <h4>orgId</h4>
+              <h4>{t('Basecamp.organizationId')}</h4>
               <p className='text-xs'>{existingOrg.orgId}</p>
             </div>
           </div>
@@ -185,44 +187,45 @@ export default function OrganizationForm ({ existingOrg, onClose }: Organization
           {/* eslint-disable-next-line */}
           <form onSubmit={handleSubmit(submitHandler)} className='min-w-[16em]'>
             <Input
-              label='Display Name:'
+              label={t('Basecamp.displayNameLabel')}
               name='displayName'
-              placeholder='Climbing Org'
-              registerOptions={DISPLAY_NAME_FORM_VALIDATION_RULES}
+              placeholder={t('Basecamp.example')}
+              registerOptions={displayNameRules}
             />
             {existingOrg == null &&
               <Select
-                label='Organization Type:'
+                label={t('Basecamp.typeLabel')}
                 name='orgType'
                 options={['LOCAL_CLIMBING_ORGANIZATION']}
+                displayName={() => t('Basecamp.localOrg')}
                 defaultOption='LOCAL_CLIMBING_ORGANIZATION'
               />}
             <TextArea
-              label='Description:'
+              label={t('Basecamp.descriptionLabel')}
               name='description'
-              placeholder='Seattle-based group founded in 1979 to steward climbing areas across the Pacific Northwest.'
+              placeholder={t('Basecamp.sampleDescription')}
               rows={2}
             />
             <Input
-              label='Associated Area Ids:'
+              label={t('Basecamp.associated')}
               name='conjoinedAssociatedAreaIds'
               placeholder='49017dad-7baf-5fde-8078-f3a4b1230bbb, 59e17fad-6bb8-de47-aa80-bba4b1a29be1'
-              registerOptions={MUUID_VALIDATION}
+              registerOptions={uuidValidation(t)}
             />
             <Input
-              label='Excluded Area Ids:'
-              labelAlt='Areas the organization explicitly chooses not to be associated with. Takes precedence over Associated Area Ids.'
+              label={t('Basecamp.excluded')}
+              labelAlt={t('Basecamp.excludedHelp')}
               name='conjoinedExcludedAreaIds'
               placeholder='88352d11-eb85-5fde-8078-889bb1230b11'
-              registerOptions={MUUID_VALIDATION}
+              registerOptions={uuidValidation(t)}
             />
             <Input
-              label='Email:'
+              label={t('Basecamp.emailLabel')}
               name='email'
               placeholder='admin@climbingorg.com'
             />
             <Input
-              label='Website:'
+              label={t('Basecamp.website')}
               name='website'
               placeholder='https://www.climbingorg.com'
             />
@@ -237,12 +240,12 @@ export default function OrganizationForm ({ existingOrg, onClose }: Organization
               placeholder='https://www.facebook.com/climbingorg'
             />
             <Input
-              label='Hardware Report Link:'
+              label={t('Basecamp.report')}
               name='hardwareReportLink'
               placeholder='https://www.climbingorg.com/reporthardware'
             />
             <Input
-              label='Donation Link:'
+              label={t('Basecamp.donate')}
               name='donationLink'
               placeholder='https://www.climbingorg.com/donate'
             />
@@ -253,7 +256,7 @@ export default function OrganizationForm ({ existingOrg, onClose }: Organization
                 )
               }
               type='submit'
-            >Save
+            >{t('Common.save')}
             </button>
           </form>
         </FormProvider>

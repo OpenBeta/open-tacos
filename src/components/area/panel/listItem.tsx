@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import * as React from 'react'
 import { CountByDisciplineType, CountByGradeBandType } from '../../../js/types'
 import DisciplineDistribution from '../../crag/disciplineDist'
@@ -62,6 +63,7 @@ function Expandable (props: { expand: boolean, children: any }): JSX.Element {
 }
 
 export default function ListItem (props: ListItemProps): JSX.Element {
+  const t = useTranslations()
   const { onFocus, onClick, selected, id, name, totalClimbs, href, aggregate } = props
   const gradeDist = [
     aggregate.byGradeBand.beginner,
@@ -74,7 +76,7 @@ export default function ListItem (props: ListItemProps): JSX.Element {
     <div
       onClick={() => onClick(id)}
       onMouseEnter={() => onFocus(id)}
-      title={selected ? '' : 'Click to Expand'}
+      title={selected ? '' : t('Area.expand')}
       className={`px-6 p-3 rounded-lg border mb-2 cursor-pointer
       ${!selected
         ? 'hover:bg-slate-200 border-gray-600'
@@ -90,14 +92,13 @@ export default function ListItem (props: ListItemProps): JSX.Element {
         </h4>
 
         <div className='text-xs pr-6'>
-          {totalClimbs !== 0 ? totalClimbs : 'No'}{' '}Climbs
+          {t('Area.climbCount', { count: totalClimbs })}
         </div>
 
         <div className=''>
           <TinyHistogram
             data={gradeDist}
-            title='Grade distribution for this area. Beginner routes on left and
-                  advanced routes on the far right'
+            title={t('Area.gradeDistribution')}
           />
         </div>
 
@@ -107,17 +108,16 @@ export default function ListItem (props: ListItemProps): JSX.Element {
         <div className='p-3 flex pt-6'>
           <div className='pr-8'>
             <MediumHistogram
-              columnLabels={['Beginner', 'Intermediate', 'Advanced', 'Expert']}
+              columnLabels={[t('Common.beginner'), t('Common.intermediate'), t('Common.advanced'), t('Common.expert')]}
               verticalResolution={8}
               data={gradeDist}
-              title='Grade distribution for this area. Beginner routes on left and
-                advanced routes on the far right'
+              title={t('Area.gradeDistribution')}
             />
           </div>
 
           <div
             className='w-full h-32'
-            title='How many routes of each discipline are logged in this area'
+            title={t('Area.byDiscipline')}
           >
             {aggregate.byDiscipline != null && <DisciplineDistribution data={aggregate.byDiscipline} />}
           </div>
@@ -126,7 +126,7 @@ export default function ListItem (props: ListItemProps): JSX.Element {
         <div className='flex justify-center pt-4'>
           <Link href={href} legacyBehavior>
             <button className='border border-slate-600 rounded p-1 px-4'>
-              View
+              {t('Common.view')}
             </button>
           </Link>
         </div>

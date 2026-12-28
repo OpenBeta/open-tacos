@@ -1,3 +1,4 @@
+import { languageUrls } from '@/i18n/metadata'
 import { MetadataRoute } from 'next'
 import { graphqlClient } from '@/js/graphql/Client'
 import { gql } from '@apollo/client'
@@ -21,6 +22,7 @@ export default async function sitemap (): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: string[] = [
     '/about',
+    '/',
     '/blog',
     '/blog/openbeta-vs-mountain-project-vs-thecrag'
   ]
@@ -83,5 +85,11 @@ export default async function sitemap (): Promise<MetadataRoute.Sitemap> {
     url: `${baseUrl}/climb/${uuid}`
   }))
 
-  return [...staticEntries, ...areaEntries, ...climbEntries]
+  return [...staticEntries, ...areaEntries, ...climbEntries].flatMap(entry => {
+    const href = new URL(entry.url).pathname
+    // Blog redirects are external, with no locale variants.
+    if (href.startsWith('/blog')) return [entry]
+    const languages = languageUrls(href, baseUrl)
+    return Object.values(languages).map(url => ({ ...entry, url, alternates: { languages } }))
+  })
 }

@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { useFormContext } from 'react-hook-form'
 import { indexBy, Dictionary } from 'underscore'
 import clx from 'classnames'
@@ -19,6 +20,7 @@ interface Props {
  * Rendering the climb table.  The list is coming from react-hook-form context.
  */
 export const ClimbListPreview = ({ editable }: Props): JSX.Element => {
+  const t = useTranslations()
   const { watch, formState: { defaultValues, dirtyFields } } = useFormContext<SummaryHTMLFormProps>()
 
   const watchList = watch('climbList')
@@ -29,7 +31,7 @@ export const ClimbListPreview = ({ editable }: Props): JSX.Element => {
   const lastItemOfFirstColumn = Math.ceil(watchList.length / 2) - 1
   return (
     <div className='mt-16 min-h-[8rem]'>
-      <h3>Climbs&nbsp;<span className='text-base-300'>({watchList.length})</span></h3>
+      <h3>{t('Common.climbs')} <span className='text-base-300'>({watchList.length})</span></h3>
       <hr className='mt-1 mb-8 border-1 border-base-content' />
 
       <section className='two-column-table'>
@@ -46,12 +48,12 @@ export const ClimbListPreview = ({ editable }: Props): JSX.Element => {
             />
           )
         })}
-        {watchList.length === 0 && <div className='text-base-300 italic'>None</div>}
+        {watchList.length === 0 && <div className='text-base-300 italic'>{t('Common.none')}</div>}
       </section>
 
       {editable && toBeDeleted?.length > 0 && (
         <>
-          <h3 className='mt-32 text-base-300 fadeinEffect'>To Be Deleted <span className=''>({toBeDeleted.length})</span></h3>
+          <h3 className='mt-32 text-base-300 fadeinEffect'>{t('Editor.pendingDelete')} <span className=''>({toBeDeleted.length})</span></h3>
           <section className='two-column-table'>
             {toBeDeleted.map((entry, index) => (
               <Row
@@ -63,7 +65,7 @@ export const ClimbListPreview = ({ editable }: Props): JSX.Element => {
                 showBorderBottom={index === Math.ceil(toBeDeleted.length / 2) - 1 || index === toBeDeleted.length - 1}
               />
             ))}
-            {toBeDeleted?.length === 0 && <div className='text-base-300 italic'>None</div>}
+            {toBeDeleted?.length === 0 && <div className='text-base-300 italic'>{t('Common.none')}</div>}
           </section>
         </>)}
     </div>
@@ -118,6 +120,7 @@ const RowIndex: React.FC<ClimbEntryProps> = ({ index, dirty, isNew = false, toBe
  * Table row main content
  */
 const RowContent: React.FC<ClimbEntryProps> = ({ name, disciplines, gradeStr, errors, dirtyFlags }) => {
+  const t = useTranslations()
   return (
     <>
       <div className='flex flex-col items-start items-stretch grow gap-y-1'>
@@ -130,7 +133,7 @@ const RowContent: React.FC<ClimbEntryProps> = ({ name, disciplines, gradeStr, er
       </div>
 
       {gradeStr === ''
-        ? (<div className='text-sm italic text-error'>Grade not set</div>)
+        ? (<div className='text-sm italic text-error'>{t('Common.missingGrade')}</div>)
         : (
           <div className={clx(
             dirtyFlags?.gradeStr ?? false ? 'italic text-accent' : '',
@@ -148,10 +151,11 @@ interface DisciplineInfoProps {
 }
 
 const DisciplinesInfo: React.FC<DisciplineInfoProps> = ({ disciplines }) => {
+  const t = useTranslations()
   const tokens = disciplineTypeToDisplay(disciplines)
   return (
     <div className={clx('text-base-300 text-xs h-2', tokens.length === 0 ? 'italic text-error' : '')}>
-      {tokens.length === 0 ? 'Disciplines not set' : tokens.join(' · ')}
+      {tokens.length === 0 ? t('Common.missingDisciplines') : tokens.join(' · ')}
     </div>
   )
 }

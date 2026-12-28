@@ -1,3 +1,5 @@
+import { useDateLocale } from '@/i18n/useDateLocale'
+import { useTranslations } from 'next-intl'
 import {
   ResponsiveContainer, ComposedChart, CartesianGrid, XAxis, YAxis, Bar, Line,
   Tooltip, LineProps, Brush
@@ -18,6 +20,8 @@ export interface OverviewChartProps {
  * Proof of concept chart showing climbs aggregated by a time interval
  */
 const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
+  const locale = useDateLocale()
+  const t = useTranslations()
   if (tickList == null || tickList.length < 1) return null
 
   const datedList = tickList.filter(isDatedTick)
@@ -73,7 +77,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
   return (
     <div className='w-full'>
       <h3 className='ml-16 py-4'>
-        Climb History
+        {t('Logbook.history')}
       </h3>
       <ResponsiveContainer height={350}>
         <ComposedChart
@@ -118,7 +122,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
             isAnimationActive={false}
           />
 
-          <XAxis dataKey='date' tick={{ fontSize: '10' }} tickFormatter={xAxisFormatter} />
+          <XAxis dataKey='date' tick={{ fontSize: '10' }} tickFormatter={value => format(value, 'MMM yy', { locale })} />
 
           <Bar
             yAxisId='total' dataKey='total' fill='rgb(7 89 133)' opacity={0.15} spacing={5}
@@ -133,7 +137,7 @@ const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
 
           <Brush
             dataKey='date' height={30} stroke='#8884d8' tickFormatter={(value) => {
-              return format(value, 'MMM yyyy')
+              return format(value, 'MMM yyyy', { locale })
             }}
           />
 
@@ -146,10 +150,6 @@ const OverviewChart: React.FC<OverviewChartProps> = ({ tickList }) => {
 export default OverviewChart
 
 const getYearMonthFromDate = (tick: DatedTick): number => lastDayOfMonth(tick.dateClimbed).getTime()
-
-const xAxisFormatter = (data: any): any => {
-  return format(data, 'MMM yy')
-}
 
 /**
  * Make median score looks like a candle stick
@@ -176,13 +176,14 @@ const CustomizeMedianDot: React.FC<LineProps & { payload?: ChartDataPayloadProps
 }
 
 const CustomTooltip: React.FC<any> = ({ active, payload, label }) => {
+  const t = useTranslations()
   if (active === true && payload != null && payload.length > 0) {
     return (
       <div className='bg-info p-4 rounded-btn'>
-        <div>Total climbs: <span className='font-semibold'>{payload[4].value}</span></div>
-        <div>Median: {tickFormatScoreToYdsVscale(payload[0].value)}</div>
-        <div>Low: {tickFormatScoreToYdsVscale(payload[1].value)}</div>
-        <div>High: {tickFormatScoreToYdsVscale(payload[2].value)}</div>
+        <div>{t('Logbook.climbs')} <span className='font-semibold'>{payload[4].value}</span></div>
+        <div>{t('Logbook.median')} {tickFormatScoreToYdsVscale(payload[0].value)}</div>
+        <div>{t('Logbook.low')} {tickFormatScoreToYdsVscale(payload[1].value)}</div>
+        <div>{t('Logbook.high')} {tickFormatScoreToYdsVscale(payload[2].value)}</div>
       </div>
     )
   }

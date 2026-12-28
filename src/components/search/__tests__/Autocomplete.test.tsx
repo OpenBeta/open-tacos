@@ -1,4 +1,5 @@
-import { fireEvent, render } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { fireEvent } from '@testing-library/react'
 import { autocomplete } from '@algolia/autocomplete-js'
 import { Autocomplete } from '../Autocomplete'
 

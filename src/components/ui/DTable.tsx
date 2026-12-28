@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { cragFiltersStore } from '../../js/stores'
 import { CountByDisciplineType } from '../../js/types'
 
@@ -19,6 +20,7 @@ interface DTableProps {
  * @param CountByDisciplineType stat aggregate
  */
 const DTable = ({ byDisciplineAgg }: DTableProps): JSX.Element => {
+  const t = useTranslations()
   const { trad, sport, boulder, tr } = cragFiltersStore.get
   const [myLowFreeBand, myHighFreeBand] = cragFiltersStore.get.freeBandRange()
   const [myLowBoulderBand, myHighBoulderBand] = cragFiltersStore.get.boulderBandRange()
@@ -30,10 +32,10 @@ const DTable = ({ byDisciplineAgg }: DTableProps): JSX.Element => {
       <thead className=' text-center text-xs'>
         <tr>
           <th />
-          <th className='py-1 px-2 font-normal text-secondary'>Beginner</th>
-          <th className='py-1 px-2 font-normal text-secondary'>Intermediate</th>
-          <th className='py-1 px-2 font-normal text-secondary'>Advanced</th>
-          <th className='py-1 px-2 font-normal text-secondary'>Expert</th>
+          <th className='py-1 px-2 font-normal text-secondary'>{t('Common.beginner')}</th>
+          <th className='py-1 px-2 font-normal text-secondary'>{t('Common.intermediate')}</th>
+          <th className='py-1 px-2 font-normal text-secondary'>{t('Common.advanced')}</th>
+          <th className='py-1 px-2 font-normal text-secondary'>{t('Common.expert')}</th>
         </tr>
       </thead>
       <tbody className='text-center text-secondary [border-spacing:0.25rem]'>

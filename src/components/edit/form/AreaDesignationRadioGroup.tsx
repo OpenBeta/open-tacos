@@ -1,8 +1,9 @@
+import { useTranslations } from 'next-intl'
 import { QuestionMarkCircleIcon } from '@heroicons/react/20/solid'
 import { AreaMetadataType, AreaUpdatableFieldsType } from '../../../js/types'
 import { RadioGroup } from '../../ui/form'
 import Tooltip from '../../ui/Tooltip'
-import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
+import { EntityIcon } from '@/app/[locale]/(default)/editArea/[slug]/general/components/AreaItem'
 
 import type { JSX } from 'react'
 
@@ -17,32 +18,37 @@ export interface AreaDesignationRadioGroupProps {
  * @param name form control name (default: 'areaType')
  * @param name
  */
-export const AreaDesignationRadioGroup = ({ name = 'areaType', disabled = false }: AreaDesignationRadioGroupProps): JSX.Element => (
-  <RadioGroup
-    groupLabel='Area type helps us organize subareas and climbs.'
-    groupLabelAlt={<ExplainAreaTypeLockTooltip canEdit={!disabled} />}
-    name={name}
-    disabled={disabled}
-    labels={[
-      <EntityIcon key='area' type='area' size={28} />,
-      <EntityIcon key='crag' type='crag' size={28} />,
-      <EntityIcon key='boulder' type='boulder' size={28} />]}
-    values={['area', 'crag', 'boulder']}
-    labelTips={['Group other smaller areas.', 'List rope climbing routes.', 'List boulder problems.']}
-    requiredErrorMessage='Please select an area type'
-  />
-)
+export const AreaDesignationRadioGroup = ({ name = 'areaType', disabled = false }: AreaDesignationRadioGroupProps): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <RadioGroup
+      groupLabel={t('Editor.typeHelp')}
+      groupLabelAlt={<ExplainAreaTypeLockTooltip canEdit={!disabled} />}
+      name={name}
+      disabled={disabled}
+      labels={[
+        <EntityIcon key='area' type='area' size={28} />,
+        <EntityIcon key='crag' type='crag' size={28} />,
+        <EntityIcon key='boulder' type='boulder' size={28} />]}
+      values={['area', 'crag', 'boulder']}
+      labelTips={[t('Editor.group'), t('Editor.ropeRoutes'), t('Editor.problems')]}
+      requiredErrorMessage={t('Editor.chooseType')}
+    />
+  )
+}
 
-export const ExplainAreaTypeLockTooltip = ({ canEdit }: { canEdit: boolean }): JSX.Element | null =>
-  (
+export const ExplainAreaTypeLockTooltip = ({ canEdit }: { canEdit: boolean }): JSX.Element | null => {
+  const t = useTranslations()
+  return (
     canEdit
       ? null
       : (
-        <Tooltip content='Read only when the area has climbs or contains other areas'>
+        <Tooltip content={t('Editor.readOnly')}>
           <QuestionMarkCircleIcon className='text-info w-5 h-5' />
         </Tooltip>
         )
   )
+}
 
 /**
  * Convert area leaf and boulder DB attributes to form prop.

@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react'
+import { intlWrapper } from '@/tests/renderWithIntl'
 import { useMutation, useQuery } from '@apollo/client'
 import { toast } from 'react-toastify'
 import { invalidateAreaPageCache } from '../../utils'
@@ -76,7 +77,7 @@ describe('useUpdateAreasCmd', () => {
       .mockReturnValueOnce([deleteAreaApi])
   })
 
-  function setup (): ReturnType<typeof renderHook<ReturnType<typeof useUpdateAreasCmd>, unknown>> {
+  function setup (locale: 'en' | 'es' = 'en'): ReturnType<typeof renderHook<ReturnType<typeof useUpdateAreasCmd>, unknown>> {
     return renderHook(() => useUpdateAreasCmd({
       areaId: 'area-1',
       accessToken: 'access-token',
@@ -86,8 +87,17 @@ describe('useUpdateAreasCmd', () => {
       onAddError,
       onDeleteCompleted,
       onDeleteError
-    }))
+    }), { wrapper: intlWrapper(locale) })
   }
+
+  it('shows Spanish toasts for a successful edit and a failed request', async () => {
+    updateAreaApi.mockResolvedValueOnce({ data: { updateArea: { uuid: 'area-1' } } }).mockRejectedValueOnce(new Error('offline'))
+    const { result } = setup('es')
+    await result.current.updateOneAreaCmd({ name: 'Test Area' } as any)
+    expect(mockedToast.info).toHaveBeenCalledWith('Zona actualizada ✔️')
+    await result.current.updateOneAreaCmd({ name: 'Test Area' } as any)
+    expect(mockedToast.error).toHaveBeenCalledWith('Error inesperado: offline')
+  })
 
   it('reads the area for editing via useQuery', () => {
     const { result } = setup()

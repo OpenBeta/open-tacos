@@ -1,6 +1,7 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useState, type JSX } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { Transition } from '@headlessui/react'
 import { UserCircleIcon, TagIcon } from '@heroicons/react/24/outline'
 import { urlResolver, getAreaPageFriendlyUrl, decodeHtmlEntities } from '@/js/utils'
@@ -33,6 +34,7 @@ export default function PhotoFooter ({
 }
 
 const PhotographerLink = ({ uid }: { uid: string }): JSX.Element => {
+  const t = useTranslations()
   const router = useRouter()
 
   const handleClick = (e: React.MouseEvent): void => {
@@ -48,7 +50,7 @@ const PhotographerLink = ({ uid }: { uid: string }): JSX.Element => {
     <button
       onClick={handleClick}
       className='absolute bottom-2 right-2 rounded-full bg-gray-100 bg-opacity-70 hover:bg-opacity-100 hover:ring p-1'
-      aria-label={`View ${uid}'s profile`}
+      aria-label={t('Gallery.profile', { name: uid })}
     >
       <UserCircleIcon className='text-ob-dark w-6 h-6' />
     </button>
@@ -59,6 +61,7 @@ const PhotographerLink = ({ uid }: { uid: string }): JSX.Element => {
  * A component that shows all tags when clicked
  */
 const AllTagsLink: React.FC<{ entityTags: EntityTag[] }> = ({ entityTags }) => {
+  const t = useTranslations()
   const router = useRouter()
   const [showTags, setShowTags] = useState(false)
 
@@ -78,8 +81,8 @@ const AllTagsLink: React.FC<{ entityTags: EntityTag[] }> = ({ entityTags }) => {
       <button
         onClick={handleClick}
         className='rounded-full bg-gray-100 bg-opacity-70 hover:bg-opacity-100 hover:ring p-2'
-        aria-label={`Show ${entityTags.length} tags`}
-        title={`Show ${entityTags.length} tags`}
+        aria-label={t('Gallery.showTags', { count: entityTags.length })}
+        title={t('Gallery.showTags', { count: entityTags.length })}
       >
         <TagIcon className='text-ob-dark w-4 h-4' />
       </button>
@@ -88,12 +91,12 @@ const AllTagsLink: React.FC<{ entityTags: EntityTag[] }> = ({ entityTags }) => {
         <div
           className='absolute bottom-full left-0 mb-2 p-3 bg-base-100 rounded-lg shadow-lg border w-40 z-50'
           role='dialog'
-          aria-label='Photo tags'
+          aria-label={t('Gallery.photoTags')}
         >
-          <div className='text-sm font-semibold mb-2'>Tags:</div>
+          <div className='text-sm font-semibold mb-2'>{t('Gallery.tagsLabel')}</div>
           <ul className='space-y-1' role='list'>
             {entityTags.map((tag, index) => {
-              const tagName = decodeHtmlEntities(tag.climbName ?? tag.areaName ?? 'Untitled')
+              const tagName = decodeHtmlEntities(tag.climbName ?? tag.areaName ?? t('Gallery.untitled'))
               const tagUrl = tag.type === 0
                 ? `/climb/${tag.targetId}`
                 : tag.type === 1

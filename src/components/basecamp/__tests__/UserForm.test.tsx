@@ -1,8 +1,12 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { toast } from 'react-toastify'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import axios from 'axios'
 import useSWR from 'swr'
 import UserForm from '../UserForm'
+
+jest.mock('react-toastify', () => ({ toast: { error: jest.fn() } }))
 
 jest.mock('swr', () => ({
   __esModule: true,
@@ -70,6 +74,17 @@ describe('UserForm', () => {
 
     expect(screen.getByText("Can't load user. Missing user_id.")).toBeInTheDocument()
     expect(mockedUseSWR).not.toHaveBeenCalled()
+  })
+
+  it('keeps the Spanish form open and reports a failed role change', async () => {
+    const actions = userEvent.setup()
+    const close = jest.fn()
+    mockedAxios.post.mockRejectedValueOnce(new Error('offline'))
+    render(<UserForm user={user} onClose={close} />, 'es')
+    await actions.click(screen.getByRole('button', { name: 'Roles: toggle' }))
+    await actions.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudo guardar el usuario. Vuelve a intentarlo.'))
+    expect(close).not.toHaveBeenCalled()
   })
 
   it('renders user details and saves dirty roles and org admin ids', async () => {

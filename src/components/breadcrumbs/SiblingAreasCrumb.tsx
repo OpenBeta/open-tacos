@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState, FC, ReactNode } from 'react'
 import clx from 'classnames'
 import { PlusSquare } from '@phosphor-icons/react/dist/ssr'
@@ -35,6 +36,7 @@ export const SiblingAreasCrumb: FC<Props> = ({ editMode, pathTokens, ancestors, 
 }
 
 const SiblingAreaContentPanel: FC<Omit<Props, 'children'>> = ({ editMode, pathTokens, ancestors, currentIndex }) => {
+  const t = useTranslations()
   const [siblings, setSiblings] = useState<SiblingArea[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -65,7 +67,7 @@ const SiblingAreaContentPanel: FC<Omit<Props, 'children'>> = ({ editMode, pathTo
 
   return parentUuid == null
     ? (
-      <p>Please use the search box to switch country</p>
+      <p>{t('Area.changeCountry')}</p>
       )
     : (
       <ul>
@@ -85,7 +87,7 @@ const SiblingAreaContentPanel: FC<Omit<Props, 'children'>> = ({ editMode, pathTo
                   className='px-1 mt-1 text-accent font-semibold text-xs flex gap-1 items-center'
                   rel='noreferrer'
                 >
-                  <PlusSquare /> New areas
+                  <PlusSquare /> {t('Area.addAreas')}
                 </a>
               </li>
             </>

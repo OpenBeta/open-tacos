@@ -1,6 +1,7 @@
 'use client'
 import React, { createElement, Fragment, ReactNode, useEffect, useRef, useState, type JSX } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createPortal } from 'react-dom'
+import { useTranslations } from 'next-intl'
 
 import { autocomplete, AutocompleteOptions, AutocompleteApi } from '@algolia/autocomplete-js'
 import '@algolia/autocomplete-theme-classic'
@@ -23,8 +24,8 @@ interface AutocompleteProps extends Partial<AutocompleteOptions<any>> {
  */
 export const Autocomplete2 = ({ label, open = false, onCancel, detached = true, queryParams, classNames, resultContainer, ...otherProps }: AutocompleteProps): JSX.Element => {
   const containerRef = useRef<HTMLDivElement>(null)
-  const panelRootRef = useRef<any>(null)
-  const rootRef = useRef<HTMLElement | null>(null)
+  const t = useTranslations('Search')
+  const [panel, setPanel] = useState<React.ReactPortal | null>(null)
   const [search, setSearch] = useState<AutocompleteApi<any> | null>(null)
 
   useEffect(() => {
@@ -34,6 +35,11 @@ export const Autocomplete2 = ({ label, open = false, onCancel, detached = true, 
 
     const search = autocomplete({
       openOnFocus: true,
+      translations: {
+        detachedCancelButtonText: t('cancel'),
+        clearButtonTitle: t('clear'),
+        submitButtonTitle: t('submit')
+      },
       classNames: { ...AA_DEFAULT_CLASSES, ...classNames },
       defaultActiveItemId: 0,
       container: containerRef.current,
@@ -44,18 +50,9 @@ export const Autocomplete2 = ({ label, open = false, onCancel, detached = true, 
         }
       },
       detachedMediaQuery: detached ? '' : 'none',
-      render ({ children, html, render, sections }, root) {
-        if ((panelRootRef.current == null) || rootRef.current !== root) {
-          rootRef.current = root
-          panelRootRef.current?.unmount()
-          panelRootRef.current = createRoot(root)
-        }
-
-        if (resultContainer != null) {
-          panelRootRef.current.render(resultContainer(sections))
-        } else {
-          panelRootRef.current.render(children)
-        }
+      render ({ children, sections }, root) {
+        // Keep the detached panel inside the application's locale and router providers.
+        setPanel(createPortal(resultContainer != null ? resultContainer(sections) : children, root))
       },
       ...otherProps
     })
@@ -82,7 +79,10 @@ export const Autocomplete2 = ({ label, open = false, onCancel, detached = true, 
   }
 
   return (
-    <div className='z-40 inline-flex xl:w-full' ref={containerRef} onClick={onClickHandler}>{label}</div>
+    <>
+      <div className='z-40 inline-flex xl:w-full' ref={containerRef} onClick={onClickHandler}>{label}</div>
+      {panel}
+    </>
   )
 }
 

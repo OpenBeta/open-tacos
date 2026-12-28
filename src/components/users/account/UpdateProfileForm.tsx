@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useEffect, type JSX } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import { useSession, signIn } from 'next-auth/react'
@@ -13,29 +14,30 @@ import { BaseProfilePhotoUploader } from '@/components/media/BaseUploader'
 import { ProfileImage } from '@/components/users/PublicProfile'
 import { useUserGalleryStore } from '@/js/stores/useUserGalleryStore'
 
-const validationSchema = z
-  .object({
-    displayName: z
-      .string()
-      .max(30, { message: 'You can\'t enter more than 30 characters.' })
-      .nullish().or(z.literal('')),
-    bio: z
-      .string()
-      .max(80, { message: 'You can\'t enter more than 100 characters.' })
-      .refine((text) => (text?.split(/\r\n|\r|\n/)?.length ?? 0) <= 3, { message: 'You can\'t enter more than 3 lines' })
-      .nullish().or(z.literal('')),
-    website: z
-      .string()
-      .url('Please provide a valid web address.')
-      .nullish().or(z.literal(''))
-  })
-
-type ValidationSchema = z.infer<typeof validationSchema>
-
 /**
  * A form for creating username (new user) or updating existing username.
  */
 export const UpdateProfileForm: React.FC = () => {
+  const t = useTranslations()
+  const validationSchema = z
+    .object({
+      displayName: z
+        .string()
+        .max(30, { message: t('Account.displayLimit') })
+        .nullish().or(z.literal('')),
+      bio: z
+        .string()
+        .max(80, { message: t('Account.bioLimit') })
+        .refine((text) => (text?.split(/\r\n|\r|\n/)?.length ?? 0) <= 3, { message: t('Account.lineLimit') })
+        .nullish().or(z.literal('')),
+      website: z
+        .string()
+        .url(t('Account.webAddress'))
+        .nullish().or(z.literal(''))
+    })
+
+  type ValidationSchema = z.infer<typeof validationSchema>
+
   const session = useSession()
 
   const form = useForm<ValidationSchema>({
@@ -66,7 +68,7 @@ export const UpdateProfileForm: React.FC = () => {
           }
         } catch (error) {
           console.error('Error fetching user profile:', error)
-          toast.error('Failed to load profile. Please refresh the page.')
+          toast.error(t('Account.loadError'))
         }
       }
       void doAsync()
@@ -92,9 +94,9 @@ export const UpdateProfileForm: React.FC = () => {
         bio: bio ?? '',
         website: website ?? ''
       })
-      toast.info('Profile updated')
+      toast.info(t('Account.updated'))
     } else {
-      toast.error('Unexpected error.  Please try again.')
+      toast.error(t('Common.unexpected'))
     }
   }
 
@@ -102,7 +104,7 @@ export const UpdateProfileForm: React.FC = () => {
     if (session.status === 'unauthenticated') {
       signIn('auth0').catch((error) => {
         console.error('Failed to sign in:', error)
-        toast.error('Sign in failed. Please try again.')
+        toast.error(t('Account.loginError'))
       })
     }
   }, [session.status])
@@ -121,7 +123,7 @@ export const UpdateProfileForm: React.FC = () => {
   return (
     <div className='w-full lg:max-w-md'>
 
-      <h2 className='text-2xl font-bold mb-8'>Edit Profile</h2>
+      <h2 className='text-2xl font-bold mb-8'>{t('Account.edit')}</h2>
 
       {avatarUrl !== null && avatarUrl !== '' && <EditProfileImage avatar={avatarUrl} key={avatarUrl} />}
 
@@ -130,33 +132,33 @@ export const UpdateProfileForm: React.FC = () => {
         <form onSubmit={handleSubmit(submitHandler)} className='flex flex-col gap-y-4'>
           <Input
             name='displayName'
-            label='Display name'
+            label={t('Account.displayName')}
             spellCheck={false}
             placeholder='Mary Jane'
-            helper='This could be your first name or a nickname. Spaces are allowed.'
+            helper={t('Account.displayHelp')}
           />
 
           <TextArea
             name='bio'
-            label='Short bio'
+            label={t('Account.bio')}
             spellCheck
-            placeholder='Something about you'
-            helper='Let people know more about you.'
+            placeholder={t('Account.placeholder')}
+            helper={t('Account.bioHelp')}
           />
 
           <Input
             name='website'
-            label='Website'
+            label={t('Account.website')}
             spellCheck={false}
             placeholder='https://example.com'
-            helper='Your website.'
+            helper={t('Account.websiteHelp')}
           />
 
           <button
             type='submit'
             disabled={shouldDisableSubmit}
             className='mt-6 btn btn-primary btn-solid btn-block md:btn-wide'
-          >Save changes
+          >{t('Account.save')}
           </button>
         </form>
       </FormProvider>

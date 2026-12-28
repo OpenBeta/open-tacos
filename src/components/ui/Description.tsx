@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { useMemo, useRef, useState, type JSX } from 'react'
 
 interface Props { cont: string, maxLength: number }
@@ -8,6 +9,7 @@ interface Props { cont: string, maxLength: number }
  * * `maxLength`: max number of words until truncated to nearest sentence
  */
 export default function Description ({ cont, maxLength }: Props): JSX.Element {
+  const t = useTranslations()
   const [showFull, setShow] = useState(false)
   const [content, overflowText] = useMemo(() => summarize(cont, maxLength), [cont])
   const overflow = overflowText.length > 0
@@ -25,7 +27,7 @@ export default function Description ({ cont, maxLength }: Props): JSX.Element {
             className={`text-blue-600 underline transition
               ${showFull ? 'opacity-0' : 'opacity-1'}`}
           >
-            See full description
+            {t('Area.expandDescription')}
           </button>
         </p>
 
@@ -45,7 +47,7 @@ export default function Description ({ cont, maxLength }: Props): JSX.Element {
               className={`text-blue-600 underline transition
             ${showFull ? 'opacity-1' : 'opacity-0'}`}
             >
-              Hide full description
+              {t('Area.collapseDescription')}
             </button>
           </p>
         </div>
@@ -55,7 +57,7 @@ export default function Description ({ cont, maxLength }: Props): JSX.Element {
   }
   return (
     <div>
-      {content !== '' ? content : 'No description found'}
+      {content !== '' ? content : t('Area.noDescription')}
     </div>
   )
 }

@@ -1,4 +1,6 @@
-module.exports = {
+const withNextIntl = require('next-intl/plugin')()
+
+module.exports = withNextIntl({
   output: process.env.DEPLOYMENT_ENV === 'kubernetes' ? 'standalone' : undefined,
   images: {
     loader: 'custom',
@@ -25,14 +27,14 @@ module.exports = {
   async rewrites () {
     return [
       { // A hack to pass ?gallery=true to getStaticProps()
-        source: '/u/:uid/:postid',
+        source: '/:locale(en|es)/u/:uid/:postid',
         has: [
           {
             type: 'query',
             key: 'gallery',
             value: 'true'
           }],
-        destination: '/u/:uid/:postid/gallery'
+        destination: '/:locale/u/:uid/:postid/gallery'
       }
     ]
   },
@@ -85,4 +87,4 @@ module.exports = {
   },
   cacheHandler: process.env.DEPLOYMENT_ENV === 'kubernetes' ? require.resolve('./cache-handler.mjs') : undefined,
   cacheMaxMemorySize: process.env.DEPLOYMENT_ENV === 'kubernetes' ? 0 : 512 // disable default caching because we have Redis in kubernetes deployment
-}
+})

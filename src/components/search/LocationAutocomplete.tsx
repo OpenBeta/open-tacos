@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Controller, useFormContext } from 'react-hook-form'
 
 import { Autocomplete } from './Autocomplete'
@@ -9,7 +10,9 @@ import type { JSX } from 'react'
 /**
  * Location search widget (city, town, national park)
  */
-export default function LocationAutocompleteCore ({ placeholder = 'A city or a well-known location', onReset, onSelect, queryParams }: AutoCompleteDefaultProps): JSX.Element {
+export default function LocationAutocompleteCore ({ placeholder: suppliedPlaceholder, onReset, onSelect, queryParams }: AutoCompleteDefaultProps): JSX.Element {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Filters.city')
   return (
     <Autocomplete
       isMobile
@@ -18,7 +21,7 @@ export default function LocationAutocompleteCore ({ placeholder = 'A city or a w
       onReset={onReset}
       getSources={
         async ({ query }) => {
-          const sources = [await searchPoi(onSelect)]
+          const sources = [await searchPoi(onSelect, t('Filters.noResults'))]
           return sources
         }
       }
@@ -30,6 +33,7 @@ export default function LocationAutocompleteCore ({ placeholder = 'A city or a w
  * Location search widget to be used as a form control with React-hook-form
  */
 export const LocationAutocompleteControl = ({ placeholder, onReset, onSelect, queryParams, label, errorMesage, tip }: AutoCompleteFormControlProps<PoiDoc>): JSX.Element => {
+  const t = useTranslations()
   const { control } = useFormContext()
   return (
     <div className='form-control'>
@@ -39,7 +43,7 @@ export const LocationAutocompleteControl = ({ placeholder, onReset, onSelect, qu
       <Controller
         control={control}
         name='placeSearch'
-        rules={{ required: 'Please select a location' }}
+        rules={{ required: t('Filters.location') }}
         render={({ field: { onChange } }) =>
           <LocationAutocompleteCore
             placeholder={placeholder}

@@ -1,4 +1,5 @@
-import { TickSchema } from '../TickForm'
+import { english } from '@/tests/translator'
+import { tickSchema } from '../TickForm'
 
 jest.mock('../../../js/graphql/Client', () => ({
   graphqlClient: {}
@@ -8,7 +9,7 @@ jest.mock('next-auth/react', () => ({
   useSession: () => ({ data: null, status: 'unauthenticated' })
 }))
 
-describe('TickSchema validation', () => {
+describe('tickSchema validation', () => {
   const baseTick = {
     name: 'Midnight Lightning',
     climbId: 'climb-123',
@@ -22,7 +23,7 @@ describe('TickSchema validation', () => {
       ...baseTick,
       dateClimbed: new Date('2023-05-15')
     }
-    await expect(TickSchema.validate(tick)).resolves.toMatchObject({
+    await expect(tickSchema(english).validate(tick)).resolves.toMatchObject({
       name: 'Midnight Lightning',
       dateClimbed: new Date('2023-05-15')
     })
@@ -33,7 +34,7 @@ describe('TickSchema validation', () => {
       ...baseTick,
       dateClimbed: null
     }
-    await expect(TickSchema.validate(tickWithoutDate)).resolves.toMatchObject({
+    await expect(tickSchema(english).validate(tickWithoutDate)).resolves.toMatchObject({
       name: 'Midnight Lightning',
       dateClimbed: null
     })
@@ -44,7 +45,7 @@ describe('TickSchema validation', () => {
       ...baseTick,
       dateClimbed: ''
     }
-    await expect(TickSchema.validate(tickWithEmptyDate)).resolves.toMatchObject({
+    await expect(tickSchema(english).validate(tickWithEmptyDate)).resolves.toMatchObject({
       name: 'Midnight Lightning',
       dateClimbed: null
     })
@@ -57,6 +58,6 @@ describe('TickSchema validation', () => {
       ...baseTick,
       dateClimbed: futureDate
     }
-    await expect(TickSchema.validate(tickWithFutureDate)).rejects.toThrow(/Please include a date in the past/i)
+    await expect(tickSchema(english).validate(tickWithFutureDate)).rejects.toThrow(/Please include a date in the past/i)
   })
 })

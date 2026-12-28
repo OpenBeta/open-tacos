@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { XCircleIcon } from '@heroicons/react/20/solid'
 import NetworkSquareIcon from '../../assets/icons/network-square-icon.svg'
 
@@ -18,6 +19,7 @@ interface PhotoTagProps {
 }
 
 export default function Tag ({ mediaId, tag, onDelete, size = 'md', showDelete = false, isAuthorized = false }: PhotoTagProps): JSX.Element | null {
+  const t = useTranslations()
   const [url, name] = resolver(tag)
   if (url == null || name == null) return null
   const displayName = decodeHtmlEntities(name)
@@ -45,7 +47,7 @@ export default function Tag ({ mediaId, tag, onDelete, size = 'md', showDelete =
               e.preventDefault()
               void onDelete({ mediaId, tagId: tag.id, entityId: tag.targetId, entityType: tag.type, ancestorList: tag.ancestors.split(',') })
             }}
-            title='Delete tag'
+            title={t('Gallery.deleteTag')}
           >
             <div className='rounded-full -mr-2.5'>
               <XCircleIcon className={clx('cursor-pointer stroke-1 hover:stroke-2', size === 'lg' ? 'w-6 h-6' : 'w-5 h-5')} />

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { PureComponent } from 'react'
 import PropTypes from 'prop-types'
 import { BarChart, Bar, XAxis } from 'recharts'
@@ -39,6 +40,7 @@ const data = [
 
 export default class GradeDistribution extends PureComponent {
   render () {
+    const t = useTranslations()
     return (
       // justify-items-center items-center
       <table className='table-auto'>
@@ -64,9 +66,9 @@ export default class GradeDistribution extends PureComponent {
         </tbody>
         <tfoot className='text-xs text-center text-gray-500'>
           <tr>
-            <th>Climbs</th>
-            <th>Type</th>
-            <th>Grade distribution</th>
+            <th>{t('Common.climbs')}</th>
+            <th>{t('Common.type')}</th>
+            <th>{t('Home.distribution')}</th>
           </tr>
         </tfoot>
       </table>

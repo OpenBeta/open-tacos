@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Transition } from '@headlessui/react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 import cx from 'classnames'
@@ -36,12 +37,13 @@ interface Props {
  * Supply the body of this dialog as a child
  * */
 export default function AlertDialog (props: Props): JSX.Element {
+  const t = useTranslations()
   const [isOpen, setIsOpen] = useState(false)
 
-  const title = props.title ?? 'Are you sure?'
+  const title = props.title ?? t('Common.confirmAction')
   const body = props.children
-  const cancelText = props.cancelText ?? 'Cancel'
-  const confirmText = props.confirmText ?? 'Okay'
+  const cancelText = props.cancelText ?? t('Common.cancel')
+  const confirmText = props.confirmText ?? t('Common.okay')
 
   return (
     <AlertDialogPrimitive.Root open={isOpen} onOpenChange={setIsOpen}>
@@ -154,7 +156,7 @@ interface LeanAlertProps {
  * @param cancelAction A button of type `AlertDialogPrimitive.Action` that closes the alert on click.  You can register an `onClick()` to perform some action.
  * @param noncancelAction Any kind of React component/button that doesn't close the alert on click.  Use this if you want to perform an action on click and keep the alert open.
  */
-export const LeanAlert = ({ icon = null, title = null, description = null, children = DefaultOkButton, closeOnEsc = true, onEscapeKeyDown = () => {}, className = '', stackChildren = false }: LeanAlertProps): JSX.Element => {
+export const LeanAlert = ({ icon = null, title = null, description = null, children = <DefaultOkButton />, closeOnEsc = true, onEscapeKeyDown = () => {}, className = '', stackChildren = false }: LeanAlertProps): JSX.Element => {
   return (
     <AlertDialogPrimitive.Root defaultOpen>
       <AlertDialogPrimitive.Overlay className='fixed inset-0 bg-black/60 z-50' />
@@ -183,7 +185,10 @@ export const LeanAlert = ({ icon = null, title = null, description = null, child
   )
 }
 
-const DefaultOkButton = <AlertDialogPrimitive.Action className='btn btn-primary btn-md btn-wide'>OK</AlertDialogPrimitive.Action>
+const DefaultOkButton = (): JSX.Element => {
+  const t = useTranslations()
+  return <AlertDialogPrimitive.Action className='btn btn-primary btn-md btn-wide'>{t('Common.accept')}</AlertDialogPrimitive.Action>
+}
 
 export const AlertAction = AlertDialogPrimitive.Action
 

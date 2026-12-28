@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import axios from 'axios'
 import { useSession, signIn } from 'next-auth/react'
@@ -112,6 +113,14 @@ describe('Users dashboard', () => {
     rerender(<Users />)
     expect(screen.getByText("You're not authorized to view this page.")).toBeInTheDocument()
     expect(mockedSignIn).not.toHaveBeenCalled()
+  })
+
+  it('renders Spanish account counts and keeps user links localized', () => {
+    mockedUseSession.mockReturnValue({ status: 'authenticated', data: { user: { metadata: { roles: ['user_admin'] } } } })
+    render(<Users />, 'es')
+    expect(screen.getByRole('heading', { name: 'Usuarios' })).toBeInTheDocument()
+    expect(screen.getByText('1 cuenta')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'climber_1' })).toHaveAttribute('href', '/es/u/climber_1')
   })
 
   it('renders admin user tables, opens edit modal, migrates passwordless user and downloads CSV', async () => {

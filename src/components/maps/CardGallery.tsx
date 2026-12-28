@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import useEmblaCarousel from 'embla-carousel-react'
 import Image from 'next/image'
 import clx from 'classnames'
@@ -44,6 +45,7 @@ export const MiniCarousel: React.FC<{ mediaList: MediaWithTagsInMapTile[] }> = (
  * @see https://www.embla-carousel.com/guides/slide-sizes/
  */
 const Slide: React.FC<{ media: MediaWithTagsInMapTile, isSingle: boolean }> = ({ media, isSingle }) => {
+  const t = useTranslations()
   const { mediaUrl, width, height } = media
   return (
     <div className={clx('grow-0 shrink-0  min-w-0 h-40 bg-base-200',
@@ -52,7 +54,7 @@ const Slide: React.FC<{ media: MediaWithTagsInMapTile, isSingle: boolean }> = ({
     >
       <Image
         src={mediaUrl}
-        alt='media'
+        alt={t('Maps.media')}
         width={width}
         height={height}
         sizes='10vw'

@@ -1,7 +1,7 @@
 import slugify from 'slugify'
 import { notFound } from 'next/navigation'
 import { validate } from 'uuid'
-import { formatDistanceToNowStrict, differenceInYears, format } from 'date-fns'
+import { type Locale, formatDistanceToNowStrict, differenceInYears, format } from 'date-fns'
 
 import { ClimbTypeToColor } from './constants'
 import { AreaType, ClimbType, ClimbDisciplineRecord, ClimbDiscipline, MediaWithTags, MediaConnection, AreaMetadataType } from './types'
@@ -234,13 +234,13 @@ export const checkWebsiteUrl = (url: string | null | undefined, allowRetest?: bo
  * @param dateUploaded
  * @returns string formatted like "9 days ago, 4 months ago, 8 seconds ago, etc."
  */
-export const getUploadDateSummary = (dateUploaded: Date): string => {
+export const getUploadDateSummary = (dateUploaded: Date, locale?: Locale): string => {
   dateUploaded = new Date(dateUploaded)
   const currentTime = new Date()
   if (differenceInYears(currentTime, dateUploaded) >= 1) {
-    return format(dateUploaded, 'MMM yyyy')
+    return format(dateUploaded, 'MMM yyyy', { locale })
   }
-  return formatDistanceToNowStrict(dateUploaded, { addSuffix: true })
+  return formatDistanceToNowStrict(dateUploaded, { locale, addSuffix: true })
 }
 
 /**

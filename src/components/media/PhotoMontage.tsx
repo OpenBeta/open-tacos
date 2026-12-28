@@ -1,7 +1,8 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useState, type JSX } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import clx from 'classnames'
 import { SquaresFour } from '@phosphor-icons/react/dist/ssr'
 
@@ -28,6 +29,7 @@ export interface PhotoMontageProps {
  * @see https://nextjs.org/docs/api-reference/next/image
  */
 const PhotoMontage = ({ photoList: initialList, totalPhotos, entityUuid, entityType = 'area' }: PhotoMontageProps): JSX.Element | null => {
+  const t = useTranslations()
   const { isMobile } = useResponsive()
   const [hover, setHover] = useState(false)
   const shuffledList = initialList
@@ -57,7 +59,7 @@ const PhotoMontage = ({ photoList: initialList, totalPhotos, entityUuid, entityT
             href={`/gallery/${entityUuid}?type=${entityType}`}
             className='btn btn-sm btn-outline w-full'
           >
-            <SquaresFour size={16} />See all {totalPhotoCount} photos
+            <SquaresFour size={16} />{t('Gallery.allPhotos', { count: totalPhotoCount })}
           </Link>
         )}
       </div>
@@ -161,11 +163,12 @@ const PhotoMontage = ({ photoList: initialList, totalPhotos, entityUuid, entityT
 }
 
 const OpenGalleryButton: React.FC<{ count: number, entityUuid?: string, entityType?: 'area' | 'climb' }> = ({ count, entityUuid, entityType = 'area' }) => {
+  const t = useTranslations()
   if (entityUuid == null) {
     return (
       <div className='absolute right-8 top-[70%] drop-shadow-md'>
         <button className='btn btn-sm btn-outline bg-base-200/60' disabled>
-          <SquaresFour size={16} />See {count} photos in gallery
+          <SquaresFour size={16} />{t('Gallery.inGallery', { count })}
         </button>
       </div>
     )
@@ -177,7 +180,7 @@ const OpenGalleryButton: React.FC<{ count: number, entityUuid?: string, entityTy
         href={`/gallery/${entityUuid}?type=${entityType}`}
         className='btn btn-sm btn-outline bg-base-200/60'
       >
-        <SquaresFour size={16} />See {count} photos in gallery
+        <SquaresFour size={16} />{t('Gallery.inGallery', { count })}
       </Link>
     </div>
   )

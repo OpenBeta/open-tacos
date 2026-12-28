@@ -1,7 +1,8 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useEffect, type JSX } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { GraphQLError } from 'graphql'
 import { signIn, useSession } from 'next-auth/react'
 import useUpdateAreasCmd from '../../js/hooks/useUpdateAreasCmd'
@@ -30,6 +31,7 @@ interface HtmlFormProps {
  * @param onSuccess Optional callback
  */
 export default function DeleteAreaAndClimbForm ({ uuid, name, parentUuid, returnToParentPageAfterDelete = false, isClimb = false, onSuccess }: DeleteFormProps): JSX.Element {
+  const t = useTranslations()
   const session = useSession()
   const router = useRouter()
 
@@ -84,7 +86,7 @@ export default function DeleteAreaAndClimbForm ({ uuid, name, parentUuid, return
 
   if (session.status !== 'authenticated') {
     return (
-      <div className='dialog-form-default'>Checking authorization...</div>
+      <div className='dialog-form-default'>{t('Editor.checking')}</div>
     )
   }
 
@@ -96,16 +98,21 @@ export default function DeleteAreaAndClimbForm ({ uuid, name, parentUuid, return
     <FormProvider {...form}>
       {/* eslint-disable-next-line */}
       <form onSubmit={handleSubmit(submitHandler)} className='dialog-form-default'>
-        <div>You're about to delete '<span className='font-semibold'>{name}</span>'.  Type <b>DELETE</b> to confirm.</div>
+        <div>{t.rich('Editor.confirmDelete', {
+          item: name,
+          name: chunks => <span className='font-semibold'>{chunks}</span>,
+          code: chunks => <b>{chunks}</b>
+        })}
+        </div>
         <Input
           label=''
           name='confirmation'
           registerOptions={{
-            required: 'A confirmation is required.',
+            required: t('Editor.confirmationRequired'),
             validate: {
               confirm: (v: string): string | undefined => {
                 if (v === 'DELETE') return undefined
-                return 'Type DELETE in uppercase'
+                return t('Editor.uppercase')
               }
 
             }
@@ -116,7 +123,7 @@ export default function DeleteAreaAndClimbForm ({ uuid, name, parentUuid, return
           className='mt-4 btn btn-primary w-full'
           disabled={isSubmitting}
           type='submit'
-        >{isSubmitting ? 'Deleting...' : 'Delete'}
+        >{isSubmitting ? t('Editor.deleting') : t('Common.delete')}
         </button>
       </form>
     </FormProvider>

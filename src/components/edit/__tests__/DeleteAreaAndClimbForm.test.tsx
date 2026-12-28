@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
@@ -72,6 +73,16 @@ describe('DeleteAreaAndClimbForm', () => {
 
     expect(screen.getByText('Checking authorization...')).toBeInTheDocument()
     await waitFor(() => expect(mockedSignIn).toHaveBeenCalledWith('auth0'))
+  })
+
+  it('localizes the prompt and validation while requiring the literal DELETE token', async () => {
+    const user = userEvent.setup()
+    render(<DeleteAreaAndClimbForm parentUuid='parent-1' uuid='area-1' name='Test Area' />, 'es')
+    expect(screen.getByText(/Estás a punto de eliminar/)).toHaveTextContent('Test Area')
+    await user.type(screen.getByRole('textbox'), 'eliminar')
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }))
+    expect(await screen.findByText('Escribe DELETE en mayúsculas')).toBeInTheDocument()
+    expect(mockDeleteOneAreaCmd).not.toHaveBeenCalled()
   })
 
   it('requires DELETE confirmation and deletes an area', async () => {

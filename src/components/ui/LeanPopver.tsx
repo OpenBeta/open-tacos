@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Popover } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 
@@ -21,14 +22,16 @@ const LeanPopover: React.FC<any> = ({ btnClz, btnLabel, children }) => {
   )
 }
 
-export const ContentPanel: React.FC<any> = ({ className, onApply, btnApplyLabel = 'Apply', children }) => {
+export const ContentPanel: React.FC<any> = ({ className, onApply, btnApplyLabel: suppliedBtnApplyLabel, children }) => {
+  const t = useTranslations()
+  const btnApplyLabel = suppliedBtnApplyLabel ?? t('Common.apply')
   return (
     <div className={className}>
       {children}
       <hr className='mt-8' />
       <footer className='mt-2 flex justify-between items-center'>
         <Popover.Button className='text-secondary hover:underline'>
-          Cancel
+          {t('Common.cancel')}
         </Popover.Button>
         <Popover.Button
           className='text-primary-contrast bg-slate-800 rounded-md px-2 py-0.5'

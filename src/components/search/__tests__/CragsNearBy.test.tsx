@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react'
-import { CragDensity, LABELS } from '../CragsNearBy'
+import { english } from '@/tests/translator'
+import { screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { CragDensity, densityLabels } from '../CragsNearBy'
 
 jest.mock('../../../js/graphql/Client', () => ({
   graphqlClient: {}
@@ -22,9 +24,9 @@ describe('CragDensity', () => {
     expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.getByText('1')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
-    expect(screen.getByText(LABELS[0].label)).toBeInTheDocument()
-    expect(screen.getByText(LABELS[48].label)).toBeInTheDocument()
-    expect(screen.getByText(LABELS[160].label)).toBeInTheDocument()
-    expect(screen.getByText(LABELS.theRest.label)).toBeInTheDocument()
+    expect(screen.getByText(densityLabels(english)[0].label)).toBeInTheDocument()
+    expect(screen.getByText(densityLabels(english)[48].label)).toBeInTheDocument()
+    expect(screen.getByText(densityLabels(english)[160].label)).toBeInTheDocument()
+    expect(screen.getByText(densityLabels(english).theRest.label)).toBeInTheDocument()
   })
 })

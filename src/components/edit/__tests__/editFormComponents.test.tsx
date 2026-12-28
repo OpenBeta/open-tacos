@@ -1,4 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { english } from '@/tests/translator'
+import { screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import Grade, { GradeContexts } from '../../../js/grades/Grade'
@@ -9,12 +11,12 @@ import {
   areaDesignationToForm
 } from '../form/AreaDesignationRadioGroup'
 import { BoulderingGradeInput, TradSportGradeInput } from '../form/GradeTextInput'
-import { LegacyFAInput, LEGACY_FA_FORM_VALIDATION_RULES } from '../form/LegacyFAInput'
-import { TotalLengthInput, CLIMB_LENGTH_FORM_VALIDATION_RULES } from '../form/TotalLengthInput'
+import { LegacyFAInput, legacyFaRules } from '../form/LegacyFAInput'
+import { TotalLengthInput, climbLengthRules } from '../form/TotalLengthInput'
 
 import type { JSX } from 'react'
 
-jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: () => null
 }))
 
@@ -66,12 +68,12 @@ describe('edit form input components', () => {
   }
 
   it('renders total length and legacy FA inputs with their validation rules', () => {
-    expect(CLIMB_LENGTH_FORM_VALIDATION_RULES).toEqual({
+    expect(climbLengthRules(english)).toEqual({
       min: { value: 1, message: 'Enter a value between 1 and 9999.  Leave blank if unknown.' },
       max: { value: 9999, message: 'Enter a value between 1 and 9999.  Leave blank if unknown.' },
       valueAsNumber: true
     })
-    expect(LEGACY_FA_FORM_VALIDATION_RULES.maxLength).toEqual({
+    expect(legacyFaRules(english).maxLength).toEqual({
       value: 100,
       message: '100 characters max'
     })

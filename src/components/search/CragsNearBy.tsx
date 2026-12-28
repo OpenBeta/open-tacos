@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import React, { type JSX } from 'react'
 import {
   gql,
@@ -14,6 +16,7 @@ const GET_CRAGS_NEAR = gql`query CragsNear($placeId: String, $lng: Float, $lat: 
   }`
 
 const CragsNearBy = ({ center, placeId }: { center: [number, number], placeId: string }): JSX.Element | null => {
+  const t = useTranslations()
   const { loading, data } = useQuery(GET_CRAGS_NEAR, {
     client: graphqlClient,
     variables: {
@@ -29,7 +32,7 @@ const CragsNearBy = ({ center, placeId }: { center: [number, number], placeId: s
 
   if (loading) {
     return (
-      <div>{loading && 'loading'}</div>
+      <div>{loading && t('Common.loading')}</div>
     )
   }
   return (
@@ -40,6 +43,8 @@ const CragsNearBy = ({ center, placeId }: { center: [number, number], placeId: s
 export default CragsNearBy
 
 export const CragDensity = ({ crags }: { crags: any[] }): JSX.Element => {
+  const t = useTranslations()
+  const LABELS = densityLabels(t)
   return (
     <div className='mt-4 w-full'>
       <div className='flex items-end space-x-2 w-full'>
@@ -49,9 +54,7 @@ export const CragDensity = ({ crags }: { crags: any[] }): JSX.Element => {
               <div key={_id} className='flex-1'>
                 <div className='text-xl text-center'>{count}</div>
                 <div className='text-center text-xs text-secondary'>
-                  {/* @ts-expect-error */
-                   LABELS[_id].label
-                  }
+                  {LABELS[_id].label}
                 </div>
               </div>
             )
@@ -61,25 +64,25 @@ export const CragDensity = ({ crags }: { crags: any[] }): JSX.Element => {
   )
 }
 
-export const LABELS = {
+export const densityLabels = (t: Translator): Record<string, { label: string, width: number }> => ({
   0: {
-    label: 'Under 30 miles',
+    label: t('Filters.nearby'),
     width: 4
   },
   48: {
-    label: '30 - 60 miles',
+    label: t('Filters.short'),
     width: 8
   },
   96: {
-    label: '60 - 100 miles',
+    label: t('Filters.medium'),
     width: 16
   },
   160: {
-    label: '100 - 150 miles',
+    label: t('Filters.long'),
     width: 16
   },
   theRest: {
-    label: 'More than 150 miles',
+    label: t('Filters.distant'),
     width: 20
   }
-}
+})

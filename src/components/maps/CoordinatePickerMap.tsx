@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import React, { useCallback, useState, useRef, useEffect } from 'react'
 import { Map, ScaleControl, NavigationControl, Marker, GeolocateControl, GeolocateResultEvent, MapLayerMouseEvent, MapEvent } from 'react-map-gl/maplibre'
 import type { StyleSpecification } from 'maplibre-gl'
@@ -42,6 +43,7 @@ interface Coord {
 }
 
 export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoordinateConfirmed, currentAreaId }) => {
+  const t = useTranslations()
   const initialZoom = 14
   const [cursor, setCursor] = useState<string>('default')
   const [coord, setCoord] = useState<Coord>({
@@ -147,10 +149,10 @@ export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoor
           </Marker>
         )}
         <AlertDialog
-          title='Confirm Selection'
-          button={<button ref={triggerButtonRef} className='hidden'>Open Dialog</button>} // Hidden button as trigger
-          confirmText='Confirm'
-          cancelText='Cancel'
+          title={t('Maps.selection')}
+          button={<button ref={triggerButtonRef} className='hidden'>{t('Maps.dialog')}</button>} // Hidden button as trigger
+          confirmText={t('Common.confirm')}
+          cancelText={t('Common.cancel')}
           onConfirm={confirmSelection}
           onCancel={() => {
             setCoord((prev) => ({ initialCoordinate: prev.initialCoordinate, newSelectedCoordinate: null }))
@@ -160,7 +162,7 @@ export const CoordinatePickerMap: React.FC<CoordinatePickerMapProps> = ({ onCoor
           hideTitle
           customPositionClasses={anchorClass}
         >
-          Coordinates: {newSelectedCoordinate !== null ? `${newSelectedCoordinate.lat.toFixed(5)}, ${newSelectedCoordinate.lng.toFixed(5)}` : ''}
+          {t('Maps.coordinates')} {newSelectedCoordinate !== null ? `${newSelectedCoordinate.lat.toFixed(5)}, ${newSelectedCoordinate.lng.toFixed(5)}` : ''}
         </AlertDialog>
       </Map>
 

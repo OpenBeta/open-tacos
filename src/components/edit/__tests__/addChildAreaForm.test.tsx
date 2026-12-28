@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import userEvent from '@testing-library/user-event'
 import { useSession, signIn } from 'next-auth/react'
 import AddChildAreaForm, { AddSucessAlert, AddErrorAlert } from '../AddChildAreaForm'
@@ -12,7 +13,7 @@ jest.mock('../../../js/hooks/useUpdateAreasCmd', () => ({
   __esModule: true,
   default: jest.fn()
 }))
-jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: ({ type }: { type: string }) => <span data-testid={`entity-icon-${type}`}>{type}</span>
 }))
 jest.mock('../alerts/Alerts', () => ({

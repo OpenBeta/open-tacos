@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { LexicalComposer } from '@lexical/react/LexicalComposer'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
 import { PlainTextPlugin } from '@lexical/react/LexicalPlainTextPlugin'
@@ -28,7 +29,9 @@ export interface MarkdownEditorProps {
 /**
  * Multiline markdown editor with react-hook-form support.
  */
-export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({ fieldName, initialValue = '', preview = false, placeholder = 'Enter some text', rules, className, previewClassname }) => {
+export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({ fieldName, initialValue = '', preview = false, placeholder: suppliedPlaceholder, rules, className, previewClassname }) => {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Editor.enterText')
   const config = mdeditorConfig(initialValue, preview)
   return (
     <div className={clx(className, preview ? previewClassname : '')}>
@@ -38,7 +41,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({ fieldName, initi
             <>
               <RichTextPlugin
                 contentEditable={<ContentEditable data-lpignore='true' className={config.theme?.input} />}
-                placeholder={<MDPlaceholder text='Nothing to preview' className={config.theme?.placeholder} />}
+                placeholder={<MDPlaceholder text={t('Editor.emptyPreview')} className={config.theme?.placeholder} />}
                 ErrorBoundary={LexicalErrorBoundary}
               />
               <ListPlugin />

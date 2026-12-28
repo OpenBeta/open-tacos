@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import React, { type JSX } from 'react'
 import Head from 'next/head'
 
@@ -11,17 +12,16 @@ interface SEOProps {
 
 const siteMetadata = {
   title: 'OpenBeta',
-  description: 'Share your climbing adventure photos and contribute to the climbing route catalog.',
-  author: 'hello@openbeta.io',
-  keywords: 'rock climbing wiki, climbing api, climbing beta, climbing guidebooks, openbeta, open data'
+  author: 'hello@openbeta.io'
 }
 
-export default function SeoTags ({ description = '', keywords = [], title, images = [], author }: SEOProps): JSX.Element {
-  const metaDescription = description ?? siteMetadata.description
+export default function SeoTags ({ description, keywords = [], title, images = [], author }: SEOProps): JSX.Element {
+  const t = useTranslations()
+  const metaDescription = description ?? t('Edit.contributeDescription')
   const metaTitle = title ?? siteMetadata.title
   const metaImages = images.length > 0 ? images : ['https://tacos.openbeta.io/liberty-bell-hero.jpeg']
   const metaAuthor = author ?? siteMetadata.author
-  const metaKeywords = keywords?.length > 0 ? keywords.join(',') : siteMetadata.keywords
+  const metaKeywords = keywords?.length > 0 ? keywords.join(',') : t('Metadata.keywords')
 
   return (
     <Head>

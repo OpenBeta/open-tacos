@@ -1,5 +1,6 @@
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Form } from './FormHelper'
 import Input from '../Input'

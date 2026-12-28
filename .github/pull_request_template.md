@@ -40,3 +40,11 @@ Issue #
 
 
 
+### Localization
+
+For user-visible changes, follow [I18N.md](../I18N.md).
+
+- [ ] Updated all affected catalogs, including validation, errors and accessibility labels. Removed retired keys.
+- [ ] Tested English and Spanish, including original data, grades, links and submitted values. Ran the catalog check.
+- [ ] Checked localized metadata, alternates, sitemap and static rendering where routes changed.
+- [ ] Recorded native-speaker review for changed translations and verified layout at mobile and desktop widths.

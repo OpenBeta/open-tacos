@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { AutocompleteClassNames } from '@algolia/autocomplete-js'
 import { TagIcon } from '@heroicons/react/24/outline'
 
@@ -34,10 +35,11 @@ const TAGGING_NAVIGATOR = {
  * Search box for tagging
  */
 export default function ClimbSearchForTagging ({ openSearch = false, onSelect, onCancel, label = <TagIconLabel /> }: XSearchProps): JSX.Element {
+  const t = useTranslations('Navigation')
   return (
     <Autocomplete2
       label={label}
-      placeholder='Climb search'
+      placeholder={t('search')}
       open={openSearch}
       onCancel={onCancel}
       navigator={TAGGING_NAVIGATOR}
@@ -51,10 +53,14 @@ export default function ClimbSearchForTagging ({ openSearch = false, onSelect, o
   )
 }
 
-const TagIconLabel = (): JSX.Element =>
-  <button className='btn btn-ghost btn-circle' aria-label='climb-search'>
-    <TagIcon className='w-6 h-6' />
-  </button>
+const TagIconLabel = (): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <button className='btn btn-ghost btn-circle' aria-label={t('Gallery.search')}>
+      <TagIcon className='w-6 h-6' />
+    </button>
+  )
+}
 
 // For customization see algolia.css
 export const AA_CUSTOM_TRIGGER_CLASSES: Partial<AutocompleteClassNames> = {

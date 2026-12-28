@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useState, MouseEventHandler, type JSX } from 'react'
 import classNames from 'classnames'
 import { TagIcon, PlusIcon } from '@heroicons/react/24/outline'
@@ -84,6 +85,7 @@ export interface TagListProps {
  * Mobile tag list wrapped in a popup menu
  */
 export const MobilePopupTagList: React.FC<TagListProps> = ({ mediaWithTags, isAuthorized = false }) => {
+  const t = useTranslations()
   const session = useSession()
   const { addEntityTagCmd, removeEntityTagCmd } = useMediaCmd()
   const [openSearch, setOpenSearch] = useState(false)
@@ -97,9 +99,9 @@ export const MobilePopupTagList: React.FC<TagListProps> = ({ mediaWithTags, isAu
   }
   const { id, entityTags } = mediaWithTags
   return (
-    <div aria-label='tag popup'>
+    <div aria-label={t('Gallery.popup')}>
       <DropdownMenu>
-        <DropdownTrigger className='btn btn-circle btn-ghost' aria-label='tag menu'>
+        <DropdownTrigger className='btn btn-circle btn-ghost' aria-label={t('Gallery.menu')}>
           <TagIcon className='w-8 h-8' />
         </DropdownTrigger>
         <DropdownContent align='end'>
@@ -120,7 +122,7 @@ export const MobilePopupTagList: React.FC<TagListProps> = ({ mediaWithTags, isAu
           <DropdownSeparator />
           <DropdownItem
             icon={<PlusIcon className='w-5 h-5' />}
-            text='Add new tag'
+            text={t('Gallery.addTag')}
             className='font-bold'
             onSelect={() => {
               if (isAuthorized) {
@@ -131,7 +133,7 @@ export const MobilePopupTagList: React.FC<TagListProps> = ({ mediaWithTags, isAu
             }}
           />
           <DropdownSeparator />
-          <DropdownItem text='Cancel' />
+          <DropdownItem text={t('Common.cancel')} />
         </DropdownContent>
       </DropdownMenu>
       <AddTag
@@ -149,7 +151,11 @@ interface AddTagBadgeProps {
   onClick?: MouseEventHandler<HTMLButtonElement>
 }
 
-const AddTagBadge = ({ onClick = () => {} }: AddTagBadgeProps): JSX.Element =>
-  <button className='inline-flex flex-nowrap badge gap-1' onClick={onClick}>
-    <PlusIcon className='w-4 h-4 inline-block' /> <span className='whitespace-nowrap'>New tag</span>
-  </button>
+const AddTagBadge = ({ onClick = () => {} }: AddTagBadgeProps): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <button className='inline-flex flex-nowrap badge gap-1' onClick={onClick}>
+      <PlusIcon className='w-4 h-4 inline-block' /> <span className='whitespace-nowrap'>{t('Gallery.newTag')}</span>
+    </button>
+  )
+}

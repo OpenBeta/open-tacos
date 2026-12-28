@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import { useEffect, useState, type JSX } from 'react'
 import { useForm, FormProvider } from 'react-hook-form'
 import clx from 'classnames'
@@ -11,41 +13,41 @@ import useUpdateAreasCmd from '../../js/hooks/useUpdateAreasCmd'
 
 export const LATLNG_PATTERN = /^\s*(?<lat>[-+]?(?:[1-8]?\d(?:\.\d+)?|90(?:\.0+)?))\s*,\s*(?<lng>[-+]?(?:180(?:\.0+)?|(?:1[0-7]\d|[1-9]?\d)(?:\.\d+)?))\s*$/
 
-export const AREA_NAME_FORM_VALIDATION_RULES: RulesType = {
-  required: 'A name is required.',
+export const areaNameRules = (t: Translator): RulesType => ({
+  required: t('Validation.nameRequired'),
   minLength: {
     value: 2,
-    message: 'Minimum 2 characters.'
+    message: t('Validation.minTwo')
   },
   maxLength: {
     value: 120,
-    message: 'Maximum 120 characters.'
+    message: t('Validation.maxName')
   }
-}
+})
 
-export const AREA_LATLNG_FORM_VALIDATION_RULES: RulesType = {
+export const areaLatlngRules = (t: Translator): RulesType => ({
   validate: {
     validLatLng:
     (v: string): string | undefined => {
       if ((v?.length ?? 0) === 0) return undefined
-      return LATLNG_PATTERN.test(v) ? undefined : 'Invalid coordinates. Example: 46.433333,11.85'
+      return LATLNG_PATTERN.test(v) ? undefined : t('Editor.invalidCoordinates')
     }
   }
-}
+})
 
-export const AREA_DESCRIPTION_FORM_VALIDATION_RULES: RulesType = {
+export const areaDescriptionRules = (t: Translator): RulesType => ({
   maxLength: {
     value: 10000,
-    message: 'Maximum 10,000 characters.'
+    message: t('Editor.maximum')
   }
-}
+})
 
-export const AREA_LOCATION_FORM_VALIDATION_RULES: RulesType = {
+export const areaLocationRules = (t: Translator): RulesType => ({
   maxLength: {
     value: 10000,
-    message: 'Maximum 10,000 characters.'
+    message: t('Editor.maximum')
   }
-}
+})
 
 export interface ChildAreaBaseProps {
   areaUuid: string
@@ -61,6 +63,7 @@ interface HtmlFormProps extends AreaUpdatableFieldsType {
  * @deprecated replaced by the new editArea page
  */
 export default function AreaEditForm (props: AreaType & { formRef?: any }): JSX.Element {
+  const t = useTranslations()
   const { uuid, areaName, shortCode, pathTokens, content: { description }, children, climbs, metadata, formRef } = props
   const { lat, lng } = metadata
 
@@ -113,7 +116,7 @@ export default function AreaEditForm (props: AreaType & { formRef?: any }): JSX.
 
     const isEmptyDoc = Object.keys(doc).length === 0
     if (isEmptyDoc) {
-      toast.warn('Nothing to save.  Please make at least 1 edit.')
+      toast.warn(t('Feedback.noEdits'))
     } else {
       await updateOneAreaCmd({ ...doc, uuid })
       const values = Object.assign({}, doc, dirtyFields?.latlng === true ? { latlng } : undefined)
@@ -127,7 +130,7 @@ export default function AreaEditForm (props: AreaType & { formRef?: any }): JSX.
 
   if (session.status !== 'authenticated') {
     return (
-      <div>Checking authorization...</div>
+      <div>{t('Editor.checking')}</div>
     )
   }
 
@@ -141,16 +144,16 @@ export default function AreaEditForm (props: AreaType & { formRef?: any }): JSX.
       {/* eslint-disable-next-line */}
       <form onSubmit={handleSubmit(submitHandler)} className='dialog-form-default'>
         <Input
-          label='Name:'
+          label={t('Editor.name')}
           name='areaName'
-          placeholder='Area name'
+          placeholder={t('Edit.areaName')}
           disabled={isCountry}
-          registerOptions={AREA_NAME_FORM_VALIDATION_RULES}
+          registerOptions={areaNameRules(t)}
         />
         <Input
-          label='Short code:'
+          label={t('Editor.codeLabel')}
           name='shortCode'
-          placeholder='Short code'
+          placeholder={t('Editor.code')}
           disabled={isCountry}
           registerOptions={{
             maxLength: 5,
@@ -158,25 +161,25 @@ export default function AreaEditForm (props: AreaType & { formRef?: any }): JSX.
               min2AlphaNumeric:
                 (v: string): string | undefined => {
                   if (v.length === 0) return undefined
-                  if (v.length < 2) return 'Minimum 2 characters'
-                  return MIN2PATTERN.test(v) ? undefined : 'Please use only letters and numbers'
+                  if (v.length < 2) return t('Editor.minimum')
+                  return MIN2PATTERN.test(v) ? undefined : t('Editor.alphanumeric')
                 }
             }
           }}
           className='uppercase'
         />
         <Input
-          label='Latitude, longitude:'
+          label={t('Editor.coordinateLabel')}
           name='latlng'
-          placeholder='latitude, longitude'
-          registerOptions={AREA_LATLNG_FORM_VALIDATION_RULES}
+          placeholder={t('Editor.coordinates')}
+          registerOptions={areaLatlngRules(t)}
         />
         <AreaDesignationRadioGroup disabled={!canChangeAreaType} />
         <TextArea
-          label='Description:'
+          label={t('Basecamp.descriptionLabel')}
           name='description'
-          placeholder='Area description'
-          registerOptions={AREA_DESCRIPTION_FORM_VALIDATION_RULES}
+          placeholder={t('Editor.areaDescription')}
+          registerOptions={areaDescriptionRules(t)}
           rows={8}
         />
         <button
@@ -186,7 +189,7 @@ export default function AreaEditForm (props: AreaType & { formRef?: any }): JSX.
             )
           }
           type='submit'
-        >Save
+        >{t('Common.save')}
         </button>
       </form>
     </FormProvider>

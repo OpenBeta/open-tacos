@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useState, useCallback, type JSX } from 'react'
 import FilterPopover, { MinMax } from '../../ui/FilterPopover'
 import BoulderRangeSlider, { BOULDER_DEFS } from '../../ui/BoulderRangeSlider'
@@ -12,6 +13,7 @@ interface BoulderRangeFilterProps {
  * Boulder climb grade range selector
  */
 const BoulderRangeFilter = ({ isMobile = true }: BoulderRangeFilterProps): JSX.Element => {
+  const t = useTranslations()
   const initialRange = cragFiltersStore.use.boulderRange()
   const [range, setRange] = useState(initialRange)
 
@@ -23,10 +25,10 @@ const BoulderRangeFilter = ({ isMobile = true }: BoulderRangeFilterProps): JSX.E
   const displayRange = cragFiltersStore.get.displayBoulderRange()
   return (
     <FilterPopover
-      mobileLabel='V Grade'
+      mobileLabel={t('Filters.vGrade')}
       label={`${displayRange[0]} - ${displayRange[1]}`}
-      shortHeader='Grade range'
-      header='Select a grade range'
+      shortHeader={t('Filters.range')}
+      header={t('Filters.chooseGrade')}
       minMax={
         <MinMax
           min={BOULDER_DEFS[range[0]].label}

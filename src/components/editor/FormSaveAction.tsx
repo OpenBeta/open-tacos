@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import clx from 'classnames'
 import { useFormContext } from 'react-hook-form'
 
@@ -13,6 +14,7 @@ export interface FormSaveActionProps {
  * A reusable Reset and Save button bar to be used with react-hook-form
  */
 export function FormSaveAction ({ editMode, cache, onReset }: FormSaveActionProps): JSX.Element | null {
+  const t = useTranslations()
   const { formState: { isDirty, isSubmitting, isValid }, reset } = useFormContext()
 
   if (!editMode) return null
@@ -28,14 +30,14 @@ export function FormSaveAction ({ editMode, cache, onReset }: FormSaveActionProp
           onReset()
         }}
       >
-        Reset
+        {t('Common.reset')}
       </button>
       <button
         type='submit'
         disabled={!isValid || isSubmitting || !isDirty}
         className={clx('btn btn-primary btn-solid btn-md btn-block md:btn-wide', isSubmitting ? 'animate-pulse' : '')}
       >
-        {isSubmitting ? 'Saving...' : 'Save'}
+        {isSubmitting ? t('Editor.saving') : t('Common.save')}
       </button>
     </div>
   )

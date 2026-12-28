@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Controller, useFormContext, UseFormReturn } from 'react-hook-form'
 import ComboBox, { ValueObj } from '../ComboBox'
 
@@ -8,6 +9,7 @@ interface MultiSelectProps {
   labelAlt?: string | JSX.Element
   name: string
   options: string[]
+  displayName?: (name: string) => string
   defaultOptions?: string[]
   disabledOptions?: string[]
   helper?: string | JSX.Element
@@ -17,6 +19,7 @@ interface BaseMultiSelectProps {
   name: string
   formContext: UseFormReturn
   options: string[]
+  displayName?: (name: string) => string
   defaultOptions?: string[]
   disabledOptions?: string[]
 }
@@ -28,8 +31,9 @@ interface BaseMultiSelectProps {
  * @returns
  */
 export const BaseMultiSelect: React.FC<BaseMultiSelectProps> = ({
-  name, formContext, options, defaultOptions, disabledOptions
+  name, formContext, options, displayName, defaultOptions, disabledOptions
 }) => {
+  const t = useTranslations()
   const { control } = formContext
 
   // ComboBox uses ValueObjs, need to convert the strings into them.
@@ -50,7 +54,7 @@ export const BaseMultiSelect: React.FC<BaseMultiSelectProps> = ({
         field: { onChange, value }
       }) => {
         // Map value (array of strings) to their corresponding valueObjs.
-        if (value == null) return <div>Loading ... </div>
+        if (value == null) return <div>{t('Common.busy')} </div>
         // @ts-expect-error
         const valueObj = value.map(v => valueObjOptions.find(voo => voo.name === v))
         if (valueObj == null) throw new Error('value does not match any of the options supplied')
@@ -62,6 +66,7 @@ export const BaseMultiSelect: React.FC<BaseMultiSelectProps> = ({
         return (
           <ComboBox
             label=''
+            displayName={displayName}
             options={valueObjOptions}
             onChange={valueObjAcceptingOnChange}
             value={valueObj}
@@ -78,7 +83,7 @@ export const BaseMultiSelect: React.FC<BaseMultiSelectProps> = ({
  * A reusable react-hook-form multi-select field.
  */
 export default function MultiSelect ({
-  label, labelAlt, name, options, defaultOptions, disabledOptions, helper
+  label, labelAlt, name, options, displayName, defaultOptions, disabledOptions, helper
 }: MultiSelectProps): JSX.Element {
   const formContext = useFormContext()
   const { formState: { errors } } = formContext
@@ -93,6 +98,7 @@ export default function MultiSelect ({
         name={name}
         formContext={formContext}
         options={options}
+        displayName={displayName}
         defaultOptions={defaultOptions}
         disabledOptions={disabledOptions}
       />

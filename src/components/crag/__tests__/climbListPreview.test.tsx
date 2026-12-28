@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { FormProvider, useForm } from 'react-hook-form'
 import { ClimbListPreview, findDeletedCandidates } from '../ClimbListPreview'
 import type { SummaryHTMLFormProps } from '../cragSummary'

@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { useRouter } from 'next/router'
 import AreaTrigger from '../AreaEditTrigger'
 import { useResponsive } from '../../../js/hooks'

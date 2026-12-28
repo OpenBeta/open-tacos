@@ -1,5 +1,6 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { screen, fireEvent } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import PhotoFooter from '../PhotoFooter'
 import { MediaWithTags, MediaFormat } from '@/js/types'
 
@@ -49,7 +50,7 @@ describe('<PhotoFooter />', () => {
     }
 
     render(<PhotoFooter mediaWithTags={mediaWithTags} hover />)
-    const tagButton = screen.getByRole('button', { name: /Show 1 tags/i })
+    const tagButton = screen.getByRole('button', { name: /Show 1 tag/i })
     expect(tagButton).toBeInTheDocument()
   })
 
@@ -69,7 +70,7 @@ describe('<PhotoFooter />', () => {
     }
 
     render(<PhotoFooter mediaWithTags={mediaWithTags} hover />)
-    const tagButton = screen.getByRole('button', { name: /Show 1 tags/i })
+    const tagButton = screen.getByRole('button', { name: /Show 1 tag/i })
     fireEvent.click(tagButton)
 
     const tagsHeading = screen.getByText('Tags:')
@@ -92,7 +93,7 @@ describe('<PhotoFooter />', () => {
     }
 
     render(<PhotoFooter mediaWithTags={mediaWithTags} hover />)
-    const tagButton = screen.getByRole('button', { name: /Show 1 tags/i })
+    const tagButton = screen.getByRole('button', { name: /Show 1 tag/i })
     fireEvent.click(tagButton)
 
     const tagLink = screen.getByRole('button', { name: /Test Climb/ })
@@ -116,7 +117,7 @@ describe('<PhotoFooter />', () => {
     }
 
     render(<PhotoFooter mediaWithTags={mediaWithTags} hover />)
-    const tagButton = screen.getByRole('button', { name: /Show 1 tags/i })
+    const tagButton = screen.getByRole('button', { name: /Show 1 tag/i })
     fireEvent.click(tagButton)
 
     const tagLink = screen.getByRole('button', { name: /Test Area/ })
@@ -142,7 +143,7 @@ describe('<PhotoFooter />', () => {
     }
 
     render(<PhotoFooter mediaWithTags={mediaWithTags} hover />)
-    const tagButton = screen.getByRole('button', { name: /Show 1 tags/i })
+    const tagButton = screen.getByRole('button', { name: /Show 1 tag/i })
     fireEvent.click(tagButton)
 
     const textElement = screen.getByText('Unknown Type')

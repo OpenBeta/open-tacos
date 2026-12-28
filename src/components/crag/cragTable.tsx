@@ -1,3 +1,6 @@
+import { useDisciplineLabel } from '@/i18n/discipline'
+import { getPathname } from '@/i18n/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { getScoreForSort, GradeScales } from '@openbeta/sandbag'
 import React, { useEffect, useMemo, useState, type JSX } from 'react'
 import { useSession } from 'next-auth/react'
@@ -13,20 +16,10 @@ interface CragTableProps {
   title?: string
 }
 
-/** curried redirect, including href in <tr> elements is illegal HTML */
-function goTo (climbId: string) {
-  return () => {
-    window.location.href = `/climb/${climbId}`
-  }
-}
-
-interface CragSortType {
-  value: string
-  text: string
-}
+type CragSortType = 'leftToRight' | 'grade'
 
 function sortRoutes (routes: Climb[], sortType: CragSortType): Climb[] {
-  switch (sortType.value) {
+  switch (sortType) {
     case 'leftToRight': {
       return routes.sort(
         (a, b) =>
@@ -47,8 +40,12 @@ function sortRoutes (routes: Climb[], sortType: CragSortType): Climb[] {
 }
 
 function ClimbItem (props: { favs: string[], climb: Climb, hideSummary: boolean }): JSX.Element {
+  const displayName = useDisciplineLabel()
+  const locale = useLocale()
+  const href = getPathname({ locale, href: `/climb/${props.climb.metadata.climbId}` })
+  const t = useTranslations()
   const {
-    climb: { name, yds, type, fa, metadata },
+    climb: { name, yds, type, fa },
     hideSummary
   } = props
   const [summary] = useMemo(
@@ -62,9 +59,9 @@ function ClimbItem (props: { favs: string[], climb: Climb, hideSummary: boolean 
         hover:ring-1 ring-purple-400 rounded-xl transition-colors duration-200
         text-sm sm:text-base hover:shadow-purple-500 hover:shadow w-full
         p-3 border-slate-700 border px-4 md:px-8 flex flex-col'
-      data-href={`/climb/${metadata.climbId}`}
-      onClick={goTo(metadata.climbId)}
-      title={`First assent: ${fa}`}
+      data-href={href}
+      onClick={() => { window.location.href = href }}
+      title={t('Editor.firstAscent', { name: fa })}
     >
 
       {props.favs.includes(props.climb.metadata.climbId) && (
@@ -79,7 +76,7 @@ function ClimbItem (props: { favs: string[], climb: Climb, hideSummary: boolean 
 
       <div className='flex items-center mt-2'>
         <div className='text-lg flex-1'> {decodeHtmlEntities(name)}</div>
-        <div className='whitespace-nowrap'>Grade: {yds}</div>
+        <div className='whitespace-nowrap'>{t('Editor.grade')} {yds}</div>
       </div>
 
       {!hideSummary && (
@@ -87,18 +84,16 @@ function ClimbItem (props: { favs: string[], climb: Climb, hideSummary: boolean 
       )}
 
       <div className='text-sm mt-2'>
-        Discipline(s): {getDisciplineList(type).join(', ')}
+        {t('Editor.disciplinesLabel')} {getDisciplineList(type).map(displayName).join(', ')}
       </div>
     </div>
   )
 }
 
-const climbSortByOptions: CragSortType[] = [
-  { value: 'leftToRight', text: 'Left To Right' },
-  { value: 'grade', text: 'Grade' }
-]
+const climbSortByOptions: CragSortType[] = ['leftToRight', 'grade']
 
 export default function CragTable (props: CragTableProps): JSX.Element {
+  const t = useTranslations()
   // Index for one of climbSortByOptions
   const [selectedClimbSort, setSelectedClimbSort] = useState<number>(0)
   const [isEditing, setIsEditing] = useState(false)
@@ -148,11 +143,11 @@ export default function CragTable (props: CragTableProps): JSX.Element {
               }}
               className='text-right'
             >
-              {climbSortByOptions.map(({ text }, index) => {
+              {climbSortByOptions.map((option, index) => {
                 return (
                   <Button
                     key={index}
-                    label={text}
+                    label={option === 'grade' ? t('Common.grade') : t('Area.leftToRight')}
                     className={null}
                     onClick={null}
                   />
@@ -164,7 +159,7 @@ export default function CragTable (props: CragTableProps): JSX.Element {
         {canChangeOrder && (
           <div className='flex gap-2 m-1'>
             <Button
-              label={isEditing ? 'Save Changes' : 'Edit Order'}
+              label={isEditing ? t('Editor.save') : t('Editor.editOrder')}
               className=''
               onClick={() => {
                 if (isEditing) {
@@ -175,7 +170,7 @@ export default function CragTable (props: CragTableProps): JSX.Element {
             />
             {isEditing && (
               <Button
-                label='Cancel'
+                label={t('Common.cancel')}
                 className=''
                 onClick={() => {
                   setSortedRoutes(

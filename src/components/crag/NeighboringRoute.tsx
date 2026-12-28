@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import clx from 'classnames'
 
 import Grade from '@/js/grades/Grade'

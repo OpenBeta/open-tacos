@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useController } from 'react-hook-form'
 import clx from 'classnames'
 import { LexicalComposer } from '@lexical/react/LexicalComposer'
@@ -31,7 +32,9 @@ interface EditorProps {
 /**
  * Multiline inplace editor with react-hook-form support.
  */
-export default function Editor ({ initialValue = '', name, editable = false, reset, placeholder = 'Enter some text', rules }: EditorProps): JSX.Element {
+export default function Editor ({ initialValue = '', name, editable = false, reset, placeholder: suppliedPlaceholder, rules }: EditorProps): JSX.Element {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Editor.enterText')
   const { field, fieldState: { error } } = useController({ name, rules })
 
   const onChangeHandler = (arg0: EditorState, arg1: LexicalEditor): void => {

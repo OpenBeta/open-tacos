@@ -1,3 +1,5 @@
+import { useTranslations, useLocale } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import { useRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import Fuse from 'fuse.js'
@@ -5,12 +7,9 @@ import { AutocompleteSource } from '@algolia/autocomplete-js'
 
 import { Autocomplete } from './Autocomplete'
 
-import countries from 'i18n-iso-countries'
-import english from 'i18n-iso-countries/langs/en.json'
-
 import type { JSX } from 'react'
-
-countries.registerLocale(english)
+import { countries } from '@/i18n/countries'
+import type { Locale } from '@/i18n/routing'
 
 interface XSearchProps {
   isMobile?: boolean
@@ -27,7 +26,10 @@ export interface OnSelectProps {
  * Extended search widget
  * @param XSearchProps
  */
-export default function CountryList ({ isMobile = true, placeholder = 'Enter a country', className = '', onSelect }: XSearchProps): JSX.Element {
+export default function CountryList ({ isMobile = true, placeholder: suppliedPlaceholder, className = '', onSelect }: XSearchProps): JSX.Element {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Filters.country')
+  const locale = useLocale()
   const panelRootRef = useRef<Root | null>(null)
   const rootRef = useRef<HTMLElement | null>(null)
 
@@ -37,7 +39,7 @@ export default function CountryList ({ isMobile = true, placeholder = 'Enter a c
       isMobile={isMobile}
       placeholder={placeholder}
       forceFocus
-      getSources={({ query }) => getSources(query, onSelect)}
+      getSources={({ query }) => getSources(t, locale, query, onSelect)}
       classNames={CUSTOM_CLASSES}
       containerClassname={className}
       render={({ elements }, root) => {
@@ -67,8 +69,8 @@ const CUSTOM_CLASSES = {
   root: 'climb-tag-search'
 }
 
-const getSources = (query: string, onSelect: any): Array<AutocompleteSource<any>> => {
-  const obj = countries.getNames('en', { select: 'official' })
+const getSources = (t: Translator, locale: Locale, query: string, onSelect: any): Array<AutocompleteSource<any>> => {
+  const obj = countries.getNames(locale, { select: 'official' })
   const fuse = new Fuse(Object.values(obj), { threshold: 0.2 })
   return [
     {
@@ -83,7 +85,7 @@ const getSources = (query: string, onSelect: any): Array<AutocompleteSource<any>
         if (onSelect != null) {
           onSelect({
             official: item.item,
-            isoCode: countries.getSimpleAlpha3Code(item.item, 'en')
+            isoCode: countries.getSimpleAlpha3Code(item.item, locale)
           }
           )
         }
@@ -92,7 +94,7 @@ const getSources = (query: string, onSelect: any): Array<AutocompleteSource<any>
         item ({ item }) {
           return <div>{item.item}</div>
         },
-        noResults () { return 'no results' }
+        noResults () { return t('Filters.noResults') }
       }
     }
   ]

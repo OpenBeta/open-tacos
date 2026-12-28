@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { fireEvent, screen } from '@testing-library/react'
 import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { AccountLayout } from '../AccountLayout'
@@ -39,12 +40,13 @@ describe('AccountLayout and NavBar', () => {
   })
 
   it('highlights the username page when active', () => {
-    mockedUsePathname.mockReturnValue('/account/change-username')
+    mockedUsePathname.mockReturnValue('/es/account/change-username')
 
-    render(<AccountLayout form={<div />} />)
+    render(<AccountLayout form={<div />} />, 'es')
 
-    expect(screen.getByRole('link', { name: 'Username' })).toHaveClass('bg-base-100')
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveClass('hover:bg-base-100/40')
+    expect(screen.getByRole('link', { name: 'Nombre de usuario' })).toHaveAttribute('href', '/es/account/change-username')
+    expect(screen.getByRole('link', { name: 'Nombre de usuario' })).toHaveClass('bg-base-100')
+    expect(screen.getByRole('link', { name: 'Perfil' })).toHaveClass('hover:bg-base-100/40')
   })
 
   it('signs out through the auth logout callback on logout click', () => {

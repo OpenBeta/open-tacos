@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 
 import { Controller, useFormContext } from 'react-hook-form'
 
@@ -31,10 +32,12 @@ export interface AutoCompleteFormControlProps<T=any> extends AutoCompleteDefault
 export default function AreaSearchCore (
   {
     queryParams,
-    placeholder = 'Try \u201CSmith Rock\u201D',
+    placeholder: suppliedPlaceholder,
     onReset,
     onSelect
   }: AutoCompleteDefaultProps): JSX.Element {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Filters.example')
   return (
     <Autocomplete
       queryParams={queryParams}
@@ -43,7 +46,7 @@ export default function AreaSearchCore (
       onReset={onReset}
       getSources={
         async () => {
-          const sources = [await searchAreas(queryParams, onSelect)]
+          const sources = [await searchAreas(queryParams, onSelect, t('Filters.noResults'))]
           return sources
         }
       }
@@ -55,12 +58,14 @@ export const AreaSearchAutoCompleteControl = ({
   id = 'areaSearch',
   label,
   queryParams,
-  placeholder = 'Try \u201CSmith Rock\u201D',
+  placeholder: suppliedPlaceholder,
   onReset,
   onSelect,
   errorMesage,
   tip
 }: AutoCompleteFormControlProps): JSX.Element => {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Filters.example')
   const { control } = useFormContext()
   return (
     <div className='form-control'>

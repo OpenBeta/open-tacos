@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { PlusIcon } from '@heroicons/react/24/outline'
 
 import ClimbSearchForTagging from '../search/ClimbSearchForTagging'
@@ -39,7 +40,11 @@ export default function AddTag ({ mediaWithTags, onCancel, onAdd, label, openSea
   )
 }
 
-export const DesktopLabel = (): JSX.Element =>
-  <button className='badge gap-2 text-sm' aria-label='climb-search'>
-    <PlusIcon className='w-6 h-6' /> Add new tag
-  </button>
+export const DesktopLabel = (): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <button className='badge gap-2 text-sm' aria-label={t('Gallery.search')}>
+      <PlusIcon className='w-6 h-6' /> {t('Gallery.addTag')}
+    </button>
+  )
+}

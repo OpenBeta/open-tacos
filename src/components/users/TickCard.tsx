@@ -1,9 +1,10 @@
+import { useTranslations } from 'next-intl'
 import { MUTATION_REMOVE_TICK_BY_ID } from '../../js/graphql/gql/fragments'
 import { graphqlClient } from '../../js/graphql/Client'
 import { useMutation } from '@apollo/client'
 import AlertDialogue from '../ui/micro/AlertDialogue'
 import { TickType } from '../../js/types'
-import { formatTickDate } from '../../js/tickDate'
+import { useTickLabel, useTickDate } from '@/i18n/tick'
 
 import type { JSX } from 'react'
 
@@ -18,6 +19,9 @@ interface Props {
 }
 
 export default function TickCard ({ tickId, ticks, setTicks, dateClimbed, notes, style, attemptType }: Props): JSX.Element {
+  const t = useTranslations()
+  const displayName = useTickLabel()
+  const formatTickDate = useTickDate()
   const [deleteTick] = useMutation(
     MUTATION_REMOVE_TICK_BY_ID, {
       client: graphqlClient,
@@ -42,8 +46,8 @@ export default function TickCard ({ tickId, ticks, setTicks, dateClimbed, notes,
       </div>
       <div className='flex flex-row'>
         <div className='flex flex-col'>
-          <p className='text-sm text-gray-500 pr-5'>{style}</p>
-          <p className='text-sm text-gray-500 pr-5'>{attemptType}</p>
+          <p className='text-sm text-gray-500 pr-5'>{displayName(style)}</p>
+          <p className='text-sm text-gray-500 pr-5'>{displayName(attemptType)}</p>
         </div>
         <AlertDialogue
           onConfirm={() => { void remove() }}
@@ -64,9 +68,9 @@ export default function TickCard ({ tickId, ticks, setTicks, dateClimbed, notes,
             </button>)}
         >
           <div className='text-center'>
-            Delete tick?
+            {t('Logbook.delete')}
             <div className='text-rose-600 font-bold text-lg'>
-              This cannot be undone
+              {t('Common.irreversible')}
             </div>
           </div>
         </AlertDialogue>

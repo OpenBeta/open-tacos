@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { AreaDrawerContent, AreaHoverCardContent } from '../AreaContent'
 import { CragDrawerContent, CragHoverCardContent } from '../CragContent'
 import { BaseDrawerContent, Drawer } from '../Drawer'
@@ -10,7 +11,7 @@ jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname
 }))
 
-jest.mock('../../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: ({ type }: { type: string }) => <span data-testid={`icon-${type}`}>{type}</span>
 }))
 
@@ -20,7 +21,7 @@ jest.mock('../../CardGallery', () => ({
   )
 }))
 
-jest.mock('../../../../app/(default)/components/SharePageURLButton', () => ({
+jest.mock('../../../../app/[locale]/(default)/components/SharePageURLButton', () => ({
   SharePageURLButton: ({ path, name }: { path: string, name: string }) => (
     <button data-testid='share-button' data-path={path} data-name={name}>Copy Link</button>
   )

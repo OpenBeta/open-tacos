@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useState, useCallback, type JSX } from 'react'
 import { GraphQLError } from 'graphql'
 import { Trash } from '@phosphor-icons/react/dist/ssr'
@@ -32,10 +33,11 @@ interface DeleteAreaTriggerProps {
  * @param areaName j
  */
 export const DeleteAreaTrigger = ({ areaName, areaUuid, parentUuid, disabled = false, returnToParentPageAfterDelete, onSuccess, children }: DeleteAreaTriggerProps): JSX.Element => {
+  const t = useTranslations()
   const [isOpen, setOpen] = useState(false)
   const onSuccessHandler = useCallback((): void => {
     setOpen(false)
-    toast.info(`Area '${areaName}' deleted.`)
+    toast.info(t('Editor.deleted', { name: areaName }))
     if (onSuccess != null) {
       onSuccess()
     }
@@ -45,7 +47,7 @@ export const DeleteAreaTrigger = ({ areaName, areaUuid, parentUuid, disabled = f
       {children == null
         ? <DeleteAreaTriggerButtonDefault disabled={disabled} />
         : children}
-      <DialogContent title='Delete area'>
+      <DialogContent title={t('Editor.removeArea')}>
         <DeleteAreaAndClimbForm
           name={areaName}
           uuid={areaUuid}
@@ -62,42 +64,48 @@ export interface TriggerButtonProps {
   disabled: boolean
 }
 
-const DeleteAreaTriggerButtonDefault = ({ disabled }: TriggerButtonProps): JSX.Element => (
-  <DialogTrigger
-    className='btn btn-primary btn-sm btn-outline px-6'
-    disabled={disabled}
-    type='button'
-  >
-    Delete
-  </DialogTrigger>
-)
+const DeleteAreaTriggerButtonDefault = ({ disabled }: TriggerButtonProps): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <DialogTrigger
+      className='btn btn-primary btn-sm btn-outline px-6'
+      disabled={disabled}
+      type='button'
+    >
+      {t('Common.delete')}
+    </DialogTrigger>
+  )
+}
 
 /**
  * A small delete trigger button
  */
-export const DeleteAreaTriggerButtonSm = ({ disabled }: TriggerButtonProps): JSX.Element => (
-  disabled
-    ? (
-      <Tooltip
-        content='Please delete child areas or climbs first.' enabled={disabled}
-      >
-        <div className='btn btn-ghost btn-circle btn-primary btn-disabled btn-sm'>
-          <Trash size={18} />
-        </div>
-      </Tooltip>)
-    : (
-      <DialogTrigger
-        data-no-dnd='true'
-        disabled={disabled}
-        type='button'
-        asChild
-      >
-        <button className='z-50 btn btn-ghost btn-circle btn-sm'>
-          <Trash size={18} />
-        </button>
-      </DialogTrigger>)
+export const DeleteAreaTriggerButtonSm = ({ disabled }: TriggerButtonProps): JSX.Element => {
+  const t = useTranslations()
+  return (
+    disabled
+      ? (
+        <Tooltip
+          content={t('Editor.deleteChildren')} enabled={disabled}
+        >
+          <div className='btn btn-ghost btn-circle btn-primary btn-disabled btn-sm'>
+            <Trash size={18} />
+          </div>
+        </Tooltip>)
+      : (
+        <DialogTrigger
+          data-no-dnd='true'
+          disabled={disabled}
+          type='button'
+          asChild
+        >
+          <button className='z-50 btn btn-ghost btn-circle btn-sm'>
+            <Trash size={18} />
+          </button>
+        </DialogTrigger>)
 
-)
+  )
+}
 
 export type AddAreaTriggerProps = Omit<AddAreaFormProps, 'onError'> & { children?: JSX.Element }
 
@@ -105,6 +113,7 @@ export type AddAreaTriggerProps = Omit<AddAreaFormProps, 'onError'> & { children
  * A high level component that triggers the Add Area dialog.  See  {@link DeleteAreaTrigger} for a customization example.
  */
 export const AddAreaTrigger = ({ parentName, parentUuid, onSuccess, children }: AddAreaTriggerProps): JSX.Element => {
+  const t = useTranslations()
   const [hasChanges, setHasChanges] = useState(false)
 
   const onOpenChange = (isOpen: boolean): void => {
@@ -118,7 +127,7 @@ export const AddAreaTrigger = ({ parentName, parentUuid, onSuccess, children }: 
       {children == null
         ? <AddAreaTriggerButtonCTA />
         : children}
-      <DialogContent title='Add area'>
+      <DialogContent title={t('Editor.addArea')}>
         <AddAreaForm
           parentName={parentName}
           parentUuid={parentUuid}
@@ -132,20 +141,26 @@ export const AddAreaTrigger = ({ parentName, parentUuid, onSuccess, children }: 
 /**
  * Default trigger button
  */
-const AddAreaTriggerButtonCTA = (): JSX.Element => (
-  <DialogTrigger className='flex flex-row items-center gap-4'>
-    <div className='border-secondary border-dashed border-4 w-24 h-24 hover:bg-secondary hover:bg-opacity-60 rounded-box flex items-center justify-center'>
-      <PlusIcon className='w-8 h-8 text-secondary' />
-    </div>
-    <div>Add New Area</div>
-  </DialogTrigger>
-)
+const AddAreaTriggerButtonCTA = (): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <DialogTrigger className='flex flex-row items-center gap-4'>
+      <div className='border-secondary border-dashed border-4 w-24 h-24 hover:bg-secondary hover:bg-opacity-60 rounded-box flex items-center justify-center'>
+        <PlusIcon className='w-8 h-8 text-secondary' />
+      </div>
+      <div>{t('Editor.createArea')}</div>
+    </DialogTrigger>
+  )
+}
 
-export const AddAreaTriggerButtonMd = (): JSX.Element => (
-  <DialogTrigger data-no-dnd='true' className='btn btn-sm w-full md:btn-wide btn-solid btn-secondary border-dashed border-2 gap-2'>
-    <PlusIcon className='stroke-2 w-5 h-5' data-no-dnd='true' /> New Area
-  </DialogTrigger>
-)
+export const AddAreaTriggerButtonMd = (): JSX.Element => {
+  const t = useTranslations()
+  return (
+    <DialogTrigger data-no-dnd='true' className='btn btn-sm w-full md:btn-wide btn-solid btn-secondary border-dashed border-2 gap-2'>
+      <PlusIcon className='stroke-2 w-5 h-5' data-no-dnd='true' /> {t('Editor.newArea')}
+    </DialogTrigger>
+  )
+}
 
 export const AddAreaTriggerButtonSm = (): JSX.Element => (
   <DialogTrigger className='btn btn-square btn-sm btn-ghost'>

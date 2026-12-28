@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import type { MouseEvent, JSX } from 'react'
 import clx from 'classnames'
@@ -42,6 +43,7 @@ export type AreaCRUDProps = Pick<AreaType, 'uuid' | 'areaName'> & {
  */
 
 export const AreaCRUD = ({ uuid: parentUuid, areaName: parentName, childAreas, editMode, onChange }: AreaCRUDProps): JSX.Element => {
+  const t = useTranslations()
   const session = useSession()
   const areaCount = childAreas.length
   // Prepare {uuid: <AreaType>} mapping to avoid passing entire areas around.
@@ -90,20 +92,20 @@ export const AreaCRUD = ({ uuid: parentUuid, areaName: parentName, childAreas, e
     <>
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-3'>
-          <h3 className='flex items-center gap-4'><AreaEntityIcon />Areas</h3>
+          <h3 className='flex items-center gap-4'><AreaEntityIcon />{t('Common.areas')}</h3>
           <AddAreaTrigger parentName={parentName} parentUuid={parentUuid} onSuccess={onChange}>
             <AddAreaTriggerButtonSm />
           </AddAreaTrigger>
         </div>
         {/* eslint-disable-next-line @typescript-eslint/restrict-template-expressions */}
-        <span className='text-base-300 text-sm'>{areaCount > 0 && `Total: ${areaCount}`}</span>
+        <span className='text-base-300 text-sm'>{areaCount > 0 && t('Editor.total', { count: areaCount })}</span>
       </div>
 
       <hr className='mt-4 border-1 border-base-content' />
 
       {areaCount === 0 && (
         <div>
-          <div className='mb-8 italic text-base-300'>This area doesn't have any child areas.</div>
+          <div className='mb-8 italic text-base-300'>{t('Editor.noChildren')}</div>
           {editMode && <AddAreaTrigger parentName={parentName} parentUuid={parentUuid} onSuccess={onChange} />}
         </div>)}
 
@@ -183,6 +185,7 @@ type AreaItemProps = AreaSummaryType & {
  * @param borderBottom true add a bottom border
  */
 export const AreaItem = ({ index, borderBottom, areaName, uuid, parentUuid, onChange, editMode = false, climbs, children, ...props }: AreaItemProps): JSX.Element | null => {
+  const t = useTranslations()
   // undefined array can mean we forget to include the field in GQL so let's make it not editable
   const canEdit = (children?.length ?? 1) === 0 && (climbs?.length ?? 1) === 0
 
@@ -200,7 +203,7 @@ export const AreaItem = ({ index, borderBottom, areaName, uuid, parentUuid, onCh
         <div className='flex gap-2 items-center'>
           {!isLeaf && <NetworkSquareIcon className='stroke-base-200 w-6 h-6' />}
           <span className='mt-0.5 text-sm text-base-200'>
-            <span>{totalClimbs ?? 0} climbs • {children?.length ?? 0} areas</span>
+            <span>{totalClimbs ?? 0} {t('Editor.climbs')} {children?.length ?? 0} {t('Editor.areas')}</span>
           </span>
         </div>
       </a>

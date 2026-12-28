@@ -1,7 +1,8 @@
 'use client'
 import { AutocompleteClassNames } from '@algolia/autocomplete-js'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { Autocomplete2 } from './Autocomplete2'
 import { xsearchTypesense } from './sources'
 import { entityToUrl, OnSelectType } from './sources/TypesenseXSearchSources'
@@ -14,12 +15,13 @@ interface XSearchProps {
  * Extended search widget
  * @param XSearchProps
  */
-export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las Vegas"' }: XSearchProps): JSX.Element {
+export default function XSearch ({ placeholder }: XSearchProps): JSX.Element {
+  const t = useTranslations('Navigation')
   const openEntity = useOpenEntity()
   return (
     <Autocomplete2
       id={CUSTOM_CLASSES.root}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t('searchHint')}
       getSources={async ({ query }) => {
         'use client'
         return await xsearchTypesense(query, openEntity)
@@ -30,16 +32,17 @@ export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las V
   )
 }
 
-export function XSearchMinimal ({ placeholder = 'Try "Cat In the Hat" or "Las Vegas"' }: XSearchProps): JSX.Element {
+export function XSearchMinimal ({ placeholder }: XSearchProps): JSX.Element {
+  const t = useTranslations('Navigation')
   const openEntity = useOpenEntity()
   return (
     <Autocomplete2
       id={CUSTOM_CLASSES.root}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t('searchHint')}
       open={false}
       label={
-        <button className='btn btn-outline btn-md rounded-full no-animation border-2 shadow-md'>
-          <MagnifyingGlassIcon className='w-5 h-5 stroke-2' /> <span className='hidden md:block text-xs md:pr-1.5'>Climb search</span>
+        <button className='btn btn-outline btn-md rounded-full no-animation border-2 shadow-md' aria-label={t('search')}>
+          <MagnifyingGlassIcon className='w-5 h-5 stroke-2' /> <span className='hidden md:block text-xs md:pr-1.5'>{t('search')}</span>
         </button>
       }
       getSources={async ({ query }) => {
@@ -79,15 +82,16 @@ export const CUSTOM_CLASSES: Partial<AutocompleteClassNames> = {
 }
 
 export const XSearchMobile = (): JSX.Element => {
+  const t = useTranslations('Navigation')
   const openEntity = useOpenEntity()
   return (
     <Autocomplete2
       label={
-        <button className='btn btn-ghost btn-square'>
+        <button aria-label={t('search')} className='btn btn-ghost btn-square'>
           <MagnifyingGlassIcon className='stroke-white w-6 h-6 stroke-2' />
         </button>
       }
-      placeholder='Climb search'
+      placeholder={t('search')}
       classNames={{ detachedSearchButton: 'aa-hidden-mobile-trigger-btn' }}
       getSources={async ({ query }) => {
         'use client'
@@ -99,52 +103,53 @@ export const XSearchMobile = (): JSX.Element => {
   )
 }
 
-export const ResultContainer = (children: ReactNode[]): ReactNode => {
-  const climbsSection = document.getElementById('Climbs')
-  const areasSection = document.getElementById('Areas')
+export const ResultContainer = (children: ReactNode[]): ReactNode => <SearchPanel sections={children} />
+
+function SearchPanel ({ sections }: { sections: ReactNode[] }): JSX.Element {
+  const t = useTranslations('Search')
   const faSection = document.getElementById('FA')
   const addressSection = document.getElementById('Address')
 
   return (
     <div className='aa-PanelLayout aa-Panel--scrollable'>
-      <section className='my-4 flex gap-x-4'>
+      <section className='my-4 flex flex-wrap gap-x-4'>
         <button
           onClick={() => {
-            climbsSection?.scrollIntoView({ behavior: 'smooth' })
+            document.getElementById('Climbs')?.scrollIntoView({ behavior: 'smooth' })
           }}
         >
-          Climbs
+          {t('Climbs')}
         </button>
         <button
           onClick={() => {
-            areasSection?.scrollIntoView({ behavior: 'smooth' })
+            document.getElementById('Areas')?.scrollIntoView({ behavior: 'smooth' })
           }}
         >
-          Areas
+          {t('Areas')}
         </button>
         {(faSection != null) &&
           <button
             onClick={() => {
               faSection?.scrollIntoView({ behavior: 'smooth' })
             }}
-          >&nbsp;FA&nbsp;
+          >{t('FA')}
           </button>}
         {(addressSection != null) &&
           <button
             onClick={() => {
               addressSection?.scrollIntoView({ behavior: 'smooth' })
             }}
-          >Address
+          >{t('Address')}
           </button>}
       </section>
-      {(children?.length ?? 0) === 0
+      {(sections?.length ?? 0) === 0
         ? (
           <section className='alert flex-col'>
-            <div className='text-base-300 text-sm'>Can't find what you're looking for?</div>
+            <div className='text-base-300 text-sm'>{t('notFound')}</div>
             <AddNewButton />
           </section>
           )
-        : (<>{children}</>)}
+        : (<>{sections}</>)}
     </div>
   )
 }

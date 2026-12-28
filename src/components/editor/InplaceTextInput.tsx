@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useController } from 'react-hook-form'
 import clx from 'classnames'
 import { LexicalComposer } from '@lexical/react/LexicalComposer'
@@ -32,7 +33,9 @@ interface EditorProps {
 /**
  * A single-line inplace editor that behaves like a react-hook-form input field.  Support validation rules and error label.
  */
-export default function InplaceTextInput ({ initialValue = '', name, editable = false, reset, placeholder = 'Enter some text...', className = '', rules, helperText }: EditorProps): JSX.Element {
+export default function InplaceTextInput ({ initialValue = '', name, editable = false, reset, placeholder: suppliedPlaceholder, className = '', rules, helperText }: EditorProps): JSX.Element {
+  const t = useTranslations()
+  const placeholder = suppliedPlaceholder ?? t('Editor.input')
   const { field, fieldState: { error } } = useController({ name, rules })
   const { onBlur } = field
 

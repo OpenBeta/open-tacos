@@ -1,15 +1,16 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { signIn, signOut, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import MobileAppBar, { AuthenticatedNav, AuthenticatedNav13, LoginButton, More } from '../MobileAppBar'
 import DesktopAppBar from '../DesktopAppBar'
 import ProfileNavButton from '../ProfileNavButton'
 import AuthenticatedProfileNavButton from '../AuthenticatedProfileNavButton'
-import { DesktopHeader, LoginButton as DesktopLoginButton, SignupButton } from '../../app/(default)/components/DesktopHeader'
-import { MobileHeader } from '../../app/(default)/components/MobileHeader'
-import Header, { Logo, LogoSize, MobileLink } from '../../app/(default)/header'
+import { DesktopHeader, LoginButton as DesktopLoginButton, SignupButton } from '../../app/[locale]/(default)/components/DesktopHeader'
+import { MobileHeader } from '../../app/[locale]/(default)/components/MobileHeader'
+import Header, { Logo, LogoSize, MobileLink } from '../../app/[locale]/(default)/header'
 import SeoTags from '../SeoTags'
-import { SharePageURLButton } from '../../app/(default)/components/SharePageURLButton'
+import { SharePageURLButton } from '../../app/[locale]/(default)/components/SharePageURLButton'
 
 jest.mock('next-auth/react', () => ({
   useSession: jest.fn(),

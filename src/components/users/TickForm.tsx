@@ -1,3 +1,6 @@
+import { useTickLabel } from '@/i18n/tick'
+import { useTranslations } from 'next-intl'
+import type { Translator } from '@/i18n/translator'
 import { Fragment, useState, type JSX } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { useMutation } from '@apollo/client'
@@ -13,27 +16,28 @@ import { Info } from '@phosphor-icons/react/dist/ssr'
 
 const climbingGlossaryLink = 'https://en.wikipedia.org/wiki/Glossary_of_climbing_terms#'
 const CustomTooltip: React.FC<any> = () => {
-  return (<p>A Glossary of Climbing Terms<br />can be found <a href={climbingGlossaryLink} target='_blank' rel='noreferrer' className='ml-2 mt-1 text-blue-500 underline'>Here</a></p>)
+  const t = useTranslations()
+  return (<p>{t.rich('Logbook.glossary', { link: chunks => <a href={climbingGlossaryLink} target='_blank' rel='noreferrer' className='ml-2 mt-1 text-blue-500 underline'>{chunks}</a> })}</p>)
 }
 
 // validation schema for ticks
-export const TickSchema = Yup.object().shape({
+export const tickSchema = (t: Translator): Yup.AnyObjectSchema => Yup.object().shape({
   name: Yup.string()
-    .min(2, 'Minimum 2 characters')
-    .required('Something went wrong, please try again'),
+    .min(2, t('Editor.minimum'))
+    .required(t('Logbook.error')),
   notes: Yup.string()
-    .max(400, 'Notes can be a maximum of 400 characters'),
+    .max(400, t('Logbook.notesLimit')),
   climbId: Yup.string()
-    .required('Something went wrong fetching the climb Id, please try again'),
+    .required(t('Logbook.climbId')),
   userId: Yup.string()
-    .required('Something went wrong fetching your user Id, please try again'),
+    .required(t('Logbook.userId')),
   style: Yup.string(),
   attemptType: Yup.string(),
   dateClimbed: Yup.date()
     .nullable()
     .notRequired()
     .transform((curr, orig) => orig === '' ? null : curr)
-    .max(new Date(), 'Please include a date in the past'),
+    .max(new Date(), t('Logbook.pastDate')),
   grade: Yup.string()
 })
 
@@ -123,6 +127,8 @@ interface Props {
 }
 
 export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, climbId, name, grade, climbType }: Props): JSX.Element {
+  const t = useTranslations()
+  const displayName = useTickLabel()
   const styles = stylesForClimbType(climbType)
   const [style, setStyle] = useState(styles[0])
   const [attemptTypes, setAttemptTypes] = useState(attemptTypesForStyle(style.name))
@@ -172,7 +178,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
     }
     // validate the tick object using the YUP schema declared above
     // if it doesn't validate or there is some sort of error, render the errors in the form
-    TickSchema.validate(tick)
+    tickSchema(t).validate(tick)
       .then(async (validTick) => {
         const newTick = await addTick({
           variables: {
@@ -195,17 +201,17 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
       .catch((error) => {
         const gqlErrs = error.graphQLErrors ?? []
         if (gqlErrs.length > 0) {
-          const code = gqlErrs[0].extensions.exception?.code
+          const code = gqlErrs[0].extensions?.exception?.code
           switch (code) {
             case 11000:
             case 11001:
-              setErrors(['Error, duplicate tick found'])
+              setErrors([t('Logbook.duplicate')])
               break
             default:
-              setErrors([error.message])
+              setErrors([t('Logbook.saveFailed')])
           }
         } else {
-          setErrors([error.message])
+          setErrors(error instanceof Yup.ValidationError ? error.errors : [t('Logbook.saveFailed')])
         }
       })
   }
@@ -240,7 +246,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                 <div>
                   {(errors != null) && errors.length > 0 && errors.map((err, i) => <p className='mt-2 text-ob-primary' key={i}>{err}</p>)}
                   <label htmlFor='date' className='block text-sm font-medium text-gray-700'>
-                    Date Climbed <span className='text-xs text-gray-400'>(optional)</span>
+                    {t('Logbook.date')} <span className='text-xs text-gray-400'>{t('Logbook.optional')}</span>
                   </label>
                   <div className='mt-1'>
                     <input
@@ -252,19 +258,19 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                       className='py-2 px-3 border border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md'
                     />
                   </div>
-                  <ComboBox options={styles} value={style} onChange={handleStyleChange} label='Style' />
+                  <ComboBox displayName={displayName} options={styles} value={style} onChange={handleStyleChange} label={t('Logbook.style')} />
                   <div className='flex items-center'>
                     <label htmlFor='attemptType' className='block text-sm font-medium text-gray-700'>
-                      Attempt Type
+                      {t('Logbook.attempt')}
                     </label>
                     <Tooltip content={<CustomTooltip />}>
                       <Info className='h-5 w-5' />
                     </Tooltip>
                   </div>
-                  <ComboBox options={attemptTypesForStyle(style.name)} value={attemptType} onChange={setAttemptType} label='' />
+                  <ComboBox displayName={displayName} options={attemptTypesForStyle(style.name)} value={attemptType} onChange={setAttemptType} label='' />
                   <div>
                     <label htmlFor='comment' className='block text-sm font-medium text-gray-700 mt-2'>
-                      Notes
+                      {t('Logbook.notes')}
                     </label>
                     <div className='mt-1'>
                       <textarea
@@ -286,7 +292,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                       hover:text-white w-full font-bold'
                     onClick={() => { void submitTick() }}
                   >
-                    Submit Tick
+                    {t('Logbook.submit')}
                   </button>
                 </div>
               </Dialog.Panel>

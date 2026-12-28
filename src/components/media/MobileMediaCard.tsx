@@ -1,7 +1,9 @@
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import MediaCard from '../ui/MediaCard'
 import TagList, { MobilePopupTagList } from './TagList'
 import { MediaWithTags } from '../../js/types'
+import { useDateLocale } from '@/i18n/useDateLocale'
 import { getUploadDateSummary } from '../../js/utils'
 
 import type { JSX } from 'react'
@@ -20,6 +22,8 @@ export interface MobileMediaCardProps {
  * Media card for mobile view
  */
 export default function MobileMediaCard ({ header, isAuthorized = false, isAuthenticated = false, mediaWithTags }: MobileMediaCardProps): JSX.Element {
+  const locale = useDateLocale()
+  const t = useTranslations()
   const { mediaUrl, entityTags, uploadTime } = mediaWithTags
   const tagCount = entityTags.length
   return (
@@ -27,7 +31,7 @@ export default function MobileMediaCard ({ header, isAuthorized = false, isAuthe
       header={header}
       image={<Image
         src={mediaUrl}
-        alt='mobile user gallery photo'
+        alt={t('Gallery.userPhoto')}
         width={MOBILE_IMAGE_MAX}
         height={MOBILE_IMAGE_MAX}
         sizes='100vw'
@@ -58,8 +62,8 @@ export default function MobileMediaCard ({ header, isAuthorized = false, isAuthe
               />
             )}
           </section>
-          <section className='mt-2 uppercase text-base-300 text-xs' aria-label='timestamp'>
-            {getUploadDateSummary(uploadTime)}
+          <section className='mt-2 uppercase text-base-300 text-xs' aria-label={t('Gallery.timestamp')}>
+            {getUploadDateSummary(uploadTime, locale)}
           </section>
         </>
       }
