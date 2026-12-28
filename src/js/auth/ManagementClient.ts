@@ -1,5 +1,7 @@
 import { ManagementClient as Auth0MgmtClient, GetUsers200ResponseOneOfInner, GetOrganizationMemberRoles200ResponseOneOfInner, ApiResponse } from 'auth0'
 import type { GetUsers200ResponseOneOf } from 'auth0'
+import { customAlphabet } from 'nanoid'
+import { nolookalikesSafe } from 'nanoid-dictionary'
 import { AUTH_CONFIG_SERVER } from '../../Config'
 import { IUserMetadataOriginal } from '../types/User'
 
@@ -75,7 +77,7 @@ export const getUserRoles = async (userId: string): Promise<ApiResponse<GetOrgan
  * @param roles Array of role names (Ex: 'editor'), not Auth0 role IDs (Ex: 'rol_ds239fjdsfsd')
  */
 export const setUserRoles = async (userId: string, roles: string[]): Promise<void> => {
-  const allRoles = await auth0ManagementClient.users.getRoles()
+  const allRoles = await auth0ManagementClient.roles.getAll({ page: 0, per_page: 100 })
   const roleIdsToRemove = allRoles.data.reduce<string[]>((res, roleObj) => {
     if (roleObj.name != null && roleObj.id != null && !roles.includes(roleObj.name)) {
       res.push(roleObj.id)
@@ -103,4 +105,38 @@ export const setUserRoles = async (userId: string, roles: string[]): Promise<voi
 export const updateUser = async (userId: string, userMetadata: Partial<IUserMetadataOriginal>): Promise<GetUsers200ResponseOneOfInner> => {
   const res = await auth0ManagementClient.users.update({ id: userId }, { user_metadata: userMetadata })
   return res.data
+}
+
+const safeRandomString = customAlphabet(nolookalikesSafe, 20)
+
+/**
+ * Migrate an Auth0 passwordless account to an email/password account while
+ * keeping its UUID and metadata, and mark the original account as migrated.
+ * @deprecated Auth0 passwordless accounts are legacy; retained for the Basecamp
+ * user management dashboard's migrate action.
+ * @param userId Auth0 internal user id. Ex: auth0|234879238023482995
+ */
+export const migratePasswordlessUser = async (userId: string): Promise<void> => {
+  const oldUserResp = await auth0ManagementClient.users.get({ id: userId })
+  const oldUser = oldUserResp.data
+  if (oldUser?.email == null || oldUser?.user_metadata == null) {
+    throw new Error('Missing email/user_metadata in Auth0.')
+  }
+
+  const newUserMetadata = { ...oldUser.user_metadata }
+  delete newUserMetadata.migrated
+  delete newUserMetadata.migratedDate
+
+  await auth0ManagementClient.users.create({
+    connection: 'Username-Password-Authentication',
+    email: oldUser.email,
+    user_metadata: newUserMetadata,
+    email_verified: true,
+    password: safeRandomString()
+  })
+
+  await auth0ManagementClient.users.update(
+    { id: userId },
+    { user_metadata: { ...oldUser.user_metadata, migratedDate: new Date().toISOString() } }
+  )
 }
