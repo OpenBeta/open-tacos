@@ -83,8 +83,6 @@ export interface IndividualClimbChangeInput {
   id?: string // Null or undefined id will create a new climb
   name?: string
   description?: string
-  location?: string
-  protection?: string
   grade?: string
   leftRightIndex?: number
   disciplines?: Partial<ClimbDisciplineRecord>
@@ -138,8 +136,6 @@ export const FRAGMENT_CHANGE_HISTORY = gql`
           uuid
           content {
             description
-            location
-            protection
           }
           grades {
             ai

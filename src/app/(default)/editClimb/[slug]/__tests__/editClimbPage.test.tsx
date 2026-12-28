@@ -46,26 +46,6 @@ jest.mock('../components/ClimbDescriptionForm', () => ({
     />
   )
 }))
-jest.mock('../components/ClimbLocationForm', () => ({
-  ClimbLocationForm: ({ initialValue, uuid, parentId }: any) => (
-    <div
-      data-testid='climb-location-form'
-      data-value={initialValue}
-      data-uuid={uuid}
-      data-parent-id={parentId}
-    />
-  )
-}))
-jest.mock('../components/ClimbProtectionForm', () => ({
-  ClimbProtectionForm: ({ initialValue, uuid, parentId }: any) => (
-    <div
-      data-testid='climb-protection-form'
-      data-value={initialValue}
-      data-uuid={uuid}
-      data-parent-id={parentId}
-    />
-  )
-}))
 
 const mockedNotFound = notFound as unknown as jest.Mock
 const mockedGetClimbByIdRSC = getClimbByIdRSC as unknown as jest.Mock
@@ -77,9 +57,7 @@ function makeClimb (overrides: any = {}): any {
     id: 'climb-1',
     name: 'Regular Northwest Face',
     content: {
-      description: 'Classic route',
-      location: 'East face',
-      protection: 'Bolts and gear'
+      description: 'Classic route'
     },
     ancestors: ['USA', 'California'],
     pathTokens: ['USA', 'California', 'Yosemite'],
@@ -118,8 +96,8 @@ describe('editClimb page', () => {
     expect(screen.getByTestId('climb-name-form')).toHaveAttribute('data-uuid', 'climb-1')
     expect(screen.getByTestId('climb-name-form')).toHaveAttribute('data-parent-id', 'area-1')
     expect(screen.getByTestId('climb-description-form')).toHaveAttribute('data-value', 'Classic route')
-    expect(screen.getByTestId('climb-location-form')).toHaveAttribute('data-value', 'East face')
-    expect(screen.getByTestId('climb-protection-form')).toHaveAttribute('data-value', 'Bolts and gear')
+    expect(screen.queryByTestId('climb-location-form')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('climb-protection-form')).not.toBeInTheDocument()
     expect(mockedGetClimbByIdRSC).toHaveBeenCalledWith(validUuid, undefined)
   })
 
@@ -154,7 +132,5 @@ describe('editClimb page', () => {
     const element = await ClimbEditPage({ params: Promise.resolve({ slug: validUuid }) })
     render(element)
     expect(screen.getByTestId('climb-description-form')).not.toHaveAttribute('data-value')
-    expect(screen.getByTestId('climb-location-form')).not.toHaveAttribute('data-value')
-    expect(screen.getByTestId('climb-protection-form')).not.toHaveAttribute('data-value')
   })
 })

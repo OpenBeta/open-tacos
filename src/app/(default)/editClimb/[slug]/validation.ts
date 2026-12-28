@@ -18,17 +18,3 @@ export const CLIMB_DESCRIPTION_FORM_VALIDATION_RULES: RulesType = {
     message: 'Maximum 3500 characters.'
   }
 }
-
-export const CLIMB_LOCATION_FORM_VALIDATION_RULES: RulesType = {
-  maxLength: {
-    value: 3500,
-    message: 'Maximum 3500 characters.'
-  }
-}
-
-export const CLIMB_PROTECTION_FORM_VALIDATION_RULES: RulesType = {
-  maxLength: {
-    value: 800,
-    message: 'Maximum 800 characters.'
-  }
-}
