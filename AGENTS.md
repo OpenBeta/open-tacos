@@ -1,6 +1,6 @@
 # Agent guide — open-tacos
 
-This repository is the Next.js web frontend for OpenBeta. Read [`TESTING.md`](./TESTING.md) before adding or editing tests.
+This repository is the Next.js web frontend for OpenBeta. Read [`TESTING.md`](./TESTING.md) before adding or editing tests, and [`I18N.md`](./I18N.md) before adding or changing user-visible strings.
 
 ## Project basics
 
@@ -8,6 +8,7 @@ This repository is the Next.js web frontend for OpenBeta. Read [`TESTING.md`](./
 - Package manager: Yarn 1.x. Use Node 24 (CI and production use Node 24; `package.json` requires Node 24).
 - Base branch for PRs: `develop`.
 - Lint command: `yarn lint` (`ts-standard`). Avoid unrelated formatting/style edits.
+- Localization: follow [`I18N.md`](./I18N.md) (next-intl; do not add new custom i18n code).
 
 ## Commands
 
