@@ -1,6 +1,8 @@
 import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu'
 import clx from 'classnames'
 
+import type { JSX } from 'react'
+
 interface DropdownMenuProps {
   children: JSX.Element[]
   align?: 'start' | 'center' | 'end'

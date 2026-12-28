@@ -11,9 +11,9 @@ export const fetchCache = 'force-no-store'
 export async function GET (request: NextRequest): Promise<any> {
   const uuid = request.nextUrl.searchParams.get('uuid') as string
   if (uuid == null || !validate(uuid)) {
-    return NextResponse.json({ message: 'Missing uuid in query string' })
+    return NextResponse.json({ message: 'Missing uuid in query string' }, { headers: { 'Cache-Control': 'no-store' } })
   } else {
     revalidateTag(`areaId=${uuid}`)
-    return NextResponse.json({ message: 'OK' }, { status: 200 })
+    return NextResponse.json({ message: 'OK' }, { status: 200, headers: { 'Cache-Control': 'no-store' } })
   }
 }

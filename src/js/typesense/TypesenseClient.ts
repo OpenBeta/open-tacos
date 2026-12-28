@@ -98,7 +98,7 @@ export async function multiSearch (query: string): Promise<MultisearchReturnType
   const x: MultisearchReturnType = {
     climbs: (rs?.results[0] as any)?.hits?.map((hit: any) => ({ ...hit?.document, type: EntityType.climb })) ?? [],
     areas: (rs?.results[1] as any)?.hits?.map(reshapAreaDoc) ?? [],
-    fa: (rs?.results[2] as any)?.hits?.map((hit: any) => hit?.document) ?? []
+    fa: (rs?.results[2] as any)?.hits?.map((hit: any) => ({ ...hit?.document, type: EntityType.climb })) ?? []
   } as any
 
   return x

@@ -47,24 +47,18 @@ export default Stats
 const getEndOfDay = (entry: TickType): number => endOfDay(entry.dateClimbed).getTime()
 
 export const calculateLongestStreak = (sortedList: TickType[]): number | null => {
-  const streakSet = new Set<number>()
-  let longestStreak: Date[] = []
-  for (let i = 0; i < sortedList.length; i++) {
-    const today = new Date(sortedList[i].dateClimbed)
-    if (i === sortedList.length - 1) {
-      longestStreak.push(today)
-      break
-    }
-    const nextDay = sortedList[i + 1].dateClimbed
-    if (differenceInCalendarDays(nextDay, today) === 1) {
-      longestStreak.push(today)
+  if (sortedList.length === 0) return null
+  const climbingDays = Array.from(new Set(sortedList.map(getEndOfDay)))
+    .sort((a, b) => a - b)
+  let longestStreak = 1
+  let currentStreak = 1
+  for (let i = 1; i < climbingDays.length; i++) {
+    if (differenceInCalendarDays(climbingDays[i], climbingDays[i - 1]) === 1) {
+      currentStreak++
+      longestStreak = Math.max(longestStreak, currentStreak)
     } else {
-      if (longestStreak.length > 0) {
-        streakSet.add(longestStreak.length + 1)
-      }
-      longestStreak = []
+      currentStreak = 1
     }
   }
-  const list = Array.from(streakSet.keys()).sort((a, b) => b - a)
-  return list.length === 0 ? null : list[0]
+  return longestStreak
 }

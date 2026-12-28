@@ -2,6 +2,8 @@ import * as React from 'react'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis } from 'recharts'
 import { CountByDisciplineType } from '../../js/types'
 
+import type { JSX } from 'react'
+
 interface DisiplineDistributionProps {
   data: CountByDisciplineType
 }

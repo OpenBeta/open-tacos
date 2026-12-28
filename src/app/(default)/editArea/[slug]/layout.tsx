@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { ArrowUUpLeft } from '@phosphor-icons/react/dist/ssr'
 import { SidebarNav } from './components/SidebarNav'
 import { getPageDataForEdit } from './general/page'
@@ -14,9 +15,10 @@ export default async function EditAreaDashboardLayout ({
   children, params
 }: {
   children: React.ReactNode
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }): Promise<any> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug)
+  const { slug } = await params
+  const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
     return <div />
   }
@@ -27,9 +29,9 @@ export default async function EditAreaDashboardLayout ({
         <div className='text-3xl tracking-tight font-semibold'>Edit area</div>
 
         <div className='text-sm flex justify-end'>
-          <a href={getAreaPageFriendlyUrl(uuid, areaName)} className='flex items-center gap-2 hover:underline'>
+          <Link href={getAreaPageFriendlyUrl(uuid, areaName)} className='flex items-center gap-2 hover:underline'>
             Return to public version <ArrowUUpLeft size={18} />
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -39,7 +41,7 @@ export default async function EditAreaDashboardLayout ({
         </div>
         <div className='flex bg-base-200 flex-col lg:flex-row py-12'>
           <SidebarNav
-            slug={params.slug}
+            slug={slug}
             canAddAreas={!leaf}
             canAddClimbs={leaf}
             areaCount={subAreas.length}

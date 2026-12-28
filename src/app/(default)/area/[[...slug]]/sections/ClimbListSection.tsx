@@ -1,5 +1,6 @@
 import { ClimbList } from '@/app/(default)/editArea/[slug]/general/components/climb/ClimbListForm'
 import { AreaType } from '@/js/types'
+import { SortableClimbList } from './SortableClimbList'
 /**
  * Climb list section
  */
@@ -23,7 +24,9 @@ export const ClimbListSection: React.FC<{ area: AreaType, editMode?: boolean }> 
 
       <hr className='mt-2 mb-6 border-2 border-base-content' />
 
-      <ClimbList gradeContext={gradeContext} areaMetadata={metadata} climbs={climbs} editMode={editMode} />
+      {editMode
+        ? <ClimbList gradeContext={gradeContext} areaMetadata={metadata} climbs={climbs} editMode />
+        : <SortableClimbList gradeContext={gradeContext} areaMetadata={metadata} climbs={climbs} />}
     </section>
   )
 }

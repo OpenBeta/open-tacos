@@ -1,5 +1,7 @@
 import { FormProvider, useForm } from 'react-hook-form'
 
+import type { JSX } from 'react'
+
 interface FormProps {
   onSubmit: (data: any) => void
   children: JSX.Element | JSX.Element[]
@@ -24,5 +26,3 @@ export const Form = ({ onSubmit, defaultValues, children }: FormProps): JSX.Elem
     </FormProvider>
   )
 }
-
-it('Do nothing test to make jest happy', () => {})

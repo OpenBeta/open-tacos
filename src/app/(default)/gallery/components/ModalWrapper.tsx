@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useState } from 'react'
+import { ReactNode, useState, type JSX } from 'react'
 import { useRouter } from 'next/navigation'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { XIcon, InfoIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'

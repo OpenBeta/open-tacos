@@ -1,21 +1,28 @@
-import { Source, Layer } from 'react-map-gl'
+import { Source, Layer, type LayerProps } from 'react-map-gl'
 import { DataLayersDisplayState } from '@/components/maps/GlobalMap'
 import { type MapStyles } from '@/components/maps/MapSelector'
 
 interface OBCustomLayersProps {
   layersState: DataLayersDisplayState
   mapType: keyof MapStyles
+  /** Hide this area from the crag layers, e.g. the area currently being edited. */
+  excludeAreaId?: string
 }
 /**
  * OpenBeta custom map tiles.
  * - Crags: crag markers and labels
  * - Areas: polygon boundaries for areas
  */
-export const OBCustomLayers: React.FC<OBCustomLayersProps> = ({ layersState, mapType }) => {
+export const OBCustomLayers: React.FC<OBCustomLayersProps> = ({ layersState, mapType, excludeAreaId }) => {
   const { areaBoundaries, crags } = layersState
 
   // Use high-contrast white text on dark/satellite maps
   const isDarkMap = mapType === 'dark' || mapType === 'satellite'
+
+  // Only add a filter when needed so existing maps keep their layer config unchanged.
+  const cragFilter: Pick<LayerProps, 'filter'> = excludeAreaId != null && excludeAreaId !== ''
+    ? { filter: ['!=', ['get', 'id'], excludeAreaId] }
+    : {}
 
   return (
     <>
@@ -81,6 +88,7 @@ export const OBCustomLayers: React.FC<OBCustomLayersProps> = ({ layersState, map
           id='crag-markers' // can be any unique id. Must match the id in ReactMapGL.interactiveLayerIds
           type='circle'
           source-layer='crags' // layer name in the vector tileset
+          {...cragFilter}
           paint={{
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 3, 18, 8],
             'circle-color': ['match', ['string', ['get', 'media']], ['[]'], '#0c4a6e', '#881337'],
@@ -95,6 +103,7 @@ export const OBCustomLayers: React.FC<OBCustomLayersProps> = ({ layersState, map
           id='crag-name-labels' // can be any unique id. Must match the id in ReactMapGL.interactiveLayerIds
           type='symbol'
           source-layer='crags' // layer name in the vector tileset
+          {...cragFilter}
           layout={{
             'text-field': ['coalesce', ['get', 'name'], ['get', 'areaName']],
             'text-size': [

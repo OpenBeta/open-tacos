@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, type JSX } from 'react'
 import { useRouter } from 'next/router'
 import dynamic from 'next/dynamic'
 import { useForm, FormProvider } from 'react-hook-form'
@@ -38,7 +38,7 @@ export interface EditableClimbType {
   name: string
   gradeStr?: string
   leftRightIndex: number
-  errors?: Record<'gradeStr' | 'disciplines', string | undefined>
+  errors?: Partial<Record<'uuid' | 'gradeStr' | 'disciplines', string | undefined>>
   isNew?: boolean
   disciplines: Partial<ClimbDisciplineRecord>
 }

@@ -5,6 +5,7 @@ import { ValidationValueMessage } from 'react-hook-form'
 import { SingleEntryForm } from '@/app/(default)/components/AreaAndClimb/SingleEntryForm'
 import { DashboardInput } from '@/components/ui/form/Input'
 import useUpdateClimbsCmd from '@/js/hooks/useUpdateClimbsCmd'
+import { decodeHtmlEntities } from '@/js/utils'
 import { CLIMB_NAME_FORM_VALIDATION_RULES } from '../validation'
 
 export const ClimbNameForm: React.FC<{ initialValue: string, uuid: string, parentId: string }> = ({ uuid, initialValue, parentId }) => {
@@ -21,7 +22,7 @@ export const ClimbNameForm: React.FC<{ initialValue: string, uuid: string, paren
   return (
     <SingleEntryForm<{ climbName: string }>
       title='Climb name'
-      initialValues={{ climbName: initialValue }}
+      initialValues={{ climbName: decodeHtmlEntities(initialValue) }}
       submitHandler={async ({ climbName }) => {
         const input = {
           parentId,

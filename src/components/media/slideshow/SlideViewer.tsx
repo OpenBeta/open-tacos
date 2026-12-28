@@ -1,4 +1,4 @@
-import React, { ReactElement } from 'react'
+import React, { ReactElement, type JSX } from 'react'
 import { LightBulbIcon } from '@heroicons/react/24/outline'
 import ContentLoader from 'react-content-loader'
 import Image from 'next/image'
@@ -139,9 +139,9 @@ const CardContentPlaceholder: React.FC<{ uniqueKey?: string }> = (props) => (
 )
 interface RhsContainerProps {
   loaded: boolean
-  userinfo: ReactElement
-  content: ReactElement
-  footer?: null | ReactElement
+  userinfo: ReactElement<any>
+  content: ReactElement<any>
+  footer?: null | ReactElement<any>
 }
 
 const RhsContainer = ({ loaded, userinfo, content, footer = null }: RhsContainerProps): JSX.Element => {
@@ -171,7 +171,7 @@ interface InfoContainerProps {
   onClose?: () => void
 }
 
-const InfoContainer = ({ currentImage, auth, keyboardTip = true, onClose }: InfoContainerProps): ReactElement | null => {
+const InfoContainer = ({ currentImage, auth, keyboardTip = true, onClose }: InfoContainerProps): ReactElement<any> | null => {
   if (currentImage == null) return null
 
   const { entityTags } = currentImage

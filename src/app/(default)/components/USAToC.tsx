@@ -3,6 +3,10 @@ import { ArrowRightCircleIcon } from '@heroicons/react/24/solid'
 import { getUSATableOfContent } from '@/js/graphql/getPopularAreasUSA'
 import { SectionContainer } from './ui/SectionContainer'
 import { getAreaPageFriendlyUrl } from '@/js/utils'
+import { USAStateEntry, ToCAreaEntry } from './USAStateEntry'
+
+export { ToCAreaEntry }
+
 /**
  * USA table of content
  */
@@ -17,29 +21,16 @@ export const USAToC: React.FC = async () => {
       }
     >
       <div className='columns-3xs gap-x-10'>
-        {Array.from(toc.values()).map(state => {
-          const { name, uuid, totalClimbs, areas } = state
-          return (
-            <div key={name} className='mb-10 break-inside-avoid-column break-inside-avoid'>
-              <Link prefetch={false} href={getAreaPageFriendlyUrl(uuid, name)} className='flex items-end justify-between'>
-                <span className=' font-semibold'>{name}</span>
-                <span className='text-xs text-base-content/80'>
-                  {new Intl.NumberFormat().format(totalClimbs)}
-                </span>
-              </Link>
-              <hr className='mb-2 border-1 border-base-content/60' />
-              <div className='flex flex-col'>
-                {
-                  areas.map((area) => <ToCAreaEntry key={area.uuid} {...area} />)
-                }
-              </div>
-            </div>
-          )
-        })}
+        {Array.from(toc.values()).map(state => (
+          <USAStateEntry
+            key={state.name}
+            name={state.name}
+            uuid={state.uuid}
+            totalClimbs={state.totalClimbs}
+            areas={state.areas}
+          />
+        ))}
       </div>
     </SectionContainer>
   )
 }
-
-export const ToCAreaEntry: React.FC<{ uuid: string, areaName: string }> =
-  ({ uuid, areaName }) => (<Link key={uuid} className='text-xs hover:underline' href={getAreaPageFriendlyUrl(uuid, areaName)} prefetch={false}>{areaName}</Link>)

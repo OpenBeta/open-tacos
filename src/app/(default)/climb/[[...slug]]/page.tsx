@@ -4,7 +4,7 @@ import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
 import { DefaultPageContainer } from '../../components/ui/DefaultPageContainer'
 import PhotoMontage, { UploadPhotoCTA } from '@/components/media/PhotoMontage'
 import { StickyHeaderContainer } from '../../components/ui/StickyHeaderContainer'
-import { parseUuidAsFirstParam, climbLeftRightIndexComparator, getFriendlySlug, getClimbPageFriendlyUrl } from '@/js/utils'
+import { parseUuidAsFirstParam, climbLeftRightIndexComparator, getFriendlySlug, getClimbPageFriendlyUrl, decodeHtmlEntities } from '@/js/utils'
 import { PageWithCatchAllUuidProps } from '@/js/types/pages'
 import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
 import { ClimbData } from './components/ClimbData'
@@ -24,13 +24,14 @@ export const revalidate = 2592000 // 30 days
  * Climb page
  */
 export default async function Page ({ params }: PageWithCatchAllUuidProps): Promise<any> {
-  const climbId = parseUuidAsFirstParam({ params })
+  const resolvedParams = await params
+  const climbId = parseUuidAsFirstParam({ params: resolvedParams })
   const climb = await getClimbByIdRSC(climbId)
   if (climb == null) {
     notFound()
   }
 
-  const userProvidedSlug = getFriendlySlug(params.slug?.[1] ?? '')
+  const userProvidedSlug = getFriendlySlug(resolvedParams.slug?.[1] ?? '')
 
   const photoList = climb.media
 
@@ -63,7 +64,7 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
                   ? <UploadPhotoCTA />
                   : <PhotoMontage photoList={photoList} entityUuid={id} entityType='climb' />
         }
-      pageActions={<AreaAndClimbPageActions name={name} uuid={id} targetType={TagTargetType.climb} parentUuid={parent.uuid} area={climb.parent} />}
+      pageActions={<AreaAndClimbPageActions name={decodeHtmlEntities(name)} uuid={id} targetType={TagTargetType.climb} parentUuid={parent.uuid} area={climb.parent} />}
       breadcrumbs={
         <StickyHeaderContainer>
           <AreaCrumbs pathTokens={pathTokens} ancestors={ancestors} />

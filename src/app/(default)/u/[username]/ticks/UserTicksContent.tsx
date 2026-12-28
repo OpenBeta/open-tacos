@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { TickType } from '@/js/types'
+import { decodeHtmlEntities } from '@/js/utils'
 import ImportFromMtnProj from '@/components/users/ImportFromMtnProj'
 import { ChartsSectionProps } from '@/components/logbook/ChartsSection'
 import { CalendarIcon, TrophyIcon, ListBulletsIcon, RowsIcon, CaretLeft, CaretRight } from '@phosphor-icons/react'
@@ -238,7 +239,7 @@ function TickCard ({ tick }: { tick: TickType }): React.JSX.Element {
       className='card bg-base-100 border border-base-300 hover:border-primary hover:shadow-lg transition-all'
     >
       <div className='card-body p-4'>
-        <h3 className='card-title text-base font-semibold line-clamp-2'>{name}</h3>
+        <h3 className='card-title text-base font-semibold line-clamp-2'>{decodeHtmlEntities(name)}</h3>
 
         <div className='flex flex-wrap gap-2 my-2'>
           <div className='badge badge-lg badge-primary'>{grade}</div>
@@ -266,7 +267,7 @@ function TickRow ({ tick }: { tick: TickType }): React.JSX.Element {
     <tr className='hover'>
       <td>
         <Link href={`/climb/${climbId}`} className='link link-hover font-medium'>
-          {name}
+          {decodeHtmlEntities(name)}
         </Link>
       </td>
       <td>

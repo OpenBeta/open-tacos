@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 interface SheetProps {
   paddingClass?: string
   borderClass?: string

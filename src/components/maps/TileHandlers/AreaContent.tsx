@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CragGroupFeatureProps, SubArea } from '@/components/maps/TileTypes'
-import { getAreaPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
 import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
 import { BaseDrawerContent } from './Drawer'
 import { MiniCarousel } from '@/components/maps/CardGallery'
@@ -9,10 +9,11 @@ export const CUSTOM_CLASS = 'max-h-screen lg:w-[420px] rounded-none'
 
 export const AreaDrawerContent: React.FC<CragGroupFeatureProps> = ({ id, areaName: name, subareas, totalClimbs, media }) => {
   const editUrl = `/editArea/${id}/general`
+  const displayName = decodeHtmlEntities(name)
   return (
     <BaseDrawerContent
       media={<MiniCarousel mediaList={media} />}
-      heading={<Link href={getAreaPageFriendlyUrl(id, name)}>{name}</Link>}
+      heading={<Link href={getAreaPageFriendlyUrl(id, name)}>{displayName}</Link>}
       subheading={<Subheading subareas={subareas} totalClimbs={totalClimbs} />}
       cta={<Link className='btn btn-primary btn-outline btn-sm no-animation' href={editUrl}>Edit area</Link>}
     >
@@ -28,7 +29,7 @@ const SubAreas: React.FC<{ subareas: SubArea[] }> = ({ subareas }) => {
         <li key={id} className='py-1 flex items-center gap-1'>
           <span className='shrink-0 text-sm text-secondary text-right w-8'>{idx + 1}.</span>
           <Link href={getAreaPageFriendlyUrl(id, areaName)} className='grow flex justify-between overflow-hidden gap-4'>
-            <div className='hover:underline truncate'>{areaName}</div>
+            <div className='hover:underline truncate'>{decodeHtmlEntities(areaName)}</div>
             <div className='flex items-center text-secondary gap-1 w-12 shrink-0'>
               <EntityIcon type='climb' size={16} withLabel={false} />
               {totalClimbs}
@@ -47,7 +48,7 @@ export const AreaHoverCardContent: React.FC<CragGroupFeatureProps> = ({ id, area
         className='text-lg font-semibold tracking-tight hover:underline'
         onClick={(e) => e.stopPropagation()}
       >
-        {name}
+        {decodeHtmlEntities(name)}
       </a>
       <Subheading subareas={subareas} totalClimbs={totalClimbs} />
     </>

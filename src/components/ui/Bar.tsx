@@ -1,5 +1,5 @@
 import classnames from 'classnames'
-import { ReactElement, ReactFragment } from 'react'
+import { ReactElement, ReactNode, type JSX } from 'react'
 
 interface BarProps {
   fixed?: boolean
@@ -10,7 +10,7 @@ interface BarProps {
   paddingX?: string
   zIndexClass?: string
   className?: string
-  children: ReactElement | ReactFragment
+  children: ReactElement<any> | Iterable<ReactNode>
 }
 export default function Bar ({
   fixed = false,

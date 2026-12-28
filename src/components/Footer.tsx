@@ -4,6 +4,8 @@ import Instagram from '../assets/icons/ig.inline.svg'
 import Github from '../assets/icons/github.inline.svg'
 import Twitter from '../assets/icons/twitter.inline.svg'
 
+import type { JSX } from 'react'
+
 function Footer (): JSX.Element {
   return (
     <footer className='bg-contrast text-primary text-sm pb-8 lg:pb-24'>

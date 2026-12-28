@@ -1,4 +1,5 @@
 import { ReactNode } from 'react'
+import Link from 'next/link'
 
 interface AtagWrapperProps {
   href: string | null
@@ -6,10 +7,10 @@ interface AtagWrapperProps {
   className?: string
 }
 /**
- * Conditionally wrap a component with an html 'a' tag.
+ * Conditionally wrap a component with a Next.js link.
  */
 export const ATagWrapper: React.FC<AtagWrapperProps> = ({ href, children, className }) => {
   return href == null
     ? (<>{children}</>)
-    : (<a href={href} className={className}>{children}</a>)
+    : (<Link href={href} className={className}>{children}</Link>)
 }

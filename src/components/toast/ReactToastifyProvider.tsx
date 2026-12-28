@@ -3,6 +3,7 @@
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.min.css'
 import { X } from '@phosphor-icons/react'
+import type { JSX } from 'react'
 
 export const ReactToastifyProvider: React.FC = () => (
   <ToastContainer
@@ -19,7 +20,7 @@ export const ReactToastifyProvider: React.FC = () => (
     closeButton={ToastCloseButton}
   />)
 
-const ToastCloseButton: React.FC<any> = ({ closeToast }) => (
+const ToastCloseButton = ({ closeToast }: any): JSX.Element => (
   <button className='self-center btn btn-square btn-outline' onClick={closeToast}>
     <X
       size={24}

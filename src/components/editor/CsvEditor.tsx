@@ -17,6 +17,8 @@ import { EditableClimbType } from '../crag/cragSummary'
 import type { GradeHelper } from '../../js/grades/Grade'
 import Tooltip from '../ui/Tooltip'
 
+import type { JSX } from 'react'
+
 interface EditorProps {
   /** true edit mode is active */
   editable?: boolean
@@ -38,7 +40,7 @@ export default function CsvEditor ({ initialClimbs, name, editable = false, rese
   const { replace, fields } = useFieldArray({ name, rules: gradeHelper.getBulkValidationRules() })
 
   const onChangeHandler = (editorState: EditorState, editor: LexicalEditor): void => {
-    onChangeCsv(editorState, editor, replace, fields, gradeHelper)
+    onChangeCsv(editorState, editor, replace, initialClimbs, gradeHelper)
   }
 
   // A more reliable way to check for errors when using react-hook-form field array

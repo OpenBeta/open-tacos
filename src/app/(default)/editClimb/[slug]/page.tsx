@@ -6,7 +6,7 @@ import { Climb } from '@/js/types'
 import { ArrowUUpLeft } from '@phosphor-icons/react/dist/ssr'
 
 import { AreaCrumbs } from '@/components/breadcrumbs/AreaCrumbs'
-import { getClimbPageFriendlyUrl } from '@/js/utils'
+import { decodeHtmlEntities, getClimbPageFriendlyUrl } from '@/js/utils'
 import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
 
 import { PageContainer, SectionContainer } from '../../components/AreaAndClimb/EditAreaContainers'
@@ -22,25 +22,27 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug, 'cache-first')
+  const { slug } = await params
+  const pageDataForEdit = await getPageDataForEdit(slug, 'cache-first')
   if (pageDataForEdit == null) {
     return {}
   }
 
   const { name } = pageDataForEdit
   return {
-    title: `Editing climb ${String(name)}`
+    title: `Editing climb ${decodeHtmlEntities(String(name))}`
   }
 }
 
 export interface DashboardPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 export default async function ClimbEditPage ({ params }: DashboardPageProps): Promise<any> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug)
+  const { slug } = await params
+  const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null) {
     notFound()
   }

@@ -1,9 +1,11 @@
 'use client'
 import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 import clx from 'classnames'
 import { ArrowLeftIcon } from '@phosphor-icons/react/dist/ssr'
 import { signOut } from 'next-auth/react'
 import { MouseEventHandler } from 'react'
+import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
 
 interface NavItem {
   path: string
@@ -62,5 +64,6 @@ const MenuItem: React.FC<NavItem & { pagePath?: string, onClick?: MouseEventHand
 }
 
 export const ReturnToPublicProfile: React.FC = () => {
-  return <a className='flex gap-2 items-center btn btn-sm btn-outline no-animation' href='/api/user/me'><ArrowLeftIcon className='w-5 h-5' />Go to your public profile</a>
+  const profileUrl = useMyProfileUrl()
+  return <Link className='flex gap-2 items-center btn btn-sm btn-outline no-animation' href={profileUrl}><ArrowLeftIcon className='w-5 h-5' />Go to your public profile</Link>
 }

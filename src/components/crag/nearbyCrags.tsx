@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 
 interface NearbyCragsProps {
   /** The id of the crag we want to get data on. */

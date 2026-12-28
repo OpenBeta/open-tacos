@@ -2,6 +2,9 @@
 import { AreaType } from '../../js/types'
 import { GradeScales, isVScale } from '@openbeta/sandbag'
 import GradeGraph from './Graphs/GradeGraphs'
+import { decodeHtmlEntities } from '../../js/utils'
+
+import type { JSX } from 'react'
 
 interface DrawerProps {
   areas: AreaType[]
@@ -11,7 +14,7 @@ interface DrawerProps {
 const Drawer = ({ areas, className = '' }: DrawerProps): JSX.Element => {
   const areaElem = areas.map(a => (
     <div key={a.metadata.areaId} className='pb-4'>
-      {a.areaName}
+      {decodeHtmlEntities(a.areaName)}
       <div className='text-sm text-gray-600'>{a.totalClimbs} climbs</div>
       {/* <TypeBar /> */}
       <GradeGraph

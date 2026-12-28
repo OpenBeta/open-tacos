@@ -11,6 +11,7 @@ import {
 import { QUERY_AREA_FOR_EDIT } from '../../js/graphql/gql/areaById'
 import { AreaType } from '../../js/types'
 import { invalidateAreaPageCache } from '../utils'
+import { getFreshAccessToken } from '../auth/getFreshAccessToken'
 
 type UpdateOneAreaCmdType = (input: UpdateOneAreaInputType) => Promise<void>
 type AddOneAreCmdType = ({ name, parentUuid }: AddAreaProps) => Promise<void>
@@ -72,6 +73,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
 
   const updateOneAreaCmd: UpdateOneAreaCmdType = async (input: UpdateOneAreaInputType) => {
     try {
+      const token = await getFreshAccessToken(accessToken)
       const res = await updateAreaApi({
         variables: {
           ...input,
@@ -79,7 +81,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         },
         context: {
           headers: {
-            authorization: `Bearer ${accessToken}`
+            authorization: `Bearer ${token}`
           }
         }
       })
@@ -92,7 +94,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
 
       if (res.data != null) {
         toast.info('Area updated successfully ✔️')
-        void invalidateAreaPageCache(res.data.updateArea.uuid)
+        await invalidateAreaPageCache(res.data.updateArea.uuid)
         if (onUpdateCompleted != null) onUpdateCompleted(res.data)
       }
     } catch (error) {
@@ -114,11 +116,12 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       return
     }
     try {
+      const token = await getFreshAccessToken(accessToken)
       const res = await updateAreasSortingOrder({
         variables: { input },
         context: {
           headers: {
-            authorization: `Bearer ${accessToken}`
+            authorization: `Bearer ${token}`
           }
         }
       })
@@ -128,7 +131,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         return
       }
 
-      void invalidateAreaPageCache(areaId)
+      await invalidateAreaPageCache(areaId)
       toast.info('Areas sorting order updated successfully.')
     } catch (error) {
       toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
@@ -144,6 +147,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
 
   const addOneAreaCmd: AddOneAreCmdType = async ({ name, parentUuid, isBoulder, isLeaf }: AddAreaProps) => {
     try {
+      const token = await getFreshAccessToken(accessToken)
       const res = await addArea({
         variables: {
           name,
@@ -153,7 +157,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         },
         context: {
           headers: {
-            authorization: `Bearer ${accessToken}`
+            authorization: `Bearer ${token}`
           }
         }
       })
@@ -167,13 +171,16 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
       }
 
       if (res.data != null) {
+        toast.info('Area added 🔥')
+
+        await Promise.all([
+          invalidateAreaPageCache(areaId), // parent page
+          invalidateAreaPageCache(res.data.addArea.uuid) // new page
+        ])
+
         if (onAddCompleted != null) {
           void onAddCompleted(res.data.addArea)
         }
-        toast.info('Area added 🔥')
-
-        void invalidateAreaPageCache(areaId) // parent page
-        void invalidateAreaPageCache(res.data.addArea.uuid) // new page
       }
     } catch (error) {
       toast.error(`Unexpected error: ${error instanceof Error ? error.message : 'Unknown error'}`)
@@ -193,11 +200,12 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
 
   const deleteOneAreaCmd: DeleteOneAreaCmdType = async ({ uuid }) => {
     try {
+      const token = await getFreshAccessToken(accessToken)
       const res = await deleteOneArea({
         variables: { uuid },
         context: {
           headers: {
-            authorization: `Bearer ${accessToken}`
+            authorization: `Bearer ${token}`
           }
         }
       })
@@ -210,7 +218,7 @@ export default function useUpdateAreasCmd ({ areaId, accessToken = '', ...props 
         return
       }
 
-      void invalidateAreaPageCache(areaId) // update parent page
+      await invalidateAreaPageCache(areaId) // update parent page
 
       if (onDeleteCompleted != null) {
         onDeleteCompleted(res.data)

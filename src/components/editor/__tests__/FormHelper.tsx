@@ -56,4 +56,3 @@ export const CSVFormHelper: React.FC<CSVFormHelperProps> = ({ initialClimbs, chi
     </FormProvider>
   )
 }
-it('Do nothing test to make jest happy', () => {})
