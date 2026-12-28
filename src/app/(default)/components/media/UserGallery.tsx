@@ -1,5 +1,5 @@
 'use client'
-import React, { useCallback, useState, useEffect } from 'react'
+import React, { useCallback, useState, useEffect, type JSX } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { basename } from 'path'
 import clx from 'classnames'

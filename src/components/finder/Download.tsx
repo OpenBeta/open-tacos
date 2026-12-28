@@ -1,6 +1,8 @@
 import { saveAs } from 'file-saver'
 import { store } from '../../js/stores'
 
+import type { JSX } from 'react'
+
 export default function DownloadLink (): JSX.Element {
   return (
     <button

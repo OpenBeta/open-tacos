@@ -1,10 +1,10 @@
 import { MobileDialog, DialogContent } from '../ui/MobileDialog'
-import { ReactElement } from 'react'
+import { ReactElement, type JSX } from 'react'
 
 interface CreateUpdateModalProps {
   isOpen: boolean
   setOpen: (arg0: boolean) => void
-  contentContainer: ReactElement
+  contentContainer: ReactElement<any>
 }
 
 /**

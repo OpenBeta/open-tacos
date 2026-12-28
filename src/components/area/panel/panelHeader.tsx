@@ -2,6 +2,8 @@ import * as React from 'react'
 import Description from '../../ui/Description'
 import { getMapHref } from '../../../js/utils'
 
+import type { JSX } from 'react'
+
 export interface PanelHeaderProps {
   title: string
   latitude: number

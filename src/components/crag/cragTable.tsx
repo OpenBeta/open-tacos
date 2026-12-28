@@ -1,5 +1,5 @@
 import { getScoreForSort, GradeScales } from '@openbeta/sandbag'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState, type JSX } from 'react'
 import { useSession } from 'next-auth/react'
 import { Climb } from '../../js/types'
 import ButtonGroup from '../../components/ui/ButtonGroup'

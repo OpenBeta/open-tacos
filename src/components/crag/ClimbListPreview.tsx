@@ -8,6 +8,8 @@ import { ClimbDisciplineRecord } from '../../js/types'
 import { disciplineTypeToDisplay } from '../../js/grades/util'
 import { decodeHtmlEntities } from '../../js/utils'
 
+import type { JSX } from 'react'
+
 type EditableClimbTypeWithFieldId = EditableClimbType & { id: string }
 interface Props {
   editable: boolean

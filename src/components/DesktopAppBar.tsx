@@ -12,6 +12,8 @@ import LogoWithText from '../assets/brand/openbeta-logo-with-text.svg'
 import GitHubStars from './GitHubStars'
 import { DISCORD_INVITE_URL } from '../js/constants'
 
+import type { JSX } from 'react'
+
 interface DesktopAppBarProps {
   showFilterBar?: boolean
 }

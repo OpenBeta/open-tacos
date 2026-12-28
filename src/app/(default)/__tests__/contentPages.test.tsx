@@ -295,7 +295,7 @@ describe('area and climb content pages', () => {
 
   it('renders area page with child areas, media, map and metadata', async () => {
     expect(areaRevalidate).toBe(2592000)
-    const element = await AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })
+    const element = await AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) })
     const { container } = render(element)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Yosemite Valley' })).toBeInTheDocument()
@@ -329,7 +329,7 @@ describe('area and climb content pages', () => {
       area: makeArea({ media: previewMedia }),
       mediaTotalCount: 3261
     })
-    const element = await AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })
+    const element = await AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) })
     render(element)
 
     const montage = screen.getByTestId('photo-montage')
@@ -340,7 +340,7 @@ describe('area and climb content pages', () => {
 
   it('decodes HTML entities in area and climb names', async () => {
     mockedGetAreaPageRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }), mediaTotalCount: 1 })
-    const areaElement = await AreaPage({ params: { slug: [areaUuid, 'yosemite-and-valley'] } })
+    const areaElement = await AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-and-valley'] }) })
     const { unmount } = render(areaElement)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Yosemite & Valley' })).toBeInTheDocument()
@@ -348,12 +348,12 @@ describe('area and climb content pages', () => {
     unmount()
 
     mockedGetAreaPageRSC.mockResolvedValueOnce({ area: makeArea({ areaName: 'Yosemite &amp; Valley' }), mediaTotalCount: 1 })
-    const metadata = await generateAreaMetadata({ params: { slug: [areaUuid, 'yosemite-and-valley'] } })
+    const metadata = await generateAreaMetadata({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-and-valley'] }) })
     expect(metadata.title).toContain('Yosemite & Valley')
 
     const climb = makeClimb({ name: 'Climb &amp; Route' })
     mockedGetClimbByIdRSC.mockResolvedValueOnce(climb)
-    const climbElement = await ClimbPage({ params: { slug: [climbUuid, 'climb-and-route'] } })
+    const climbElement = await ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'climb-and-route'] }) })
     render(climbElement)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Climb & Route' })).toBeInTheDocument()
@@ -371,7 +371,7 @@ describe('area and climb content pages', () => {
       }),
       mediaTotalCount: 0
     })
-    const element = await AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })
+    const element = await AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) })
     render(element)
 
     expect(screen.getByTestId('upload-photo-cta')).toBeInTheDocument()
@@ -385,7 +385,7 @@ describe('area and climb content pages', () => {
   })
 
   it('generates area metadata and handles redirects/notFound', async () => {
-    const metadata = await generateAreaMetadata({ params: { slug: [areaUuid, 'yosemite-valley'] } })
+    const metadata = await generateAreaMetadata({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) })
     expect(metadata).toMatchObject({
       title: 'Yosemite Valley climbing area',
       description: 'Community knowledge • California • Yosemite Valley',
@@ -406,31 +406,31 @@ describe('area and climb content pages', () => {
       }),
       mediaTotalCount: 0
     })
-    const second = await generateAreaMetadata({ params: { slug: [areaUuid, 'yosemite-valley'] } })
+    const second = await generateAreaMetadata({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) })
     expect(second.description).toBe('Community knowledge • Yosemite Valley')
     expect(second.openGraph).toEqual({ description: 'Community knowledge • Yosemite Valley' })
 
     mockedGetAreaPageRSC.mockResolvedValueOnce(null)
-    await expect(generateAreaMetadata({ params: { slug: [areaUuid] } })).resolves.toEqual({})
+    await expect(generateAreaMetadata({ params: Promise.resolve({ slug: [areaUuid] }) })).resolves.toEqual({})
 
     mockedGetAreaPageRSC.mockResolvedValueOnce({ area: null, mediaTotalCount: 0 })
-    await expect(generateAreaMetadata({ params: { slug: [areaUuid] } })).resolves.toEqual({})
+    await expect(generateAreaMetadata({ params: Promise.resolve({ slug: [areaUuid] }) })).resolves.toEqual({})
 
-    await expect(AreaPage({ params: { slug: [areaUuid, 'wrong'] } })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
+    await expect(AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'wrong'] }) })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
     expect(mockedPermanentRedirect).toHaveBeenCalledWith(`/area/${areaUuid}/yosemite-valley`)
 
     mockedGetAreaPageRSC.mockResolvedValueOnce(null)
-    await expect(AreaPage({ params: { slug: [areaUuid, 'yosemite-valley'] } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) })).rejects.toThrow('NEXT_NOT_FOUND')
 
-    await expect(AreaPage({ params: { slug: [] } })).rejects.toThrow('NEXT_NOT_FOUND')
-    await expect(AreaPage({ params: { slug: ['not-a-uuid'] } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(AreaPage({ params: Promise.resolve({ slug: [] }) })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(AreaPage({ params: Promise.resolve({ slug: ['not-a-uuid'] }) })).rejects.toThrow('NEXT_NOT_FOUND')
   })
 
   it('renders climb page with neighboring routes, content and map', async () => {
     expect(climbRevalidate).toBe(2592000)
     const climb = makeClimb()
     mockedGetClimbByIdRSC.mockResolvedValueOnce(climb)
-    const element = await ClimbPage({ params: { slug: [climbUuid, 'middle-route'] } })
+    const element = await ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'middle-route'] }) })
     const { container } = render(element)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Middle Route' })).toBeInTheDocument()
@@ -464,7 +464,7 @@ describe('area and climb content pages', () => {
     climb.name = 'Left Route'
     climb.parent.climbs = [climb, { id: 'right-climb', metadata: { leftRightIndex: 1 } }]
     mockedGetClimbByIdRSC.mockResolvedValueOnce(climb)
-    const element = await ClimbPage({ params: { slug: [leftId, 'left-route'] } })
+    const element = await ClimbPage({ params: Promise.resolve({ slug: [leftId, 'left-route'] }) })
     render(element)
 
     expect(screen.getByTestId('upload-photo-cta')).toBeInTheDocument()
@@ -474,13 +474,13 @@ describe('area and climb content pages', () => {
   })
 
   it('handles climb page slug redirects and missing climb', async () => {
-    await expect(ClimbPage({ params: { slug: [climbUuid, 'wrong-route'] } })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
+    await expect(ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'wrong-route'] }) })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
     expect(mockedPermanentRedirect).toHaveBeenCalledWith(`/climb/${climbUuid}/middle-route`)
 
     mockedGetClimbByIdRSC.mockResolvedValueOnce(null)
-    await expect(ClimbPage({ params: { slug: [climbUuid, 'middle-route'] } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'middle-route'] }) })).rejects.toThrow('NEXT_NOT_FOUND')
 
-    await expect(ClimbPage({ params: { slug: [climbUuid] } })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
+    await expect(ClimbPage({ params: Promise.resolve({ slug: [climbUuid] }) })).rejects.toThrow('NEXT_PERMANENT_REDIRECT')
   })
 
   it('renders ClimbData with and without optional sections', () => {
@@ -529,11 +529,11 @@ describe('area and climb content pages', () => {
     ])
     process.env.PREBUILD_PROFILES = oldEnv
 
-    await expect(UserHomePage({ params: { slug: [] } })).rejects.toThrow('NEXT_NOT_FOUND')
-    await expect(UserHomePage({ params: { slug: ['alice', 'post-1'] } })).rejects.toThrow('NEXT_REDIRECT')
+    await expect(UserHomePage({ params: Promise.resolve({ slug: [] }) })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(UserHomePage({ params: Promise.resolve({ slug: ['alice', 'post-1'] }) })).rejects.toThrow('NEXT_REDIRECT')
     expect(mockedRedirect).toHaveBeenCalledWith('/p/alice/post-1')
 
-    const element = await UserHomePage({ params: { slug: ['alice', 'post-1', 'gallery'] } })
+    const element = await UserHomePage({ params: Promise.resolve({ slug: ['alice', 'post-1', 'gallery'] }) })
     render(element)
     expect(screen.getByTestId('public-profile')).toHaveAttribute('data-username', 'alice')
     expect(screen.getByTestId('dynamic-user-gallery')).toHaveAttribute('data-uid', 'alice')
@@ -542,12 +542,12 @@ describe('area and climb content pages', () => {
     mockedUseUserProfileCmd.mockReturnValueOnce({
       getUserPublicPage: jest.fn().mockRejectedValue(new Error('Profile not found'))
     })
-    await expect(UserHomePage({ params: { slug: ['missing'] } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(UserHomePage({ params: Promise.resolve({ slug: ['missing'] }) })).rejects.toThrow('NEXT_NOT_FOUND')
 
     mockedUseUserProfileCmd.mockReturnValueOnce({
       getUserPublicPage: jest.fn().mockRejectedValue(new Error('database down'))
     })
-    await expect(UserHomePage({ params: { slug: ['broken'] } })).rejects.toThrow('database down')
+    await expect(UserHomePage({ params: Promise.resolve({ slug: ['broken'] }) })).rejects.toThrow('database down')
   })
 
   it('fetches area and climb gallery data with error handling', async () => {

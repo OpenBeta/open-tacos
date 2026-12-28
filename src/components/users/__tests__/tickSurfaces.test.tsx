@@ -460,7 +460,7 @@ describe('user tick surfaces', () => {
 
   it('renders ticks page with metadata and notFound handling', async () => {
     expect(ticksRevalidate).toBe(10)
-    await expect(generateMetadata({ params: { username: 'alice' } })).resolves.toEqual({
+    await expect(generateMetadata({ params: Promise.resolve({ username: 'alice' }) })).resolves.toEqual({
       title: "alice's Ticks - OpenBeta",
       description: "View alice's climbing logbook and tick list"
     })
@@ -478,7 +478,7 @@ describe('user tick surfaces', () => {
 
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
     mockedGetTicksByUser.mockRejectedValueOnce(new Error('network'))
-    await expect(UserTicksPage({ params: { username: 'broken' } })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(UserTicksPage({ params: Promise.resolve({ username: 'broken' }) })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(errorSpy).toHaveBeenCalledWith('Error fetching ticks:', expect.any(Error))
     errorSpy.mockRestore()
   })

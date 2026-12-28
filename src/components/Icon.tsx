@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 interface IconProps {
   type: string
   width?: number

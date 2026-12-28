@@ -1,6 +1,8 @@
 import { Controller, useFormContext, UseFormReturn } from 'react-hook-form'
 import ComboBox, { ValueObj } from '../ComboBox'
 
+import type { JSX } from 'react'
+
 interface MultiSelectProps {
   label: string
   labelAlt?: string | JSX.Element

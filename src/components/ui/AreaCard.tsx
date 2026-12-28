@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Card from './Card'
 import BarPercent from './BarPercent'
 import { sanitizeName } from '../../js/utils'

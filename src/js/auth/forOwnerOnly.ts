@@ -1,5 +1,5 @@
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import { UserPublicProfile } from '../types/User'
 import usePermissions from '../hooks/auth/usePermissions'
 

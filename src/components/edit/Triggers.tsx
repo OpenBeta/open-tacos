@@ -1,5 +1,5 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, type JSX } from 'react'
 import { GraphQLError } from 'graphql'
 import { Trash } from '@phosphor-icons/react/dist/ssr'
 import { PlusIcon, PlusCircleIcon } from '@heroicons/react/20/solid'

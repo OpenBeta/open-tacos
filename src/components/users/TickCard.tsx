@@ -4,6 +4,8 @@ import { useMutation } from '@apollo/client'
 import AlertDialogue from '../ui/micro/AlertDialogue'
 import { TickType } from '../../js/types'
 
+import type { JSX } from 'react'
+
 interface Props {
   ticks: TickType[]
   setTicks: Function

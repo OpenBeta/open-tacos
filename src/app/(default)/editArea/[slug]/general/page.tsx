@@ -21,7 +21,8 @@ export const fetchCache = 'force-no-store' // opt out of Nextjs version of 'fetc
 // Page metadata
 export async function generateMetadata ({ params }: DashboardPageProps): Promise<Metadata> {
   try {
-    const pageDataForEdit = await getPageDataForEdit(params.slug)
+    const { slug } = await params
+    const pageDataForEdit = await getPageDataForEdit(slug)
     if (pageDataForEdit == null || pageDataForEdit.area == null) {
       return {}
     }
@@ -36,13 +37,14 @@ export async function generateMetadata ({ params }: DashboardPageProps): Promise
 }
 
 export interface DashboardPageProps {
-  params: {
+  params: Promise<{
     slug: string
-  }
+  }>
 }
 
 export default async function AreaEditPage ({ params }: DashboardPageProps): Promise<any> {
-  const pageDataForEdit = await getPageDataForEdit(params.slug)
+  const { slug } = await params
+  const pageDataForEdit = await getPageDataForEdit(slug)
   if (pageDataForEdit == null || pageDataForEdit.area == null) {
     notFound()
   }

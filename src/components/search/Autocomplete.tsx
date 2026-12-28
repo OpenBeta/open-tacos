@@ -1,4 +1,4 @@
-import React, { createElement, Fragment, useEffect, useRef } from 'react'
+import React, { createElement, Fragment, useEffect, useRef, type JSX } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { autocomplete, AutocompleteOptions, AutocompleteApi } from '@algolia/autocomplete-js'
