@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { getArea } from '../../../js/graphql/getArea'
 import { FullScreenMap } from '../components/FullScreenMap'
 import { ProfileMenu } from '../components/ProfileMenu'
 import MapPage, { dynamic as pageDynamic } from '../maps/page'
@@ -11,6 +12,8 @@ let mockSearchParams = new URLSearchParams()
 const mockReplace = jest.fn()
 const mockFromUrl = jest.fn()
 const mockToUrl = jest.fn()
+
+jest.mock('../../../js/graphql/getArea', () => ({ getArea: jest.fn(async () => ({ area: null })) }))
 
 jest.mock('../../../components/maps/GlobalMap', () => {
   const React = jest.requireActual<typeof import('react')>('react')
@@ -128,6 +131,19 @@ describe('maps app routes and shell components', () => {
     expect(mapMockState.layers.find(layer => layer.id === 'polygon')).toBeDefined()
   })
 
+  it('fits a selected area only when camera and bbox are absent', () => {
+    mockFromUrl.mockReturnValue({ camera: null, areaId: 'remote-area' })
+    const { rerender } = render(<FullScreenMap />)
+    expect(mockGlobalMapProps.fitSelectedArea).toBe(true)
+    mockSearchParams = new URLSearchParams('bbox=120,-35,121,-34')
+    rerender(<FullScreenMap />)
+    expect(mockGlobalMapProps.fitSelectedArea).toBe(false)
+    mockSearchParams = new URLSearchParams()
+    mockFromUrl.mockReturnValue({ camera, areaId: 'remote-area' })
+    rerender(<FullScreenMap />)
+    expect(mockGlobalMapProps.fitSelectedArea).toBe(false)
+  })
+
   it('ignores empty polygon and bbox parameters', () => {
     mockSearchParams = new URLSearchParams('polygon=&bbox=')
     render(<FullScreenMap />)
@@ -150,6 +166,16 @@ describe('maps app routes and shell components', () => {
     expect(screen.getByTestId('session-provider')).toBeInTheDocument()
     expect(screen.getByTestId('global-map')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute('href', '/')
+  })
+
+  it('loads the requested area for a shared map URL', async () => {
+    const area = { uuid: 'remote-area', metadata: { bbox: [120, -35, 121, -34] } }
+    const mockedGetArea = getArea as jest.Mock
+    mockedGetArea.mockResolvedValueOnce({ area })
+    const element = await MapPage({ searchParams: Promise.resolve({ areaId: 'remote-area' }) })
+    render(element)
+    expect(getArea).toHaveBeenCalledWith('remote-area', 'cache-first')
+    expect(mockGlobalMapProps.selectedArea).toEqual(area)
   })
 
   it('exports maps layout metadata and renders children', () => {

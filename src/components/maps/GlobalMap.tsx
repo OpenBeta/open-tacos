@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Map, FullscreenControl, ScaleControl, NavigationControl, MapLayerMouseEvent, ViewStateChangeEvent, GeolocateControl } from 'react-map-gl/maplibre'
 import * as maplibregl from 'maplibre-gl'
 import type { StyleSpecification } from 'maplibre-gl'
@@ -10,6 +10,7 @@ import { Drawer } from '@/components/maps/TileHandlers/Drawer'
 import { HoverCard } from '@/components/maps/TileHandlers/HoverCard'
 import { OBCustomLayers } from '@/components/maps/OBCustomLayers'
 import { tileToFeature } from '@/components/maps/utils'
+import type { AreaType } from '@/js/types'
 import { ActiveFeature, TileProps } from '@/components/maps/TileTypes'
 import MapLayersSelector from '@/components/maps/MapLayersSelector'
 import { MapToolbar } from '@/components/maps/MapToolbar'
@@ -37,6 +38,13 @@ export interface DataLayersDisplayState {
   crags: boolean
 }
 
+const hasAreaLocation = (area?: AreaType): area is AreaType => {
+  const metadata = area?.metadata
+  return metadata != null && Number.isFinite(metadata.lng) && Number.isFinite(metadata.lat) &&
+    Array.isArray(metadata.bbox) && metadata.bbox.length === 4 && metadata.bbox.every(Number.isFinite) &&
+    metadata.bbox[0] <= metadata.bbox[2] && metadata.bbox[1] <= metadata.bbox[3]
+}
+
 interface GlobalMapProps {
   showFullscreenControl?: boolean
   initialCenter?: [number, number]
@@ -49,13 +57,15 @@ interface GlobalMapProps {
   children?: React.ReactNode
   handleOnClick?: (e: MapLayerMouseEvent) => void
   initialAreaId?: string
+  selectedArea?: AreaType
+  fitSelectedArea?: boolean
 }
 
 /**
  * Global map
  */
 export const GlobalMap: React.FC<GlobalMapProps> = ({
-  showFullscreenControl = true, initialCenter, initialZoom, initialViewState, onCameraMovement, children, handleOnClick, initialAreaId
+  showFullscreenControl = true, initialCenter, initialZoom, initialViewState, onCameraMovement, children, handleOnClick, initialAreaId, selectedArea, fitSelectedArea
 }) => {
   const [clickInfo, setClickInfo] = useState<ActiveFeature | null>(null)
   const [hoverInfo, setHoverInfo] = useState<ActiveFeature | null>(null)
@@ -70,6 +80,7 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({
     heatmap: false,
     crags: true
   })
+  const fittedArea = useRef<string | undefined>(undefined)
   const router = useRouter()
   const urlParams = useUrlParams()
 
@@ -194,6 +205,28 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({
     return features[0] // return first feature because it could be duplicated by the tileset
   }, [])
 
+  // The selected area may be outside all loaded tiles. Use its metadata directly.
+  useEffect(() => {
+    if (initialAreaId == null) fittedArea.current = undefined
+    if (mapInstance == null || !hasAreaLocation(selectedArea) || selectedArea.uuid !== initialAreaId) return
+    const { metadata, uuid, areaName, ancestors, pathTokens, content, media, totalClimbs, aggregate, children, climbs } = selectedArea
+    if (metadata == null) return
+    if (fitSelectedArea === true && fittedArea.current !== uuid && Array.isArray(metadata.bbox) && metadata.bbox.length === 4) {
+      mapInstance.fitBounds(metadata.bbox, { padding: 45, duration: 0, maxZoom: metadata.leaf ? 14 : 12 })
+      fittedArea.current = uuid
+    }
+    const point = { type: 'Point' as const, coordinates: [metadata.lng, metadata.lat] }
+    const polygon = metadata.polygon != null
+      ? { type: 'Polygon' as const, coordinates: [metadata.polygon] }
+      : { type: 'Polygon' as const, coordinates: [] }
+    const data = { id: uuid, areaName, ancestors, pathTokens, content, media, totalClimbs, aggregate }
+    const active: ActiveFeature = metadata.leaf
+      ? { type: 'crag-name-labels', point: { x: 0, y: 0 }, geometry: point, data: { ...data, climbs }, mapInstance }
+      : { type: 'area-boundaries', point: { x: 0, y: 0 }, geometry: polygon, data: { ...data, subareas: children ?? [] }, mapInstance }
+    setClickInfo(active)
+    setActiveFeatureVisual(active, { selected: true, hover: false })
+  }, [mapInstance, selectedArea, initialAreaId, fitSelectedArea])
+
   useEffect(() => {
     if (mapInstance == null) return
 
@@ -205,7 +238,7 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({
       })
     }
 
-    if (isSourceLoaded && initialAreaId !== undefined) {
+    if (isSourceLoaded && initialAreaId !== undefined && (!hasAreaLocation(selectedArea) || selectedArea.uuid !== initialAreaId)) {
       const feature = findAreaById(mapInstance, initialAreaId)
       if (feature != null) {
         setClickInfo(prev => {
@@ -217,7 +250,7 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({
         })
       }
     }
-  }, [mapInstance, isSourceLoaded, initialAreaId, findAreaById])
+  }, [mapInstance, isSourceLoaded, initialAreaId, findAreaById, selectedArea])
 
   return (
     <div className='relative w-full h-full'>

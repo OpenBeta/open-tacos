@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { GlobalMap } from '../GlobalMap'
 
 const mapState: { props: any } = { props: {} }
@@ -44,7 +44,9 @@ jest.mock('../MapLayersSelector', () => ({
 }))
 jest.mock('../OBCustomLayers', () => ({ OBCustomLayers: () => null }))
 jest.mock('../AreaActiveMarker', () => ({ SelectedFeature: () => null }))
-jest.mock('../TileHandlers/Drawer', () => ({ Drawer: () => null }))
+jest.mock('../TileHandlers/Drawer', () => ({
+  Drawer: ({ feature }: any) => feature == null ? null : <div data-testid='selected-area'>{feature.data.id}</div>
+}))
 jest.mock('../TileHandlers/HoverCard', () => ({ HoverCard: () => null }))
 
 describe('GlobalMap empty click feature-state regression (#1518)', () => {
@@ -90,5 +92,59 @@ describe('GlobalMap empty click feature-state regression (#1518)', () => {
       { source: 'areas', sourceLayer: 'areas', id: 'crag-1' },
       { selected: false, hover: false }
     )
+  })
+})
+
+describe('shared area map links', () => {
+  it('fits and selects an area outside loaded tiles using its metadata', () => {
+    const area = {
+      uuid: 'remote-area',
+      id: 'remote-area',
+      areaName: 'Remote area',
+      metadata: { bbox: [120, -35, 121, -34], lng: 120.5, lat: -34.5, leaf: false, polygon: null },
+      ancestors: [],
+      pathTokens: [],
+      content: {},
+      media: [],
+      totalClimbs: 2,
+      aggregate: {},
+      children: []
+    }
+    const map = { jumpTo: jest.fn(), fitBounds: jest.fn(), setFeatureState: jest.fn(), on: jest.fn(), querySourceFeatures: jest.fn(() => []) }
+    render(<GlobalMap initialAreaId='remote-area' selectedArea={area as any} fitSelectedArea />)
+    act(() => { mapState.props.onLoad({ target: map }) })
+    expect(map.fitBounds).toHaveBeenCalledWith(area.metadata.bbox, { padding: 45, duration: 0, maxZoom: 12 })
+    expect(screen.getByTestId('selected-area')).toHaveTextContent('remote-area')
+    expect(map.querySourceFeatures).not.toHaveBeenCalled()
+  })
+
+  it('preserves an explicitly supplied camera while selecting the area', () => {
+    const area = {
+      uuid: 'remote-area',
+      areaName: 'Remote crag',
+      metadata: { bbox: [120, -35, 121, -34], lng: 120.5, lat: -34.5, leaf: true },
+      ancestors: [],
+      pathTokens: [],
+      content: {},
+      media: [],
+      totalClimbs: 1,
+      aggregate: {},
+      climbs: []
+    }
+    const map = { jumpTo: jest.fn(), fitBounds: jest.fn(), setFeatureState: jest.fn(), on: jest.fn(), querySourceFeatures: jest.fn(() => []) }
+    render(<GlobalMap initialAreaId='remote-area' selectedArea={area as any} fitSelectedArea={false} />)
+    act(() => { mapState.props.onLoad({ target: map }) })
+    expect(map.fitBounds).not.toHaveBeenCalled()
+    expect(screen.getByTestId('selected-area')).toHaveTextContent('remote-area')
+  })
+  it('falls back to the tile lookup when area metadata is invalid', () => {
+    const map = { jumpTo: jest.fn(), fitBounds: jest.fn(), setFeatureState: jest.fn(), on: jest.fn(), querySourceFeatures: jest.fn(() => []) }
+    render(<GlobalMap initialAreaId='remote-area' selectedArea={{ uuid: 'remote-area', metadata: { bbox: [] } } as any} fitSelectedArea />)
+    act(() => { mapState.props.onLoad({ target: map }) })
+    const sourceLoaded = map.on.mock.calls[0] as unknown as [string, (event: any) => void]
+    act(() => { sourceLoaded[1]({ sourceId: 'crags', isSourceLoaded: true }) })
+    expect(map.fitBounds).not.toHaveBeenCalled()
+    expect(map.querySourceFeatures).toHaveBeenCalled()
+    expect(screen.queryByTestId('selected-area')).toBeNull()
   })
 })

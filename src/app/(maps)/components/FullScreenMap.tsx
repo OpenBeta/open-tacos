@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { CameraInfo, GlobalMap } from '@/components/maps/GlobalMap'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { MapLayerMouseEvent } from 'maplibre-gl'
+import type { AreaType } from '@/js/types'
 import { useUrlParams } from '@/js/hooks/useUrlParams'
 import { lineString, Position } from '@turf/helpers'
 import lineToPolygon from '@turf/line-to-polygon'
 
-export const FullScreenMap: React.FC = () => {
+export const FullScreenMap: React.FC<{ selectedArea?: AreaType }> = ({ selectedArea }) => {
   const [center, setCenter] = useState<[number, number] | undefined>(undefined)
   const [zoom, setZoom] = useState<number | undefined>(undefined)
-  const [areaId, setAreaId] = useState<string | undefined>(undefined)
   const [isInitialized, setIsInitialized] = useState(false)
   const [polygon, setPolygon] = useState<Position[] | null>(null)
   const DEFAULT_ZOOM = 2
@@ -19,16 +19,13 @@ export const FullScreenMap: React.FC = () => {
   const router = useRouter()
   const urlParams = useUrlParams()
   const searchParams = useSearchParams()
+  const areaId = urlParams.fromUrl().areaId ?? undefined
 
   // Handle initial state setup only once
   useEffect(() => {
     if (isInitialized) return
 
-    const { camera, areaId: urlAreaId } = urlParams.fromUrl()
-
-    if (urlAreaId != null) {
-      setAreaId(urlAreaId)
-    }
+    const { camera } = urlParams.fromUrl()
 
     // If camera params exist in URL, use them
     if (camera != null) {
@@ -91,6 +88,8 @@ export const FullScreenMap: React.FC = () => {
     <GlobalMap
       showFullscreenControl={false}
       initialAreaId={areaId}
+      selectedArea={selectedArea}
+      fitSelectedArea={urlParams.fromUrl().camera == null && locationParams == null}
       initialCenter={center}
       initialViewState={
         locationParams !== undefined && locationParams !== null
