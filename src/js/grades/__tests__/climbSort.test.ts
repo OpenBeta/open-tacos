@@ -88,6 +88,26 @@ describe('sortClimbs', () => {
       expect(sortedNames(climbs, 'grade', GradeContexts.FR)).toEqual(['6a', '6A+', '6b', '7A'])
     })
 
+    it('scores upper and lower case YDS grades the same way', () => {
+      const climbs = [
+        makeClimb('Upper', { yds: '5.10A' }),
+        makeClimb('Lower', { yds: '5.9' }),
+        makeClimb('Upper range', { yds: '5.10A/B' })
+      ]
+      expect(sortedNames(climbs, 'grade')).toEqual(['Lower', 'Upper', 'Upper range'])
+    })
+
+    it('puts grades that throw in Sandbag last without failing the sort', () => {
+      const climbs = [
+        makeClimb('V22+', { vscale: 'V22+' }, { bouldering: true }, 0),
+        makeClimb('V23-', { vscale: 'V23-' }, { bouldering: true }, 1),
+        makeClimb('V2', { vscale: 'V2' }, { bouldering: true }, 2),
+        makeClimb('5.16a/b', { yds: '5.16a/b' }, { sport: true }, 3),
+        makeClimb('5.10a', { yds: '5.10a' }, { sport: true }, 4)
+      ]
+      expect(sortedNames(climbs, 'grade')).toEqual(['5.10a', 'V2', 'V22+', 'V23-', '5.16a/b'])
+    })
+
     it('uses the grade scale of the area context', () => {
       const climbs = [
         makeClimb('Harder', { ewbank: '22', yds: '5.1' }),

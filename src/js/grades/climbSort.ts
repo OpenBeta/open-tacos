@@ -13,6 +13,13 @@ interface GradeSortKey { group: GradeGroup, score: number }
 
 const UNKNOWN_GRADE: GradeSortKey = { group: GradeGroup.UNKNOWN, score: 0 }
 
+/** Sandbag accepts upper case variants of these grades, but only scores lowercase ones. */
+const LOWERCASE_SCALES: GradeScalesTypes[] = [
+  GradeScales.YDS,
+  GradeScales.FONT,
+  GradeScales.FRENCH
+]
+
 /**
  * Score the same grade that `Grade.toString()` displays.
  */
@@ -22,7 +29,7 @@ const getGradeSortKey = (climb: ClimbType, gradeContext: GradeContexts, isBoulde
   if (gradeStr == null || gradeStr === '') return UNKNOWN_GRADE
 
   let group = GradeGroup.ICE
-  let scale: GradeScalesTypes = grade.gradescales.ice
+  let scale: GradeScalesTypes | undefined = grade.gradescales.ice
   if (grade.isBouldering()) {
     group = GradeGroup.BOULDER
     scale = grade.gradescales.bouldering
@@ -30,10 +37,17 @@ const getGradeSortKey = (climb: ClimbType, gradeContext: GradeContexts, isBoulde
     group = GradeGroup.ROUTE
     scale = grade.gradescales.sport
   }
+  if (scale == null) return UNKNOWN_GRADE
 
-  // Sandbag accepts upper case Font and French grades (Ex: 6A), but only scores lower case ones
-  const isFontOrFrench = scale === GradeScales.FONT || scale === GradeScales.FRENCH
-  const score = getScoreForSort(isFontOrFrench ? gradeStr.toLowerCase() : gradeStr, scale)
+  const gradeForScoring = LOWERCASE_SCALES.includes(scale) ? gradeStr.toLowerCase() : gradeStr
+
+  let score: number
+  try {
+    score = getScoreForSort(gradeForScoring, scale)
+  } catch {
+    // Sandbag throws for some out-of-range grades (e.g. V22+, 5.16a/b).
+    return UNKNOWN_GRADE
+  }
 
   // Sandbag returns -1 or 0 for grades it can't score. Every valid grade is above 0.
   return score > 0 ? { group, score } : UNKNOWN_GRADE
