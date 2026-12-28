@@ -10,7 +10,7 @@ jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname
 }))
 
-jest.mock('../../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: ({ type }: { type: string }) => <span data-testid={`icon-${type}`}>{type}</span>
 }))
 
@@ -20,7 +20,7 @@ jest.mock('../../CardGallery', () => ({
   )
 }))
 
-jest.mock('../../../../app/(default)/components/SharePageURLButton', () => ({
+jest.mock('../../../../app/[locale]/(default)/components/SharePageURLButton', () => ({
   SharePageURLButton: ({ path, name }: { path: string, name: string }) => (
     <button data-testid='share-button' data-path={path} data-name={name}>Copy Link</button>
   )

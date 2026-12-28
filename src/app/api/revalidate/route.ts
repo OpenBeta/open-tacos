@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { withUserAuth } from '@/js/auth/withUserAuth'
+import { routing } from '@/i18n/routing'
 import { checkUsername } from '@/js/utils'
 
 /**
@@ -16,14 +17,14 @@ const handler = async (req: NextRequest): Promise<NextResponse> => {
 
     // Handle user profile revalidation
     if (username != null && checkUsername(username)) {
-      revalidatePath(`/u/${encodeURIComponent(username)}`)
+      for (const locale of routing.locales) revalidatePath(`/${locale}/u/${encodeURIComponent(username)}`)
       revalidated = true
     }
 
     // Handle other pages revalidation
     const ALLOWS = ['/edit']
     if (page != null && ALLOWS.includes(page)) {
-      revalidatePath(page)
+      for (const locale of routing.locales) revalidatePath(`/${locale}${page}`)
       revalidated = true
     }
 

@@ -1,6 +1,6 @@
-import ''
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
 import { FC } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 // See TypesenseClient/__mocks__/TypesenseClient.tsx for mock data
@@ -73,4 +73,27 @@ test('XSearch triggers popup window', async () => {
   // - add more data to the mocked `TypesenseClient` module
   // - verify all sections are rendered
   // screen.debug() // uncomment to see the DOM
+})
+
+test('the detached Spanish panel keeps catalog names and grades intact', async () => {
+  render(<XSearch />, 'es')
+  await userEvent.setup().type(screen.getByPlaceholderText(/Prueba con/), 'red')
+  expect(await screen.findByRole('heading', { name: 'Vías' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Zonas' })).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: 'Añadir' })[0]).toHaveAttribute('href', '/es/edit')
+  expect(screen.getByText('Red Rock')).toBeInTheDocument()
+  expect(screen.getByText('5.4')).toBeInTheDocument()
+})
+
+test('the Spanish search panel translates area and first ascent labels', async () => {
+  mockTypesenseClient.multiSearch.mockReturnValue({
+    climbs: [],
+    areas: [{ name: 'Canada', pathTokens: ['Canada'] }],
+    fa: [{ climbName: 'Red Rock', areaNames: ['Utah'], fa: 'A. Rivera' }]
+  })
+  render(<XSearch />, 'es')
+  await userEvent.setup().type(screen.getByPlaceholderText(/Prueba con/), 'red')
+  expect(await screen.findByText('país')).toBeInTheDocument()
+  expect(screen.getByText('Primera ascensión:')).toHaveTextContent('A. Rivera')
+  expect(screen.getByText('Sin resultados en Vías')).toBeInTheDocument()
 })

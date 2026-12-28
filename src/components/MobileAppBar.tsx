@@ -1,7 +1,8 @@
 'use client'
-import { useNavigationLanguage } from '@/js/navigation/NavigationLanguage'
+import { useTranslations } from 'next-intl'
 import { MouseEventHandler, type JSX } from 'react'
-import Link from 'next/link'
+import NextLink from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { Popover } from '@headlessui/react'
 import { List, House as HouseIcon } from '@phosphor-icons/react/dist/ssr'
 import MobileNavBar from '@/components/ui/MobileNavBar'
@@ -12,7 +13,7 @@ import { Button, ButtonVariant } from '@/components/ui/BaseButton'
 import { signIn, signOut, useSession } from 'next-auth/react'
 import ProfileNavButton from '@/components/ProfileNavButton'
 import { XSearchMobile } from '@/components/search/XSearch'
-import useMyProfileUrl from '@/js/hooks/useMyProfileUrl'
+import { useProfileHref } from '@/i18n/useProfileHref'
 
 interface HeaderProps {
   includeFilters: boolean
@@ -40,19 +41,25 @@ export const AuthenticatedNav = (): JSX.Element => <ProfileNavButton />
 
 export const AuthenticatedNav13: React.FC = () => <ProfileNavButton />
 
-export const LoginButton = (): JSX.Element => (
-  <Button
-    label={useNavigationLanguage().text.login}
-    onClick={async () => await signIn('auth0', { callbackUrl: '/api/user/me' })}
-    variant={ButtonVariant.SOLID_PRIMARY}
-  />)
+export const LoginButton = (): JSX.Element => {
+  const t = useTranslations('Navigation')
+  return (
+    <Button
+      label={t('login')}
+      onClick={async () => await signIn('auth0', { callbackUrl: '/api/user/me' })}
+      variant={ButtonVariant.SOLID_PRIMARY}
+    />
+  )
+}
 
-const Home = (): JSX.Element => (
-  <a href='/'>
-    <button className='btn btn-square btn-ghost'>
+const Home = (): JSX.Element => {
+  const t = useTranslations('Navigation')
+  return (
+    <Link href='/' aria-label={t('home')} className='btn btn-square btn-ghost'>
       <HouseIcon size={28} className='text-base-100' />
-    </button>
-  </a>)
+    </Link>
+  )
+}
 
 const Branding = (): JSX.Element => {
   return (
@@ -66,12 +73,12 @@ const Branding = (): JSX.Element => {
 
 export const More = (): JSX.Element => {
   const { status } = useSession()
-  const { text } = useNavigationLanguage()
-  const profileUrl = useMyProfileUrl()
+  const t = useTranslations('Navigation')
+  const profileUrl = useProfileHref()
   return (
     <Popover>
-      <Popover.Button as='div' className='z-50 flex center-items'>
-        <button className='btn btn-sm btn-outline btn-square'><List /></button>
+      <Popover.Button aria-label={t('more')} className='z-50 btn btn-sm btn-outline btn-square'>
+        <List />
       </Popover.Button>
 
       <Popover.Panel className='absolute z-20 right-0 mt-2 p-6 bg-white rounded-md w-full max-w-md drop-shadow-md'>
@@ -79,22 +86,22 @@ export const More = (): JSX.Element => {
           {status === 'authenticated'
             ? (
               <>
-                <Link className='btn btn-ghost no-animation btn-block' href={profileUrl}><span className='pl-10'>{text.dashboard}</span> <sup className='ml-2 badge badge-sm badge-primary'>Beta</sup></Link>
-                <a className='btn btn-ghost no-animation btn-block' href='/account/edit-profile'>{text.account}</a>
-                <a className='btn btn-ghost no-animation btn-block' href='/' onClick={logoutHandler}>{text.logout}</a>
+                <NextLink className='btn btn-ghost no-animation btn-block' href={profileUrl}><span className='pl-10'>{t('dashboard')}</span> <sup className='ml-2 badge badge-sm badge-primary'>Beta</sup></NextLink>
+                <Link className='btn btn-ghost no-animation btn-block' href='/account/edit-profile'>{t('account')}</Link>
+                <a className='btn btn-ghost no-animation btn-block' href='/' onClick={logoutHandler}>{t('logout')}</a>
               </>)
-            : <a className='btn btn-accent no-animation btn-block' href='/' onClick={signInHandler}>{text.login}</a>}
+            : <a className='btn btn-accent no-animation btn-block' href='/' onClick={signInHandler}>{t('login')}</a>}
           <hr />
-          <a className='btn btn-ghost no-animation btn-block text-accent' href='https://opencollective.com/openbeta/contribute/t-shirt-31745'>{text.buyShirts}</a>
-          <a className='btn btn-ghost no-animation btn-block' href='/partner-with-us'>{text.partner}</a>
+          <a className='btn btn-ghost no-animation btn-block text-accent' href='https://opencollective.com/openbeta/contribute/t-shirt-31745'>{t('buyShirts')}</a>
+          <a className='btn btn-ghost no-animation btn-block' href='/partner-with-us'>{t('partner')}</a>
           <hr />
-          <a className='btn btn-ghost no-animation btn-block' href='/about'>{text.about}</a>
-          <a className='btn btn-ghost no-animation btn-block' href='https://community.openbeta.io/'>{text.forums}</a>
-          <a className='btn btn-ghost no-animation btn-block' href='https://docs.openbeta.io'>{text.documentation}</a>
-          <a className='btn btn-ghost no-animation btn-block' href='https://openbeta.io/blog'>Blog</a>
+          <Link className='btn btn-ghost no-animation btn-block' href='/about'>{t('about')}</Link>
+          <a className='btn btn-ghost no-animation btn-block' href='https://community.openbeta.io/'>{t('forums')}</a>
+          <a className='btn btn-ghost no-animation btn-block' href='https://docs.openbeta.io'>{t('documentation')}</a>
+          <a className='btn btn-ghost no-animation btn-block' href='https://openbeta.io/blog'>{t('blog')}</a>
           <hr />
           <a className='btn btn-ghost no-animation btn-block' href='https://github.com/OpenBeta/open-tacos'>GitHub</a>
-          <a className='btn btn-outline no-animation btn-block' href={process.env.NEXT_PUBLIC_DISCORD_INVITE}>{text.discord}</a>
+          <a className='btn btn-outline no-animation btn-block' href={process.env.NEXT_PUBLIC_DISCORD_INVITE}>{t('discord')}</a>
         </div>
       </Popover.Panel>
     </Popover>

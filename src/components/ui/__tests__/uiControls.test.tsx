@@ -23,8 +23,8 @@ import MCard from '../MCard'
 import TacoIcon from '../TacoIcon'
 import AlertDialog, { LeanAlert, BlockingAlert, AlertAction } from '../micro/AlertDialogue'
 import Tooltip, { ControlledTooltip } from '../Tooltip'
-import { SectionContainer, Padding } from '../../../app/(default)/components/ui/SectionContainer'
-import { BlockingAlertUploadingInProgress } from '../../../app/(default)/components/ui/GlobalAlerts'
+import { SectionContainer, Padding } from '../../../app/[locale]/(default)/components/ui/SectionContainer'
+import { BlockingAlertUploadingInProgress } from '../../../app/[locale]/(default)/components/ui/GlobalAlerts'
 
 import type { JSX } from 'react'
 

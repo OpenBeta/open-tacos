@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { AutocompleteClassNames } from '@algolia/autocomplete-js'
 import { TagIcon } from '@heroicons/react/24/outline'
 
@@ -34,10 +35,11 @@ const TAGGING_NAVIGATOR = {
  * Search box for tagging
  */
 export default function ClimbSearchForTagging ({ openSearch = false, onSelect, onCancel, label = <TagIconLabel /> }: XSearchProps): JSX.Element {
+  const t = useTranslations('Navigation')
   return (
     <Autocomplete2
       label={label}
-      placeholder='Climb search'
+      placeholder={t('search')}
       open={openSearch}
       onCancel={onCancel}
       navigator={TAGGING_NAVIGATOR}

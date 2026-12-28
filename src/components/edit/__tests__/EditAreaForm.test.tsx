@@ -8,7 +8,7 @@ import EditAreaForm from '../EditAreaForm'
 
 const mockUpdateOneAreaCmd = jest.fn()
 
-jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: () => null
 }))
 

@@ -1,4 +1,4 @@
-import { useNavigationLanguage } from '@/js/navigation/NavigationLanguage'
+import { useTranslations } from 'next-intl'
 import useSWRImmutable from 'swr/immutable'
 
 import GithubIcon from '../assets/icons/github.inline.svg'
@@ -7,12 +7,12 @@ import GithubIcon from '../assets/icons/github.inline.svg'
  * Render GitHub stargazers button
  */
 const GitHubStars: React.FC = () => {
-  const { text } = useNavigationLanguage()
+  const t = useTranslations('Navigation')
   const { data } = useSWRImmutable<{ stargazers_count: number }>('https://api.github.com/repos/openbeta/open-tacos', fetcher)
 
   return (
     <a className='no-animation transition-none flex items-center border rounded-btn px-2 py-1 text-xs font-light' href='https://github.com/OpenBeta/open-tacos'>
-      <GithubIcon className='w-4 h-4' />&nbsp;{text.star} | {data?.stargazers_count}
+      <GithubIcon className='w-4 h-4' />&nbsp;{t('star')} | {data?.stargazers_count}
     </a>
   )
 }

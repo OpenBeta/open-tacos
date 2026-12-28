@@ -35,7 +35,8 @@ describe('GET /api/revalidate', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ revalidated: true })
     expect(mockedCheckUsername).toHaveBeenCalledWith('climber_1')
-    expect(mockedRevalidatePath).toHaveBeenCalledWith('/u/climber_1')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/en/u/climber_1')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/es/u/climber_1')
   })
 
   it('URL-encodes usernames when revalidating profile paths', async () => {
@@ -44,7 +45,8 @@ describe('GET /api/revalidate', () => {
     const res = await GET(new NextRequest('http://localhost:3000/api/revalidate?u=climber%20name'))
 
     expect(res.status).toBe(200)
-    expect(mockedRevalidatePath).toHaveBeenCalledWith('/u/climber%20name')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/en/u/climber%20name')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/es/u/climber%20name')
   })
 
   it('does not revalidate an invalid username', async () => {
@@ -60,7 +62,8 @@ describe('GET /api/revalidate', () => {
     const res = await GET(new NextRequest('http://localhost:3000/api/revalidate?page=%2Fedit'))
 
     expect(await res.json()).toEqual({ revalidated: true })
-    expect(mockedRevalidatePath).toHaveBeenCalledWith('/edit')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/en/edit')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/es/edit')
   })
 
   it('ignores disallowed pages and requests without parameters', async () => {
@@ -80,9 +83,11 @@ describe('GET /api/revalidate', () => {
     ))
 
     expect(await res.json()).toEqual({ revalidated: true })
-    expect(mockedRevalidatePath).toHaveBeenCalledTimes(2)
-    expect(mockedRevalidatePath).toHaveBeenCalledWith('/u/climber_1')
-    expect(mockedRevalidatePath).toHaveBeenCalledWith('/edit')
+    expect(mockedRevalidatePath).toHaveBeenCalledTimes(4)
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/en/u/climber_1')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/es/u/climber_1')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/en/edit')
+    expect(mockedRevalidatePath).toHaveBeenCalledWith('/es/edit')
   })
 
   it('returns 500 when revalidation throws', async () => {

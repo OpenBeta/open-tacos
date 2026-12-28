@@ -4,7 +4,7 @@ import { validate } from 'uuid'
 import { useSession, signIn } from 'next-auth/react'
 
 import usePhotoUploader from '../../js/hooks/usePhotoUploader'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@/i18n/navigation'
 import { TagTargetType } from '@/js/types'
 
 interface BaseUploaderProps {

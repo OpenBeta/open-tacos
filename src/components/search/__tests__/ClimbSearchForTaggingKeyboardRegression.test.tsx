@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { renderWithIntl as render } from '@/tests/renderWithIntl'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { multiSearch } from '../../../js/typesense/TypesenseClient'
 import { EntityType } from '../../../js/types'

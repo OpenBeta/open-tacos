@@ -3,11 +3,11 @@ import { useMutation } from '@apollo/client'
 import { useSession } from 'next-auth/react'
 import TickForm from '../TickForm'
 import TickCard from '../TickCard'
-import { UserTicksContent } from '../../../app/(default)/u/[username]/ticks/UserTicksContent'
+import { UserTicksContent } from '../../../app/[locale]/(default)/u/[username]/ticks/UserTicksContent'
 import UserTicksPage, {
   generateMetadata,
   revalidate as ticksRevalidate
-} from '../../../app/(default)/u/[username]/ticks/page'
+} from '../../../app/[locale]/(default)/u/[username]/ticks/page'
 import { getTicksByUser } from '../../../js/graphql/api'
 import { notFound } from 'next/navigation'
 

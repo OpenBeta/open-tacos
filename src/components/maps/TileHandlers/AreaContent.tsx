@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CragGroupFeatureProps, SubArea } from '@/components/maps/TileTypes'
 import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
-import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
+import { EntityIcon } from '@/app/[locale]/(default)/editArea/[slug]/general/components/AreaItem'
 import { BaseDrawerContent } from './Drawer'
 import { MiniCarousel } from '@/components/maps/CardGallery'
 

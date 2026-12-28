@@ -12,7 +12,7 @@ jest.mock('../../../js/hooks/useUpdateAreasCmd', () => ({
   __esModule: true,
   default: jest.fn()
 }))
-jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: ({ type }: { type: string }) => <span data-testid={`entity-icon-${type}`}>{type}</span>
 }))
 jest.mock('../alerts/Alerts', () => ({

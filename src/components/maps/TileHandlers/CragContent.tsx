@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { CragFeatureProperties, SimpleClimbType } from '@/components/maps/TileTypes'
 import { decodeHtmlEntities, getAreaPageFriendlyUrl } from '@/js/utils'
-import { EntityIcon } from '@/app/(default)/editArea/[slug]/general/components/AreaItem'
+import { EntityIcon } from '@/app/[locale]/(default)/editArea/[slug]/general/components/AreaItem'
 import { BaseDrawerContent } from './Drawer'
 import { MiniCarousel } from '@/components/maps/CardGallery'
-import { SharePageURLButton } from '@/app/(default)/components/SharePageURLButton'
+import { SharePageURLButton } from '@/app/[locale]/(default)/components/SharePageURLButton'
 import { usePathname } from 'next/navigation'
 
 export const CragDrawerContent: React.FC<CragFeatureProperties> = ({ id, areaName, climbs, content: { description }, media }) => {

@@ -14,7 +14,7 @@ import { TotalLengthInput, CLIMB_LENGTH_FORM_VALIDATION_RULES } from '../form/To
 
 import type { JSX } from 'react'
 
-jest.mock('../../../app/(default)/editArea/[slug]/general/components/AreaItem', () => ({
+jest.mock('../../../app/[locale]/(default)/editArea/[slug]/general/components/AreaItem', () => ({
   EntityIcon: () => null
 }))
 

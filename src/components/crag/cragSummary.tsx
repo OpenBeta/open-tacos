@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react'
 import * as Portal from '@radix-ui/react-portal'
 import { MapPinIcon } from '@heroicons/react/24/outline'
 import { toast } from 'react-toastify'
-import { Summary } from '@/app/(default)/components/ui/Summary'
+import { Summary } from '@/app/[locale]/(default)/components/ui/Summary'
 
 import { AreaUpdatableFieldsType, AreaType, ClimbDisciplineRecord, ClimbDiscipline, ChangesetType, AuthorMetadata, OrganizationType } from '../../js/types'
 import { IndividualClimbChangeInput, UpdateOneAreaInputType } from '../../js/graphql/gql/contribs'

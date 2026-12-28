@@ -56,6 +56,7 @@
     "nanoid-dictionary": "^4.3.0",
     "next": "^15",
     "next-auth": "^4.24.15",
+    "next-intl": "^4.17.5",
     "nprogress": "^0.2.0",
     "paper": "^0.12.17",
     "paperjs-offset": "^1.0.8",
