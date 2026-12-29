@@ -1,11 +1,17 @@
 const path = require('path')
 
-// @openbeta/sandbag's package.json declares "type": "module" but its "require" export
-// condition (dist/index.js) is actually CommonJS. Turbopack takes that at face value and
-// evaluates it as ESM, silently producing empty exports (e.g. GradeScales.EWBANK is
-// undefined at runtime). Alias straight to the real ESM build to sidestep the broken
-// require condition. Webpack (Next 15) never hit this because it detects CJS heuristically.
+// tsconfig.json has `paths` entries redirecting @openbeta/sandbag and the @turf/* packages
+// to their real .d.ts files, because their package.json "exports" maps lack a "types"
+// condition and Next 16 forces moduleResolution "bundler" (which strictly respects
+// "exports"). Next's bundler also reads tsconfig `paths` for *actual* module resolution,
+// not just type-checking — so without the aliases below, those imports resolve to
+// type-only .d.ts files with no runtime exports, and every import from them is `undefined`
+// (e.g. GradeScales.EWBANK, lineString(), lineToPolygon() all silently become undefined).
+// These aliases override that back to the real JS implementation.
 const sandbagEsmPath = path.join(path.dirname(require.resolve('@openbeta/sandbag')), 'sandbag.esm.js')
+const turfHelpersPath = require.resolve('@turf/helpers')
+const turfBboxPath = require.resolve('@turf/bbox')
+const turfLineToPolygonPath = require.resolve('@turf/line-to-polygon')
 
 module.exports = {
   // Railway builds and runs this via docker/Dockerfile (see railway.toml), which serves the
@@ -26,6 +32,9 @@ module.exports = {
 
     config.externals = [...config.externals, isServer ? { canvas: 'canvas', jsdom: 'jsdom', paper: 'paper' } : {}]
     config.resolve.alias['@openbeta/sandbag'] = sandbagEsmPath
+    config.resolve.alias['@turf/helpers'] = turfHelpersPath
+    config.resolve.alias['@turf/bbox'] = turfBboxPath
+    config.resolve.alias['@turf/line-to-polygon'] = turfLineToPolygonPath
 
     config.module.rules.push({
       test: /\.svg$/i,
@@ -46,7 +55,10 @@ module.exports = {
       }
     },
     resolveAlias: {
-      '@openbeta/sandbag': sandbagEsmPath
+      '@openbeta/sandbag': sandbagEsmPath,
+      '@turf/helpers': turfHelpersPath,
+      '@turf/bbox': turfBboxPath,
+      '@turf/line-to-polygon': turfLineToPolygonPath
     }
   },
   serverExternalPackages: ['canvas', 'jsdom', 'paper'],

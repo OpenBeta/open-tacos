@@ -104,6 +104,7 @@
     "local": "NEXT_PUBLIC_API_SERVER=http://localhost:4000 node ./src/server.js ",
     "develop": "next dev",
     "start": "next start",
+    "start:standalone": "cp -r public .next/standalone/public && mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/static && node .next/standalone/server.js",
     "test": "jest",
     "test:coverage": "jest --coverage",
     "prepare": "husky install"
