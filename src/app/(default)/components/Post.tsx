@@ -21,20 +21,18 @@ export function PostBody ({
 }: PostBodyProps): JSX.Element {
   return (
     <>
-      <Link href={destUrl} legacyBehavior>
+      <Link href={destUrl}>
         <h2 className='cursor-pointer card-title'>{title}</h2>
       </Link>
       <div className='card-actions items-center relative py-2'>
         <div className='absolute left-0'>{getUploadDateSummary(mtime)}</div>
-        <Link href={destUrl} legacyBehavior>
+        {/* Single Link wrapping the whole row; the tag icon used to be its own nested
+            Link to the same destUrl, which would now render as an invalid nested <a>. */}
+        <Link href={destUrl}>
           <div className='absolute right-0'>
-            <Link href={destUrl} passHref>
-
-              <div className='rounded-full bg-gray-100 bg-opacity-70 hover:bg-opacity-100 hover:ring p-2'>
-                <TagIcon className='text-black w-5 h-5' />
-              </div>
-
-            </Link>
+            <div className='rounded-full bg-gray-100 bg-opacity-70 hover:bg-opacity-100 hover:ring p-2'>
+              <TagIcon className='text-black w-5 h-5' />
+            </div>
           </div>
         </Link>
       </div>

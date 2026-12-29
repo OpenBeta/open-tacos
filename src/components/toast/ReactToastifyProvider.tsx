@@ -1,7 +1,7 @@
 'use client'
 
 import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.min.css'
+import 'react-toastify/dist/ReactToastify.css'
 import { X } from '@phosphor-icons/react'
 import type { JSX } from 'react'
 

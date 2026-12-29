@@ -1,12 +1,21 @@
 import { Storage, GetSignedUrlConfig } from '@google-cloud/storage'
 
+// GC_BUCKET_PRIVATE_KEY is base64 of the service account JSON's private_key field. That
+// field is itself JSON-escaped (literal \n, not real newlines); if it was base64-encoded
+// without unescaping those first, the decoded PEM still has literal \n sequences instead
+// of real newlines, which OpenSSL 3's PEM decoder rejects with a cryptic
+// "DECODER routines::unsupported" error instead of a clear parse error. Normalize either
+// way so both encodings work.
+const decodePrivateKey = (value: string): string =>
+  Buffer.from(value, 'base64').toString('utf-8').replace(/\\n/g, '\n')
+
 /**
  * GCloud storage client.  Todo: move this to its own module.
  */
 const storage = new Storage({
   credentials: {
     type: 'service_account',
-    private_key: Buffer.from(process.env.GC_BUCKET_PRIVATE_KEY ?? '', 'base64').toString('utf-8'),
+    private_key: decodePrivateKey(process.env.GC_BUCKET_PRIVATE_KEY ?? ''),
     client_email: process.env.GC_BUCKET_CLIENT_EMAIL ?? ''
   }
 })

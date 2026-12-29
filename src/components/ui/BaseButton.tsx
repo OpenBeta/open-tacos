@@ -15,15 +15,7 @@ interface BaseButtonProps {
   rel?: string
 }
 
-export const BaseButton = React.forwardRef<HTMLInputElement, BaseButtonProps>(({
-  onClick = null,
-  label,
-  variant = ButtonVariant.DEFAULT,
-  size = 'md',
-  type = 'button',
-  disabled: disable = false,
-  ariaLabel
-}: BaseButtonProps, ref: any): JSX.Element => {
+const getButtonClassName = (variant: ButtonVariant, size: 'sm' | 'md' | 'lg'): string => {
   let sz: string = size
   if (variant === ButtonVariant.ROUNDED_ICON_CONTRAST) {
     switch (sz) {
@@ -40,18 +32,30 @@ export const BaseButton = React.forwardRef<HTMLInputElement, BaseButtonProps>(({
         sz = 'mdRounded'
     }
   }
+  return classnames(
+    'inline-flex space-x-2 items-center whitespace-nowrap',
+    'cursor-pointer disabled:cursor-auto disabled:opacity-50',
+    variant,
+    // @ts-expect-error
+    SIZE[sz]
+  )
+}
+
+export const BaseButton = React.forwardRef<HTMLInputElement, BaseButtonProps>(({
+  onClick = null,
+  label,
+  variant = ButtonVariant.DEFAULT,
+  size = 'md',
+  type = 'button',
+  disabled: disable = false,
+  ariaLabel
+}: BaseButtonProps, ref: any): JSX.Element => {
   return (
     <button
       type={type}
       onClick={onClick}
       ref={ref}
-      className={classnames(
-        'inline-flex space-x-2 items-center whitespace-nowrap',
-        'cursor-pointer disabled:cursor-auto disabled:opacity-50',
-        variant,
-        // @ts-expect-error
-        SIZE[sz]
-      )}
+      className={getButtonClassName(variant, size)}
       disabled={disable}
       aria-label={ariaLabel}
     >
@@ -63,7 +67,7 @@ export const BaseButton = React.forwardRef<HTMLInputElement, BaseButtonProps>(({
 export const Button = ({
   onClick,
   label,
-  variant,
+  variant = ButtonVariant.DEFAULT,
   href,
   size = 'md',
   type = 'button',
@@ -73,22 +77,20 @@ export const Button = ({
   ariaLabel
 }: BaseButtonProps): JSX.Element => {
   if (href != null) {
+    // Link always renders its own <a>, so a nested <button> here (as BaseButton
+    // renders) would be invalid HTML (interactive content inside an anchor).
+    // Apply the same classes directly to the Link instead.
     return (
-      (
-        <Link href={href} passHref target={target} rel={rel}>
-
-          <BaseButton
-            onClick={onClick}
-            label={label}
-            variant={variant}
-            type={type}
-            disabled={disable}
-            size={size}
-            ariaLabel={ariaLabel}
-          />
-
-        </Link>
-      )
+      <Link
+        href={href}
+        target={target}
+        rel={rel}
+        onClick={onClick}
+        aria-label={ariaLabel}
+        className={getButtonClassName(variant, size)}
+      >
+        {label}
+      </Link>
     )
   }
   return (

@@ -25,10 +25,8 @@ export default function ProfileNavButton ({ isMobile = true }: ProfileNavButtonP
   if (status === 'authenticated') {
     if (isMobile) {
       return (
-        <Link href={profileUrl} legacyBehavior>
-          <button className='inline-flex btn btn-ghost btn-square'>
-            <UserCircleIcon className='stroke-1 stroke-white w-8 h-8' />
-          </button>
+        <Link href={profileUrl} className='inline-flex btn btn-ghost btn-square'>
+          <UserCircleIcon className='stroke-1 stroke-white w-8 h-8' />
         </Link>
       )
     }

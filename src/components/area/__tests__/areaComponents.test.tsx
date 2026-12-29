@@ -100,14 +100,14 @@ describe('area components', () => {
         <SubAreaItem subArea={area} onFocus={onFocus} selected />
       )
 
-      expect(screen.getByRole('button', { name: 'Visit Area' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Visit Area' })).toBeInTheDocument()
       expect(screen.getByText('Area One')).toBeInTheDocument()
 
       fireEvent.click(screen.getByText('Area One'))
       expect(onFocus).toHaveBeenCalledWith('area-1')
 
       onFocus.mockClear()
-      fireEvent.click(screen.getByRole('button', { name: 'Visit Area' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Visit Area' }))
       expect(onFocus).not.toHaveBeenCalled()
       expect(container.firstChild).toHaveClass('bg-gray-200')
     })

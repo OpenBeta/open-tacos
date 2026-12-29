@@ -30,10 +30,7 @@ SubAreaItemProps): JSX.Element {
   }
 
   return (
-    <Link
-      href={getSlug(subArea.metadata.areaId, subArea.metadata.leaf)}
-      legacyBehavior
-    >
+    <Link href={getSlug(subArea.metadata.areaId, subArea.metadata.leaf)}>
       <div
         onClick={focus}
         onMouseEnter={focus}
@@ -101,14 +98,9 @@ SubAreaItemProps): JSX.Element {
       >
         <Link
           href={getSlug(subArea.metadata.areaId, subArea.metadata.leaf)}
-          passHref
-          legacyBehavior
+          className='text-center p-2 px-6 hover:font-bold'
         >
-          <button
-            className='text-center p-2 px-6 hover:font-bold'
-          >
-            Visit Area
-          </button>
+          Visit Area
         </Link>
       </div>
     </div>
