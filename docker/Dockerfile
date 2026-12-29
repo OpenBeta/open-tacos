@@ -35,6 +35,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # but the real values only matter at runtime, where Railway injects them automatically with
 # no ARG needed. Passing real secrets as ARG is avoided on purpose (Railway: build args can
 # end up visible in image history).
+#
+# Any of these ARGs Railway doesn't have configured resolve to an empty string. We only
+# write a var into .env.production.local (Next's highest-precedence env file) when it's
+# actually non-empty, so an unconfigured one falls through to the committed .env's fallback
+# value instead. Setting `ENV X=$X` unconditionally here would set process.env.X to '' even
+# when unset — and dotenv never overrides a key that's already present, even if it's empty —
+# which would silently blank out the .env fallback. (This bit OPENBETA_API_SERVER, which
+# isn't even one of these ARGs: .env defines it as `$NEXT_PUBLIC_API_SERVER`, a shell-style
+# reference resolved by Next's own env loader, so blanking that var out cascaded into this
+# one too.)
 ARG NEXT_PUBLIC_API_SERVER
 ARG NEXT_PUBLIC_BASE_URL
 ARG NEXT_PUBLIC_CDN_URL
@@ -42,13 +52,14 @@ ARG NEXT_PUBLIC_DISCORD_INVITE
 ARG NEXT_PUBLIC_TEST_AREA_IDS
 ARG NEXT_PUBLIC_TYPESENSE_API_KEY
 ARG NEXT_PUBLIC_TYPESENSE_NODES
-ENV NEXT_PUBLIC_API_SERVER=$NEXT_PUBLIC_API_SERVER
-ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL
-ENV NEXT_PUBLIC_CDN_URL=$NEXT_PUBLIC_CDN_URL
-ENV NEXT_PUBLIC_DISCORD_INVITE=$NEXT_PUBLIC_DISCORD_INVITE
-ENV NEXT_PUBLIC_TEST_AREA_IDS=$NEXT_PUBLIC_TEST_AREA_IDS
-ENV NEXT_PUBLIC_TYPESENSE_API_KEY=$NEXT_PUBLIC_TYPESENSE_API_KEY
-ENV NEXT_PUBLIC_TYPESENSE_NODES=$NEXT_PUBLIC_TYPESENSE_NODES
+RUN { [ -n "$NEXT_PUBLIC_API_SERVER" ] && echo "NEXT_PUBLIC_API_SERVER=$NEXT_PUBLIC_API_SERVER" >> .env.production.local; } ; \
+    { [ -n "$NEXT_PUBLIC_BASE_URL" ] && echo "NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL" >> .env.production.local; } ; \
+    { [ -n "$NEXT_PUBLIC_CDN_URL" ] && echo "NEXT_PUBLIC_CDN_URL=$NEXT_PUBLIC_CDN_URL" >> .env.production.local; } ; \
+    { [ -n "$NEXT_PUBLIC_DISCORD_INVITE" ] && echo "NEXT_PUBLIC_DISCORD_INVITE=$NEXT_PUBLIC_DISCORD_INVITE" >> .env.production.local; } ; \
+    { [ -n "$NEXT_PUBLIC_TEST_AREA_IDS" ] && echo "NEXT_PUBLIC_TEST_AREA_IDS=$NEXT_PUBLIC_TEST_AREA_IDS" >> .env.production.local; } ; \
+    { [ -n "$NEXT_PUBLIC_TYPESENSE_API_KEY" ] && echo "NEXT_PUBLIC_TYPESENSE_API_KEY=$NEXT_PUBLIC_TYPESENSE_API_KEY" >> .env.production.local; } ; \
+    { [ -n "$NEXT_PUBLIC_TYPESENSE_NODES" ] && echo "NEXT_PUBLIC_TYPESENSE_NODES=$NEXT_PUBLIC_TYPESENSE_NODES" >> .env.production.local; } ; \
+    true
 
 RUN \
   if [ -f yarn.lock ]; then yarn run build; \
