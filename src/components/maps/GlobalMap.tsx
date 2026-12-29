@@ -222,7 +222,7 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({
     const data = { id: uuid, areaName, ancestors, pathTokens, content, media, totalClimbs, aggregate }
     const active: ActiveFeature = metadata.leaf
       ? { type: 'crag-name-labels', point: { x: 0, y: 0 }, geometry: point, data: { ...data, climbs }, mapInstance }
-      : { type: 'area-boundaries', point: { x: 0, y: 0 }, geometry: polygon, data: { ...data, subareas: children ?? [] }, mapInstance }
+      : { type: 'area-boundaries', point: { x: 0, y: 0 }, geometry: polygon, data: { ...data, subareas: (children ?? []).map(child => ({ ...child, id: child.uuid })) }, mapInstance }
     setClickInfo(active)
     setActiveFeatureVisual(active, { selected: true, hover: false })
   }, [mapInstance, selectedArea, initialAreaId, fitSelectedArea])

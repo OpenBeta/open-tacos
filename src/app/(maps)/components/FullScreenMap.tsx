@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { CameraInfo, GlobalMap } from '@/components/maps/GlobalMap'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { MapLayerMouseEvent } from 'maplibre-gl'
+import { getArea } from '@/js/graphql/getArea'
 import type { AreaType } from '@/js/types'
 import { useUrlParams } from '@/js/hooks/useUrlParams'
 import { lineString, Position } from '@turf/helpers'
 import lineToPolygon from '@turf/line-to-polygon'
 
-export const FullScreenMap: React.FC<{ selectedArea?: AreaType }> = ({ selectedArea }) => {
+export const FullScreenMap: React.FC = () => {
+  const [selectedArea, setSelectedArea] = useState<AreaType | undefined>(undefined)
   const [center, setCenter] = useState<[number, number] | undefined>(undefined)
   const [zoom, setZoom] = useState<number | undefined>(undefined)
   const [isInitialized, setIsInitialized] = useState(false)
@@ -20,6 +22,18 @@ export const FullScreenMap: React.FC<{ selectedArea?: AreaType }> = ({ selectedA
   const urlParams = useUrlParams()
   const searchParams = useSearchParams()
   const areaId = urlParams.fromUrl().areaId ?? undefined
+
+  // Camera changes update the URL too. Load metadata only when the selected ID changes.
+  useEffect(() => {
+    let current = true
+    setSelectedArea(undefined)
+    if (areaId != null) {
+      void getArea(areaId, 'cache-first').then(({ area }) => {
+        if (current) setSelectedArea(area ?? undefined)
+      })
+    }
+    return () => { current = false }
+  }, [areaId])
 
   // Handle initial state setup only once
   useEffect(() => {

@@ -84,6 +84,15 @@ const FRAGMENT_AREA_FIELDS = gql`
       uuid
       areaName
       totalClimbs
+      aggregate {
+        byGrade { count label }
+        byDiscipline {
+          sport { total }
+          trad { total }
+          boulder { total }
+          aid { total }
+        }
+      }
       metadata {
         areaId
         leaf

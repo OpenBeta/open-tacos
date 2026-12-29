@@ -13,7 +13,7 @@ const mockReplace = jest.fn()
 const mockFromUrl = jest.fn()
 const mockToUrl = jest.fn()
 
-jest.mock('../../../js/graphql/getArea', () => ({ getArea: jest.fn(async () => ({ area: null })) }))
+jest.mock('../../../js/graphql/getArea', () => ({ getArea: jest.fn(async () => await new Promise(() => {})) }))
 
 jest.mock('../../../components/maps/GlobalMap', () => {
   const React = jest.requireActual<typeof import('react')>('react')
@@ -168,14 +168,24 @@ describe('maps app routes and shell components', () => {
     expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute('href', '/')
   })
 
-  it('loads the requested area for a shared map URL', async () => {
+  it('loads an area once across camera changes and reloads when the area changes', async () => {
     const area = { uuid: 'remote-area', metadata: { bbox: [120, -35, 121, -34] } }
     const mockedGetArea = getArea as jest.Mock
-    mockedGetArea.mockResolvedValueOnce({ area })
-    const element = await MapPage({ searchParams: Promise.resolve({ areaId: 'remote-area' }) })
-    render(element)
-    expect(getArea).toHaveBeenCalledWith('remote-area', 'cache-first')
+    mockedGetArea.mockResolvedValueOnce({ area }).mockResolvedValueOnce({ area: null })
+    mockFromUrl.mockReturnValue({ camera: null, areaId: 'remote-area' })
+    const { rerender } = await act(async () => render(<FullScreenMap />))
+    expect(mockedGetArea).toHaveBeenCalledTimes(1)
+    expect(mockedGetArea).toHaveBeenCalledWith('remote-area', 'cache-first')
     expect(mockGlobalMapProps.selectedArea).toEqual(area)
+    mockFromUrl.mockReturnValue({ camera, areaId: 'remote-area' })
+    mockSearchParams = new URLSearchParams('camera=8/37.8/-119.5&areaId=remote-area')
+    rerender(<FullScreenMap />)
+    expect(mockedGetArea).toHaveBeenCalledTimes(1)
+    mockFromUrl.mockReturnValue({ camera, areaId: 'other-area' })
+    rerender(<FullScreenMap />)
+    await act(async () => {})
+    expect(mockedGetArea).toHaveBeenCalledTimes(2)
+    expect(mockedGetArea).toHaveBeenLastCalledWith('other-area', 'cache-first')
   })
 
   it('exports maps layout metadata and renders children', () => {

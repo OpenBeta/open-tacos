@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { GlobalMap } from '../GlobalMap'
 
-const mapState: { props: any } = { props: {} }
+const mapState: { props: any, feature?: any } = { props: {} }
 
 jest.mock('react-map-gl/maplibre', () => {
   const React = jest.requireActual<typeof import('react')>('react')
@@ -45,7 +45,10 @@ jest.mock('../MapLayersSelector', () => ({
 jest.mock('../OBCustomLayers', () => ({ OBCustomLayers: () => null }))
 jest.mock('../AreaActiveMarker', () => ({ SelectedFeature: () => null }))
 jest.mock('../TileHandlers/Drawer', () => ({
-  Drawer: ({ feature }: any) => feature == null ? null : <div data-testid='selected-area'>{feature.data.id}</div>
+  Drawer: ({ feature }: any) => {
+    mapState.feature = feature
+    return feature == null ? null : <div data-testid='selected-area'>{feature.data.id}</div>
+  }
 }))
 jest.mock('../TileHandlers/HoverCard', () => ({ HoverCard: () => null }))
 
@@ -108,7 +111,7 @@ describe('shared area map links', () => {
       media: [],
       totalClimbs: 2,
       aggregate: {},
-      children: []
+      children: [{ uuid: 'child-uuid', areaName: 'Child area', totalClimbs: 2, aggregate: { byGrade: [] } }]
     }
     const map = { jumpTo: jest.fn(), fitBounds: jest.fn(), setFeatureState: jest.fn(), on: jest.fn(), querySourceFeatures: jest.fn(() => []) }
     render(<GlobalMap initialAreaId='remote-area' selectedArea={area as any} fitSelectedArea />)
@@ -116,6 +119,9 @@ describe('shared area map links', () => {
     expect(map.fitBounds).toHaveBeenCalledWith(area.metadata.bbox, { padding: 45, duration: 0, maxZoom: 12 })
     expect(screen.getByTestId('selected-area')).toHaveTextContent('remote-area')
     expect(map.querySourceFeatures).not.toHaveBeenCalled()
+    expect(mapState.feature.data.subareas).toEqual([
+      { id: 'child-uuid', uuid: 'child-uuid', areaName: 'Child area', totalClimbs: 2, aggregate: { byGrade: [] } }
+    ])
   })
 
   it('preserves an explicitly supplied camera while selecting the area', () => {
