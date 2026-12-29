@@ -59,25 +59,20 @@ jobs:
         run: yarn build
         if: ${{ github.event_name != 'pull_request' }}
 
-  nixpacks_build:
-    name: Validate Railway/Nixpacks build
+  docker_build:
+    name: Validate Railway/Docker build
     runs-on: ubuntu-22.04
     environment: "Preview"
     needs: pre_job
     if: ${{ needs.pre_job.outputs.should_skip != 'true' }}
-    env:
-      NIXPACKS_VERSION: '1.41.0'
     steps:
       - name: 'Checkout Project'
         uses: 'actions/checkout@v4'
         with:
           fetch-depth: 1
 
-      - name: Install Nixpacks
-        run: curl -sSL https://nixpacks.com/install.sh | NIXPACKS_VERSION=$NIXPACKS_VERSION bash -s -- --yes
-
-      - name: Verify Nixpacks version
-        run: nixpacks --version
-
-      - name: Build with Nixpacks
-        run: nixpacks build . --name open-tacos-ci
+      # Mirrors how Railway actually builds this app (railway.toml: builder = "DOCKERFILE").
+      # Deliberately omits --build-arg for the NEXT_PUBLIC_* vars, same as an unconfigured
+      # Railway environment, to also validate the .env fallback path still works.
+      - name: Build with Docker
+        run: docker build -f docker/Dockerfile -t open-tacos-ci .
