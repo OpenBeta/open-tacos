@@ -8,6 +8,9 @@ const path = require('path')
 const sandbagEsmPath = path.join(path.dirname(require.resolve('@openbeta/sandbag')), 'sandbag.esm.js')
 
 module.exports = {
+  // Railway builds and runs this via docker/Dockerfile (see railway.toml), which serves the
+  // standalone output via `node server.js`. Don't use `next start`/`yarn dev` against a build
+  // made with this config — Next 16 refuses to run `next start` when output is "standalone".
   output: 'standalone',
   images: {
     loader: 'custom',

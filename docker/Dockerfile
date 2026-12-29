@@ -1,6 +1,6 @@
 # syntax=docker.io/docker/dockerfile:1
 
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -28,6 +28,29 @@ COPY . .
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.
 ENV NEXT_TELEMETRY_DISABLED=1
+
+# NEXT_PUBLIC_* vars are inlined into the client bundle at build time, so they must be
+# real here, not just at runtime. Railway only forwards a variable into this stage if it's
+# declared as an ARG with a matching name (build is isolated from the host env by default).
+# Everything else (Auth0 secrets, NEXTAUTH_SECRET, OPENBETA_API_SERVER, etc.) is server-only:
+# Next still needs *some* value present to get through route collection during the build,
+# but the real values only matter at runtime, where Railway injects them automatically with
+# no ARG needed. Passing real secrets as ARG is avoided on purpose (Railway: build args can
+# end up visible in image history).
+ARG NEXT_PUBLIC_API_SERVER
+ARG NEXT_PUBLIC_BASE_URL
+ARG NEXT_PUBLIC_CDN_URL
+ARG NEXT_PUBLIC_DISCORD_INVITE
+ARG NEXT_PUBLIC_TEST_AREA_IDS
+ARG NEXT_PUBLIC_TYPESENSE_API_KEY
+ARG NEXT_PUBLIC_TYPESENSE_NODES
+ENV NEXT_PUBLIC_API_SERVER=$NEXT_PUBLIC_API_SERVER
+ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL
+ENV NEXT_PUBLIC_CDN_URL=$NEXT_PUBLIC_CDN_URL
+ENV NEXT_PUBLIC_DISCORD_INVITE=$NEXT_PUBLIC_DISCORD_INVITE
+ENV NEXT_PUBLIC_TEST_AREA_IDS=$NEXT_PUBLIC_TEST_AREA_IDS
+ENV NEXT_PUBLIC_TYPESENSE_API_KEY=$NEXT_PUBLIC_TYPESENSE_API_KEY
+ENV NEXT_PUBLIC_TYPESENSE_NODES=$NEXT_PUBLIC_TYPESENSE_NODES
 
 RUN \
   if [ -f yarn.lock ]; then yarn run build; \

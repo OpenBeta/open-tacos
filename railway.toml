@@ -1,7 +1,6 @@
 [build]
-builder = "NIXPACKS"
-nixpacksPlan = { providers = ["...", "node"] }
-nixpacksConfigPath = "nixpacks.toml"
+builder = "DOCKERFILE"
+dockerfilePath = "docker/Dockerfile"
 
 [deploy]
 runtime = "V2"
