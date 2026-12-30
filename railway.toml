@@ -5,7 +5,7 @@ dockerfilePath = "docker/Dockerfile"
 [deploy]
 runtime = "V2"
 numReplicas = 1
-limitOverride = { containers = { cpu = 2, memoryBytes = 2000000000}}
+limitOverride = { containers = { cpu = 1, memoryBytes = 1000000000 } }
 sleepApplication = false
 multiRegionConfig = {"us-east4-eqdc4a" = {"numReplicas" = 1}}
 restartPolicyType = "ALWAYS"
@@ -13,7 +13,10 @@ restartPolicyType = "ALWAYS"
 [environments.pr.deploy]
 sleepApplication = true
 numReplicas = 1
-limitOverride = { containers = { cpu = 1, memoryBytes = 1000000000 } }
+limitOverride = { containers = { cpu = 1, memoryBytes = 500000000 } }
+
+[environments.staging.deploy]
+limitOverride = { containers = { cpu = 1, memoryBytes = 500000000 } }
 
 [environments.production.deploy]
 multiRegionConfig = {"us-east4-eqdc4a" = {"numReplicas" = 2}}
