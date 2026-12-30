@@ -123,6 +123,39 @@ describe('POST /api/user/bulkImportTicks – regression tests for Issue #1456', 
     expect(importedTicks[0].dateClimbed.toLocaleDateString('en-US', { timeZone: 'America/Denver' })).toBe('4/3/2026')
   })
 
+  it('drops unknown styles and attempt types but keeps the ticks', async () => {
+    const buildRow = (style: string, leadStyle: string, routeType: string): string =>
+      `2026-04-03,Route,5.9,,https://www.mountainproject.com/route/105000000/route,1,Crag,3,3,${style},${leadStyle},${routeType},5.9,60,900`
+    const mockCsv = [
+      'Date,Route,Rating,Notes,URL,Pitches,Location,Avg Stars,Your Stars,Style,Lead Style,Route Type,Your Rating,Length,Rating Code',
+      buildRow('Lead', 'Onsight', 'Sport'),
+      buildRow('Lead', 'Fell/Hung', 'Trad'),
+      buildRow('Follow', '', 'Trad'),
+      buildRow('Flash', '', 'Boulder'),
+      buildRow('Lead', 'Unknown', 'Sport'),
+      buildRow('Unknown', '', 'Sport'),
+      buildRow('Send', '', 'Sport')
+    ].join('\n')
+
+    ;(axios.create as jest.Mock).mockReturnValue({
+      get: jest.fn().mockResolvedValue({ status: 200, data: mockCsv })
+    })
+
+    const response = await POST(buildRequest('105748490/user-name'))
+    expect(await response.json()).toEqual({ count: 7 })
+
+    const { variables: { input: importedTicks } } = (graphqlClient.mutate as jest.Mock).mock.calls[0][0]
+    expect(importedTicks.map((tick: any) => [tick.style, tick.attemptType])).toEqual([
+      ['Lead', 'Onsight'],
+      ['Lead', 'Attempt'],
+      ['Follow', undefined],
+      ['Boulder', 'Flash'],
+      ['Lead', undefined],
+      [undefined, undefined],
+      [undefined, undefined]
+    ])
+  })
+
   it('splits large imports into sequential replace-first then append batches', async () => {
     const totalTicks = 1001
     ;(axios.create as jest.Mock).mockReturnValue({
