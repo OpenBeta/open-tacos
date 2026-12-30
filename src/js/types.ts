@@ -54,12 +54,26 @@ export type ClimbDisciplineRecord = Record<ClimbDiscipline, boolean>
 
 export type GradeValuesType = { [Key in GradeScalesTypes]?: string }
 
+export interface Pitch {
+  id: string
+  parentId: string
+  pitchNumber: number
+  grades: GradeValuesType | null
+  type: Partial<ClimbDisciplineRecord> | null
+  length: number | null
+  boltsCount: number | null
+  description: string | null
+}
+
+export type PitchType = Pitch
+
 export interface Climb {
   id: string
   name: string
   fa: string
   yds: string
   length: number
+  pitches?: Array<PitchType | null> | null
   grades: GradeValuesType
   metadata: ClimbMetadataType
   type: ClimbDisciplineRecord

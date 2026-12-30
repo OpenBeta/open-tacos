@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getAreaPageRSC, getAreaRSC } from '../../../js/graphql/getAreaRSC'
 import { getClimbByIdRSC } from '../../../js/graphql/getClimbRSC'
@@ -32,14 +32,6 @@ jest.mock('../../../js/graphql/getClimbRSC', () => ({
 }))
 jest.mock('../../../js/configs/clientConfig', () => ({
   CLIENT_CONFIG: { CDN_BASE_URL: 'https://cdn.openbeta.test' }
-}))
-jest.mock('../../../js/grades/Grade', () => ({
-  __esModule: true,
-  default: class Grade {
-    toString (): string {
-      return '5.12a'
-    }
-  }
 }))
 jest.mock('next/image', () => ({
   __esModule: true,
@@ -100,10 +92,6 @@ jest.mock('../../../components/users/TickButton', () => ({
 jest.mock('../../../components/ui/RouteGradeChip', () => ({
   __esModule: true,
   default: ({ gradeStr, safety }: any) => <span data-testid='grade-chip' data-safety={safety}>{gradeStr}</span>
-}))
-jest.mock('../../../components/ui/RouteTypeChips', () => ({
-  __esModule: true,
-  default: ({ types }: any) => <span data-testid='type-chips'>{types.join(',')}</span>
 }))
 jest.mock('../../../components/users/PublicProfile', () => ({
   __esModule: true,
@@ -256,7 +244,7 @@ function makeClimb (overrides: any = {}): any {
     id: climbUuid,
     name: 'Middle Route',
     type: { sport: true, trad: false, bouldering: false },
-    grades: {},
+    grades: { yds: '5.12a' },
     safety: 'PG13',
     length: 120,
     fa: 'FA Alice',
@@ -438,7 +426,7 @@ describe('area and climb content pages', () => {
     expect(screen.getByTestId('page-actions')).toHaveAttribute('data-parent', 'area-1')
     expect(screen.getByTestId('neighboring-nav')).toHaveAttribute('data-climbs', 'left-climb,right-climb')
     expect(screen.getByTestId('grade-chip')).toHaveTextContent('5.12a')
-    expect(screen.getByTestId('type-chips')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'sport' })).toBeInTheDocument()
     expect(screen.getByTestId('tick-button')).toHaveAttribute('data-climb-id', climbUuid)
     expect(screen.getByTestId('tick-button')).toHaveAttribute('data-grade', '5.12a')
     expect(screen.getByTestId('content-block')).toHaveTextContent('Classic line')
@@ -449,6 +437,92 @@ describe('area and climb content pages', () => {
     expect(screen.getByText('120m')).toBeInTheDocument()
     expect(screen.getByText('FA Alice')).toBeInTheDocument()
     expect(screen.getByTestId('article-last-update')).toBeInTheDocument()
+  })
+
+  it('renders each pitch in number order with its own grade, disciplines and details', async () => {
+    const climb = makeClimb({
+      grades: { french: '7a' },
+      pitches: [
+        {
+          id: 'upper',
+          parentId: climbUuid,
+          pitchNumber: 10,
+          grades: { french: '6b', yds: '5.10c' },
+          type: { sport: true },
+          length: 25,
+          boltsCount: 8,
+          description: 'Pull the roof.'
+        },
+        null,
+        {
+          id: 'lower',
+          parentId: climbUuid,
+          pitchNumber: 2,
+          grades: { french: '5c' },
+          type: { trad: true, sport: true, aid: false, __typename: 'ClimbType' },
+          length: 30,
+          boltsCount: 1,
+          description: 'Follow the crack.'
+        }
+      ]
+    })
+    climb.parent.gradeContext = 'FR'
+    mockedGetClimbByIdRSC.mockResolvedValueOnce(climb)
+    render(await ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'middle-route'] }) }))
+
+    expect(screen.getByRole('heading', { name: 'Pitches' })).toBeInTheDocument()
+    const rows = within(screen.getByRole('region', { name: 'Pitches' })).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    const lower = within(rows[0])
+    expect(lower.getByRole('heading', { name: 'Pitch 2' })).toBeInTheDocument()
+    expect(lower.getByText('5c')).toBeInTheDocument()
+    expect(lower.getByRole('link', { name: 'trad' })).toBeInTheDocument()
+    expect(lower.getByRole('link', { name: 'sport' })).toBeInTheDocument()
+    expect(lower.getAllByRole('link')).toHaveLength(2)
+    expect(lower.getByText('30m')).toBeInTheDocument()
+    expect(lower.getByText('1 bolt')).toBeInTheDocument()
+    expect(lower.getByText('Follow the crack.')).toBeInTheDocument()
+    const upper = within(rows[1])
+    expect(upper.getByRole('heading', { name: 'Pitch 10' })).toBeInTheDocument()
+    expect(upper.getByText('6b')).toBeInTheDocument()
+    expect(upper.getByRole('link', { name: 'sport' })).toBeInTheDocument()
+    expect(upper.getByText('25m')).toBeInTheDocument()
+    expect(upper.getByText('8 bolts')).toBeInTheDocument()
+    expect(upper.getByText('Pull the roof.')).toBeInTheDocument()
+    expect(screen.getByText('7a')).toBeInTheDocument()
+    expect(screen.getByText('Classic line')).toBeInTheDocument()
+  })
+
+  it.each([
+    { label: 'absent', pitches: undefined },
+    { label: 'null', pitches: null },
+    { label: 'empty', pitches: [] },
+    { label: 'single', pitches: [{ id: 'one', pitchNumber: 1 }] },
+    { label: 'single with a null entry', pitches: [null, { id: 'one', pitchNumber: 1 }] }
+  ])('hides the pitch section for a $label pitch list', async ({ pitches }) => {
+    mockedGetClimbByIdRSC.mockResolvedValueOnce(makeClimb({ pitches }))
+    render(await ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'middle-route'] }) }))
+
+    expect(screen.queryByRole('heading', { name: 'Pitches' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    expect(screen.getByText('Classic line')).toBeInTheDocument()
+  })
+
+  it('omits unavailable pitch details and preserves a zero bolt count', async () => {
+    const climb = makeClimb({
+      pitches: [
+        { id: 'one', pitchNumber: 1, grades: null, type: null, length: null, boltsCount: null, description: null },
+        { id: 'two', pitchNumber: 2, grades: { yds: '' }, type: { trad: true }, length: -1, boltsCount: 0, description: '  ' }
+      ]
+    })
+    mockedGetClimbByIdRSC.mockResolvedValueOnce(climb)
+    render(await ClimbPage({ params: Promise.resolve({ slug: [climbUuid, 'middle-route'] }) }))
+
+    const [first, second] = within(screen.getByRole('region', { name: 'Pitches' })).getAllByRole('listitem')
+    expect(first).toHaveTextContent(/^Pitch 1$/)
+    expect(within(second).getByText('0 bolts')).toBeInTheDocument()
+    expect(within(second).getByRole('link', { name: 'trad' })).toBeInTheDocument()
+    expect(second).not.toHaveTextContent(/-1m|5\.12a|UNKNOWN/)
   })
 
   it('renders bouldering climb data, upload CTA and fallback FA', async () => {
@@ -488,7 +562,6 @@ describe('area and climb content pages', () => {
       <ClimbData
         {...makeClimb({
           safety: 'X',
-          grades: {},
           authorMetadata: { createdAt: 1, updatedAt: 2 },
           fa: 'Yamada'
         })}

@@ -1,3 +1,4 @@
+import { getOperationAST, Kind, print } from 'graphql'
 import { getClient } from '../ServerClient'
 import { getAreaForEdit, getAreaPageRSC, getAreaRSC } from '../getAreaRSC'
 import { getClimbByIdRSC } from '../getClimbRSC'
@@ -153,6 +154,34 @@ describe('Server Component GraphQL helpers', () => {
   })
 
   describe('getClimbByIdRSC', () => {
+    it('requests pitch details on the main climb and returns them intact', async () => {
+      const pitch = {
+        id: 'pitch-1',
+        parentId: 'climb-1',
+        pitchNumber: 1,
+        grades: { yds: '5.9' },
+        type: { trad: true },
+        length: 30,
+        boltsCount: 0,
+        description: 'Follow the crack.'
+      }
+      const climb = { id: 'climb-1', pitches: [pitch, null] }
+      queryMock.mockResolvedValue({ data: { climb } })
+
+      await expect(getClimbByIdRSC(climb.id)).resolves.toEqual(climb)
+
+      const operation = getOperationAST(queryMock.mock.calls[0][0].query)
+      const root = operation?.selectionSet.selections[0]
+      if (root?.kind !== Kind.FIELD || root.name.value !== 'climb') throw new Error('Expected a climb query')
+      const pitches = root.selectionSet?.selections.find(field => field.kind === Kind.FIELD && field.name.value === 'pitches')
+      if (pitches?.kind !== Kind.FIELD) throw new Error('Missing climb.pitches selection')
+      const fields = pitches.selectionSet?.selections.map(field => print(field).replace(/\s+/g, ' '))
+      expect(fields).toEqual(expect.arrayContaining([
+        'id', 'parentId', 'pitchNumber', 'grades { ...ClimbDisciplineFields }',
+        'type { ...ClimbTypeFields }', 'length', 'boltsCount', 'description'
+      ]))
+    })
+
     it('fetches a climb with dynamic tag context', async () => {
       const climb = { id: 'climb-1', name: 'Classic Route' }
       queryMock.mockResolvedValue({ data: { climb } })
