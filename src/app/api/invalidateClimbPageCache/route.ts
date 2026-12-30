@@ -13,7 +13,7 @@ export async function GET (request: NextRequest): Promise<any> {
   if (uuid == null || !validate(uuid)) {
     return NextResponse.json({ message: 'Missing uuid in query string' }, { headers: { 'Cache-Control': 'no-store' } })
   } else {
-    revalidateTag(`climbId=${uuid}`)
+    revalidateTag(`climbId=${uuid}`, 'max')
     return NextResponse.json({ message: 'OK' }, { status: 200, headers: { 'Cache-Control': 'no-store' } })
   }
 }

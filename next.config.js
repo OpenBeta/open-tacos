@@ -1,16 +1,40 @@
+const path = require('path')
+
+// tsconfig.json has `paths` entries redirecting @openbeta/sandbag and the @turf/* packages
+// to their real .d.ts files, because their package.json "exports" maps lack a "types"
+// condition and Next 16 forces moduleResolution "bundler" (which strictly respects
+// "exports"). Next's bundler also reads tsconfig `paths` for *actual* module resolution,
+// not just type-checking — so without the aliases below, those imports resolve to
+// type-only .d.ts files with no runtime exports, and every import from them is `undefined`
+// (e.g. GradeScales.EWBANK, lineString(), lineToPolygon() all silently become undefined).
+// These aliases override that back to the real JS implementation.
+const sandbagEsmPath = path.join(path.dirname(require.resolve('@openbeta/sandbag')), 'sandbag.esm.js')
+const turfHelpersPath = require.resolve('@turf/helpers')
+const turfBboxPath = require.resolve('@turf/bbox')
+const turfLineToPolygonPath = require.resolve('@turf/line-to-polygon')
+
 module.exports = {
-  output: process.env.DEPLOYMENT_ENV === 'kubernetes' ? 'standalone' : undefined,
+  // Railway builds and runs this via docker/Dockerfile (see railway.toml), which serves the
+  // standalone output via `node server.js`. Don't use `next start`/`yarn dev` against a build
+  // made with this config — Next 16 refuses to run `next start` when output is "standalone".
+  output: 'standalone',
   images: {
     loader: 'custom',
     loaderFile: './src/image-loader.js'
   },
   typescript: {
-    ignoreBuildErrors: false
+    ignoreBuildErrors: false,
+    // Scopes the production type-check to app source, excluding tests (see tsconfig.build.json).
+    tsconfigPath: './tsconfig.build.json'
   },
-  webpack (config, { isServer }) { // required by @svgr/webpack lib
+  webpack (config, { isServer }) { // required by @svgr/webpack lib (used when building with --webpack)
     const fileLoaderRule = config.module.rules.find((rule) => rule.test?.test?.('.svg'))
 
     config.externals = [...config.externals, isServer ? { canvas: 'canvas', jsdom: 'jsdom', paper: 'paper' } : {}]
+    config.resolve.alias['@openbeta/sandbag'] = sandbagEsmPath
+    config.resolve.alias['@turf/helpers'] = turfHelpersPath
+    config.resolve.alias['@turf/bbox'] = turfBboxPath
+    config.resolve.alias['@turf/line-to-polygon'] = turfLineToPolygonPath
 
     config.module.rules.push({
       test: /\.svg$/i,
@@ -22,6 +46,22 @@ module.exports = {
     fileLoaderRule.exclude = /\.svg$/i
     return config
   },
+  // Turbopack is the default bundler as of Next 16; mirrors the webpack config above
+  turbopack: {
+    rules: {
+      '*.svg': {
+        loaders: ['@svgr/webpack'],
+        as: '*.js'
+      }
+    },
+    resolveAlias: {
+      '@openbeta/sandbag': sandbagEsmPath,
+      '@turf/helpers': turfHelpersPath,
+      '@turf/bbox': turfBboxPath,
+      '@turf/line-to-polygon': turfLineToPolygonPath
+    }
+  },
+  serverExternalPackages: ['canvas', 'jsdom', 'paper'],
   async rewrites () {
     return [
       { // A hack to pass ?gallery=true to getStaticProps()
@@ -83,6 +123,9 @@ module.exports = {
   experimental: {
     optimizePackageImports: ['@phosphor-icons/react']
   },
-  cacheHandler: process.env.DEPLOYMENT_ENV === 'kubernetes' ? require.resolve('./cache-handler.mjs') : undefined,
-  cacheMaxMemorySize: process.env.DEPLOYMENT_ENV === 'kubernetes' ? 0 : 512 // disable default caching because we have Redis in kubernetes deployment
+  cacheHandler: require.resolve('./cache-handler.mjs'),
+  // cache-handler.mjs always provides a handler (Redis, or an in-memory fallback
+  // when Redis isn't configured/reachable), so Next's own default in-memory layer
+  // would just be redundant on top of it.
+  cacheMaxMemorySize: 0
 }

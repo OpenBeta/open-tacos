@@ -22,6 +22,6 @@ describe('GET /api/invalidateHomePageCache', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await res.json()).toEqual({ message: 'OK' })
-    expect(mockedRevalidateTag).toHaveBeenCalledWith('home-feed')
+    expect(mockedRevalidateTag).toHaveBeenCalledWith('home-feed', 'max')
   })
 })

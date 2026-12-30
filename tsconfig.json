@@ -14,10 +14,10 @@
     "incremental": true,
     "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "strictNullChecks": true,
     "baseUrl": "src",
     "paths": {
@@ -44,6 +44,21 @@
       ],
       "@/*": [
         "*"
+      ],
+      "@openbeta/sandbag": [
+        "../node_modules/@openbeta/sandbag/dist/index.d.ts"
+      ],
+      "@turf/helpers": [
+        "../node_modules/@turf/helpers/dist/js/index.d.ts"
+      ],
+      "@turf/helpers/dist/js/lib/geojson": [
+        "../node_modules/@turf/helpers/dist/js/lib/geojson.d.ts"
+      ],
+      "@turf/bbox": [
+        "../node_modules/@turf/bbox/dist/js/index.d.ts"
+      ],
+      "@turf/line-to-polygon": [
+        "../node_modules/@turf/line-to-polygon/dist/js/index.d.ts"
       ]
     },
     "plugins": [
@@ -57,7 +72,8 @@
     "additional.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    ".next/types/**/*.ts"
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules/**"

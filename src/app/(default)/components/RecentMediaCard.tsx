@@ -34,7 +34,7 @@ export const RecentImageCard = ({
       header={<PostHeader username={username} />}
       image={
         <div className='relative w-full h-full'>
-          <ATagWrapper href={firstUrl}>
+          <ATagWrapper href={firstUrl} className='relative block w-full h-full'>
             <Image
               src={mediaUrl}
               alt={`${entityTags[0]?.climbName ?? 'Climbing route'} photo by ${username ?? 'unknown user'}${

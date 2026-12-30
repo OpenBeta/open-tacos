@@ -5,7 +5,6 @@ import { EntityType } from '../../../js/types'
 
 jest.mock('../../../js/typesense/TypesenseClient')
 jest.mock('../../../js/graphql/Client')
-jest.mock('../../../js/mapbox/MapboxClient')
 
 const mockedMultiSearch = multiSearch as jest.Mock
 

@@ -1,11 +1,13 @@
 import { EditorState, LexicalEditor, $getRoot, TextNode } from 'lexical'
 import { ControllerRenderProps, FieldValues, UseFieldArrayReplace } from 'react-hook-form'
 import { validate as isUuid, v4 as uuidV4 } from 'uuid'
-import { indexBy, Dictionary } from 'underscore'
+import _, { indexBy } from 'underscore'
 
 import { EditableClimbType } from '../crag/cragSummary'
 import { codesToDisciplines, defaultDisciplines } from '../../js/grades/util'
 import type { GradeHelper } from '../../js/grades/Grade'
+
+type Dictionary<T> = _.Dictionary<T>
 
 export default function onChange (editorState: EditorState, editor: LexicalEditor, field: ControllerRenderProps): void {
   if (field?.onChange == null) return

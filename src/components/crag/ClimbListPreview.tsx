@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useFormContext } from 'react-hook-form'
-import { indexBy, Dictionary } from 'underscore'
+import _, { indexBy } from 'underscore'
 import clx from 'classnames'
 
 import { EditableClimbType, SummaryHTMLFormProps } from './cragSummary'
@@ -9,6 +9,8 @@ import { disciplineTypeToDisplay } from '../../js/grades/util'
 import { decodeHtmlEntities } from '../../js/utils'
 
 import type { JSX } from 'react'
+
+type Dictionary<T> = _.Dictionary<T>
 
 type EditableClimbTypeWithFieldId = EditableClimbType & { id: string }
 interface Props {

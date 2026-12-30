@@ -74,7 +74,7 @@ const LeaderboardRow: React.FC<{ value: TagsByUserType, index: number }> = ({ va
         </span>
       </div>
       <div className='text-left col-span-4 uppercase thick-link'>
-        {value?.username == null ? 'unknown' : <Link href={url} legacyBehavior>{value.username}</Link>}
+        {value?.username == null ? 'unknown' : <Link href={url}>{value.username}</Link>}
       </div>
       <div className='text-right font-bold text-sm'>
         {value.total}

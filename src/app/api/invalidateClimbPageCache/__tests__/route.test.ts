@@ -25,7 +25,7 @@ describe('GET /api/invalidateClimbPageCache', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await res.json()).toEqual({ message: 'OK' })
-    expect(mockedRevalidateTag).toHaveBeenCalledWith(`climbId=${VALID_UUID}`)
+    expect(mockedRevalidateTag).toHaveBeenCalledWith(`climbId=${VALID_UUID}`, 'max')
   })
 
   it('returns an error message without revalidating when uuid is missing or invalid', async () => {
