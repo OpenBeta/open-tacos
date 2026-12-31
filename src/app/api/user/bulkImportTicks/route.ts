@@ -21,6 +21,10 @@ export interface Tick {
   source: string
 }
 
+// The API rejects the whole batch if any tick has a value outside of these.
+const TICK_STYLES = ['Lead', 'Solo', 'TR', 'Follow', 'Aid', 'Boulder']
+const ATTEMPT_TYPES = ['Onsight', 'Flash', 'Pinkpoint', 'Frenchfree', 'Send', 'Attempt', 'Redpoint', 'Repeat']
+
 const MP_ID_REGEX: RegExp = /route\/(?<id>\d+)\//
 /**
  *
@@ -88,14 +92,8 @@ function convertMPattemptType (style: string, leadStyle: string, routeType: stri
   if (trueBoulderTick(style, leadStyle, routeType)) {
     return style === '' ? undefined : style
   } else {
-    switch (leadStyle) {
-      case '':
-        return undefined
-      case 'Fell/Hung':
-        return 'Attempt'
-      default:
-        return leadStyle
-    }
+    if (leadStyle === 'Fell/Hung') return 'Attempt'
+    return ATTEMPT_TYPES.includes(leadStyle) ? leadStyle : undefined
   }
 }
 
@@ -103,7 +101,7 @@ function convertMPTickStyle (style: string, leadStyle: string, routeType: string
   if (trueBoulderTick(style, leadStyle, routeType)) {
     return 'Boulder'
   } else {
-    return style === '' ? undefined : style
+    return TICK_STYLES.includes(style) ? style : undefined
   }
 }
 const postHandler = async (req: NextRequest): Promise<any> => {
