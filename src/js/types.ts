@@ -285,12 +285,16 @@ export enum MediaFormat {
 export interface MediaWithTags {
   id: string
   username?: string
+  user?: {
+    userUuid?: string
+  } | null
   mediaUrl: string
   width: number
   height: number
   format: MediaFormat
   size: number
   uploadTime: Date
+  description?: string | null
   entityTags: EntityTag[]
 }
 

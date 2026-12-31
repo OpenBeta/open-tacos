@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { ArrowDownTrayIcon, CameraIcon } from '@heroicons/react/24/outline'
 import TagList from '@/components/media/TagList'
+import PhotoDescription from '@/app/(default)/gallery/components/PhotoDescription'
 import PhotoNavButtons from '@/app/(default)/gallery/components/PhotoNavButtons'
 import { BaseUploader } from '@/components/media/BaseUploader'
 import { downloadPhoto } from '@/app/(default)/gallery/util/downloadPhoto'
@@ -56,6 +57,9 @@ export default function ModalSidebar ({
           <TagList mediaWithTags={currentPhoto} />
         </div>
       )}
+
+      {/* Description section */}
+      <PhotoDescription key={currentPhoto.id} photo={currentPhoto} />
 
       {/* Photo upload info if available */}
       {currentPhoto.username != null && (
