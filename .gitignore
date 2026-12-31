@@ -90,3 +90,6 @@ content
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+/dist/
+.vinext/
+.cloudflare/

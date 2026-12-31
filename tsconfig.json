@@ -70,6 +70,8 @@
   "include": [
     "__mocks__/**/*.ts",
     "additional.d.ts",
+    "cloudflare.config.ts",
+    "vite.config.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
     ".next/types/**/*.ts",

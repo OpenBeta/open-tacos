@@ -1,4 +1,8 @@
-const path = require('path')
+import path from 'node:path'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const isVinext = process.env.VINEXT === 'true'
 
 // tsconfig.json has `paths` entries redirecting @openbeta/sandbag and the @turf/* packages
 // to their real .d.ts files, because their package.json "exports" maps lack a "types"
@@ -13,11 +17,13 @@ const turfHelpersPath = require.resolve('@turf/helpers')
 const turfBboxPath = require.resolve('@turf/bbox')
 const turfLineToPolygonPath = require.resolve('@turf/line-to-polygon')
 
-module.exports = {
+export default {
   // Railway builds and runs this via docker/Dockerfile (see railway.toml), which serves the
   // standalone output via `node server.js`. Don't use `next start`/`yarn dev` against a build
   // made with this config — Next 16 refuses to run `next start` when output is "standalone".
-  output: 'standalone',
+  // Vinext + the Cloudflare Vite plugin build to their own output directory, so suppress
+  // standalone output when running the vinext scripts.
+  output: isVinext ? undefined : 'standalone',
   images: {
     loader: 'custom',
     loaderFile: './src/image-loader.js'

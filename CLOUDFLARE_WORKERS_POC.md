@@ -1,6 +1,6 @@
 # Cloudflare Workers POC — Next.js frontend migration
 
-Status: **Local compatibility spike only** (not approved for staging or production, no DNS changes, no Railway changes).
+Status: **Compatibility spike branch pushed for collaboration** (no PR yet; not approved for staging or production, no DNS changes, no Railway changes). Updated and revalidated on Next.js 16 (2026-12-31).
 
 Goal: evaluate running the `open-tacos` Next.js frontend on Cloudflare Workers with **vinext**, including a read-only POC, a staging path, and Vercel-like pull-request previews. This document records what was tested, what is blocked, what can be worked around now, and the decisions needed before progressing.
 
@@ -17,7 +17,7 @@ Goal: evaluate running the `open-tacos` Next.js frontend on Cloudflare Workers w
 
 ## Current app constraints
 
-- Next.js 15 App Router with React 19, TypeScript, Jest + Testing Library, Tailwind.
+- Next.js 16 App Router with React 19.3, TypeScript, Jest + Testing Library, Tailwind.
 - 27 pages, 18 route handlers, and 7 layouts.
 - ISR/revalidation is used:
   - area and climb pages: `revalidate = 2592000` (30 days)
@@ -39,17 +39,17 @@ Goal: evaluate running the `open-tacos` Next.js frontend on Cloudflare Workers w
 
 ## What was tested locally
 
-Branch: `spike/cloudflare-vinext` (local, uncommitted spike changes; nothing deployed or pushed).
+Branch: `spike/cloudflare-vinext` (pushed for collaboration, no PR; nothing deployed).
 
 ### Compatibility check
 
-`npx vinext check` reported **90% compatible**:
+`npx vinext check` reported **89% compatible** after the Next.js 16 update:
 
-- 25 supported
-- 2 partial: `images`, `webpack`
+- 27 supported
+- 3 partial: `images`, `turbopack`, `webpack`
 - 2 issues: `cacheHandler`, `next-auth`
 - Imports: 9/9 fully supported (`next/image`, `next/navigation`, `next/link`, `next/dynamic`, `next/server`, `next/cache`, etc.)
-- Config: 5/8 (redirects, rewrites, output, `cacheMaxMemorySize`, `experimental.optimizePackageImports` supported)
+- Config: 7/11 (redirects, rewrites, output, `serverExternalPackages`, `cacheMaxMemorySize`, `typescript.tsconfigPath`, `experimental.optimizePackageImports` supported; `cacheHandler` ignored)
 - Libraries: 4/5 (`tailwindcss`, Radix, zod, react-hook-form compatible; `next-auth` flagged)
 
 ### Initialization
@@ -72,12 +72,13 @@ Generated/modified locally:
 - Added `"type": "module"` to `package.json`
 - Renamed `jest.config.js`, `postcss.config.js`, and `tailwind.config.js` to `.cjs`
 - Added `.cloudflare/`, `.vinext/`, and `dist/` to `.gitignore`
+- After rebasing onto Next.js 16: converted `next.config.js` to ESM for `"type": "module"`, suppressed `output: "standalone"` when `VINEXT=true` so the Cloudflare Vite plugin can emit its own output, and included the two config files in `tsconfig.json` for lint/typecheck
 
-Existing Next.js scripts/config were preserved for comparison. The `next.config.js` webpack function is still ignored by vinext.
+Existing Next.js scripts/config are preserved for comparison. The `next.config.js` webpack function is still ignored by vinext (and Next 16 defaults to Turbopack).
 
 ### Production build
 
-`yarn build:vinext` succeeded without application code changes:
+Both `yarn build:vinext` and `yarn build` (Next.js 16) succeed without application code changes:
 
 - 27 pages classified
 - 18 route handlers included
@@ -85,7 +86,7 @@ Existing Next.js scripts/config were preserved for comparison. The `next.config.
 
 ### Local Worker preview
 
-Started with `yarn start:vinext --port 4180`:
+Revalidated on Next.js 16 with `yarn start:vinext --port 4181` (same baseline behavior):
 
 - `/maps` returned **200**.
 - `/`, `/about`, `/area/...`, `/login`, `/u/.../ticks` returned **500** with:
@@ -290,4 +291,4 @@ Target workflow:
   - Image loader: https://github.com/cloudflare/vinext/issues/2699, https://github.com/cloudflare/vinext/pull/3686, https://github.com/cloudflare/vinext/pull/4905
   - SVG/webpack loaders: https://github.com/cloudflare/vinext/issues/3313, https://github.com/cloudflare/vinext/pull/2348
   - Response Store: https://github.com/cloudflare/vinext/issues/5560, https://github.com/cloudflare/vinext/pull/5564, https://github.com/cloudflare/vinext/issues/5573, https://github.com/cloudflare/vinext/pull/5574
-- Local spike branch: `spike/cloudflare-vinext` (uncommitted POC changes; no deployment).
+- Local spike branch: `spike/cloudflare-vinext` (pushed POC branch, no PR; no deployment).
