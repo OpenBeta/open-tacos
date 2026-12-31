@@ -32,6 +32,7 @@ export default function TickButton ({ climbId, areaId, name, grade, climbType }:
   const [viewTicks, setViewTicks] = useState<boolean>(false)
   const [ticks, setTicks] = useState<TickType[]>([])
   const [open, setOpen] = useState(false)
+  const [editingTick, setEditingTick] = useState<TickType | null>(null)
   const session = useSession()
 
   useEffect(() => {
@@ -60,6 +61,26 @@ export default function TickButton ({ climbId, areaId, name, grade, climbType }:
     }
   }
 
+  function handleOpenAddForm (nextOpen: boolean): void {
+    if (nextOpen) {
+      setEditingTick(null)
+    }
+    setOpen(nextOpen)
+  }
+
+  function handleEditTick (tick: TickType): void {
+    setEditingTick(tick)
+    setViewTicks(false)
+    setOpen(true)
+  }
+
+  function handleCloseForm (): void {
+    if (editingTick != null) {
+      setEditingTick(null)
+      setViewTicks(true)
+    }
+  }
+
   // If there is some kind of programming error / user is un-authenticated we render nothing
   if ((climbId === undefined && areaId === null) || session.status === 'unauthenticated') {
     return null
@@ -70,7 +91,7 @@ export default function TickButton ({ climbId, areaId, name, grade, climbType }:
       {!isTicked &&
         <button
           type='button'
-          onClick={() => setOpen(true)}
+          onClick={() => handleOpenAddForm(true)}
           className='btn btn-primary btn-sm'
         >
           {loading
@@ -82,8 +103,28 @@ export default function TickButton ({ climbId, areaId, name, grade, climbType }:
             : 'Tick this climb'}
         </button>}
       {isTicked && <IsTicked loading={loading} onClick={() => setViewTicks(true)} />}
-      <TickForm open={open} setTicks={setTicks} ticks={ticks} setOpen={setOpen} isTicked={setIsTicked} climbId={climbId} name={name} grade={grade} climbType={climbType} />
-      <TicksModal open={viewTicks} setOpen={setViewTicks} climbName={name} ticks={ticks} setTicks={setTicks} setOpenForm={setOpen} />
+      <TickForm
+        open={open}
+        setTicks={setTicks}
+        ticks={ticks}
+        setOpen={setOpen}
+        isTicked={setIsTicked}
+        climbId={climbId}
+        name={name}
+        grade={grade}
+        climbType={climbType}
+        editingTick={editingTick}
+        onClose={handleCloseForm}
+      />
+      <TicksModal
+        open={viewTicks}
+        setOpen={setViewTicks}
+        climbName={name}
+        ticks={ticks}
+        setTicks={setTicks}
+        setOpenForm={handleOpenAddForm}
+        onEditTick={handleEditTick}
+      />
     </>
   )
 }

@@ -1,12 +1,12 @@
-import { Fragment, useState, type JSX } from 'react'
+import { Fragment, useEffect, useState, type JSX } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { useMutation } from '@apollo/client'
 import { useSession } from 'next-auth/react'
 import { TickType } from '@/js/types'
-import { parseTickDateInput } from '@/js/tickDate'
+import { formatTickDateInput, parseTickDateInput } from '@/js/tickDate'
 import Tooltip from '../ui/Tooltip'
 import { graphqlClient } from '@/js/graphql/Client'
-import { MUTATION_ADD_TICK } from '@/js/graphql/gql/fragments'
+import { MUTATION_ADD_TICK, MUTATION_EDIT_TICK } from '@/js/graphql/gql/fragments'
 import ComboBox from '../ui/ComboBox'
 import * as Yup from 'yup'
 import { Info } from '@phosphor-icons/react/dist/ssr'
@@ -22,25 +22,28 @@ export const TickSchema = Yup.object().shape({
     .min(2, 'Minimum 2 characters')
     .required('Something went wrong, please try again'),
   notes: Yup.string()
+    .nullable()
     .max(400, 'Notes can be a maximum of 400 characters'),
   climbId: Yup.string()
     .required('Something went wrong fetching the climb Id, please try again'),
   userId: Yup.string()
     .required('Something went wrong fetching your user Id, please try again'),
-  style: Yup.string(),
-  attemptType: Yup.string(),
+  style: Yup.string().nullable(),
+  attemptType: Yup.string().nullable(),
   dateClimbed: Yup.date()
     .nullable()
     .notRequired()
     .transform((curr, orig) => orig === '' ? null : curr)
     .max(new Date(), 'Please include a date in the past'),
-  grade: Yup.string()
+  grade: Yup.string().nullable()
 })
 
 /**
  * Options for the dropdown comboboxes
  * Tick validation logic is complicated. see [tick_logic.md](https://github.com/OpenBeta/openbeta-graphql/blob/develop/documentation/tick_logic.md).
  **/
+const emptyOption = { id: 10, name: '\u00A0' }
+
 const allStyles = [
   { id: 1, name: 'Lead' },
   { id: 2, name: 'Follow' },
@@ -78,12 +81,11 @@ function stylesForClimbType (climbType: object): Array<{ id: number, name: strin
   if (aidable) { styles.push(...allStyles.filter(style => ['Aid'].includes(style.name))) }
   if (soloable) { styles.push(...allStyles.filter(style => ['Solo'].includes(style.name))) }
   if (styles.length === 0) { styles = [...allStyles] } // If a climb doesn't have a type, anything goes
-  styles.push({ id: 10, name: '\u00A0' })
+  styles.push(emptyOption)
   return styles
 }
 
 function attemptTypesForStyle (styleName: string): Array<{ id: number, name: string }> {
-  const emptyOption = { id: 10, name: '\u00A0' }
   switch (styleName) {
     case 'Lead':
       return [...allAttemptTypes.filter(type => ['Onsight', 'Flash', 'Redpoint', 'Pinkpoint', 'Attempt', 'Frenchfree', 'Repeat'].includes(type.name)), emptyOption]
@@ -110,6 +112,30 @@ function defaultAttemptTypeForStyle (
   return attemptTypes[0]
 }
 
+function resolveEditStyle (
+  tickStyle: string | null | undefined,
+  availableStyles: Array<{ id: number, name: string }>
+): { id: number, name: string } {
+  if (tickStyle == null || tickStyle === '') {
+    return availableStyles.find(s => s.name === '\u00A0') ?? emptyOption
+  }
+  return availableStyles.find(s => s.name === tickStyle) ??
+    allStyles.find(s => s.name === tickStyle) ??
+    emptyOption
+}
+
+function resolveEditAttemptType (
+  tickAttemptType: string | null | undefined,
+  availableAttemptTypes: Array<{ id: number, name: string }>
+): { id: number, name: string } {
+  if (tickAttemptType == null || tickAttemptType === '') {
+    return availableAttemptTypes.find(a => a.name === '\u00A0') ?? emptyOption
+  }
+  return availableAttemptTypes.find(a => a.name === tickAttemptType) ??
+    allAttemptTypes.find(a => a.name === tickAttemptType) ??
+    emptyOption
+}
+
 interface Props {
   open: boolean
   setOpen: Function
@@ -120,72 +146,146 @@ interface Props {
   name?: string
   grade?: string
   climbType: object
+  editingTick?: TickType | null
+  onClose?: () => void
 }
 
-export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, climbId, name, grade, climbType }: Props): JSX.Element {
+export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, climbId, name, grade, climbType, editingTick, onClose }: Props): JSX.Element {
+  const isEditing = editingTick != null
   const styles = stylesForClimbType(climbType)
-  const [style, setStyle] = useState(styles[0])
-  const [attemptTypes, setAttemptTypes] = useState(attemptTypesForStyle(style.name))
-  const [attemptType, setAttemptType] = useState(defaultAttemptTypeForStyle(style.name, attemptTypes))
-  const [dateClimbed, setDateClimbed] = useState<string>(new Date().toLocaleDateString('fr-CA')) // Default is today, use fr-CA to get YYYY-MM-DD format.
-  const [notes, setNotes] = useState<string>('')
+
+  const initialStyle = isEditing ? resolveEditStyle(editingTick.style, styles) : styles[0]
+  const initialAttemptTypes = attemptTypesForStyle(initialStyle.name)
+  const initialAttemptType = isEditing
+    ? resolveEditAttemptType(editingTick.attemptType, initialAttemptTypes)
+    : defaultAttemptTypeForStyle(initialStyle.name, initialAttemptTypes)
+
+  const [style, setStyle] = useState(initialStyle)
+  const [attemptType, setAttemptType] = useState(initialAttemptType)
+  const [dateClimbed, setDateClimbed] = useState<string>(
+    isEditing ? formatTickDateInput(editingTick.dateClimbed) : formatTickDateInput(Date.now())
+  )
+  const [notes, setNotes] = useState<string>(isEditing ? (editingTick.notes ?? '') : '')
   const [errors, setErrors] = useState<string[]>()
   const session = useSession()
-  const [addTick] = useMutation(
+  const [addTick, { loading: addingTick }] = useMutation(
     MUTATION_ADD_TICK, {
       client: graphqlClient,
       errorPolicy: 'none'
     })
+  const [editTick, { loading: editingTickLoading }] = useMutation(
+    MUTATION_EDIT_TICK, {
+      client: graphqlClient,
+      errorPolicy: 'none'
+    })
+  const isSubmitting = addingTick || editingTickLoading
 
   /**
-   * reset our inputs whenever a form is successfully submitted
+   * reset our inputs whenever a form is successfully submitted or reopened in add mode
    *
    */
   function resetInputs (): void {
-    setDateClimbed(new Date().toLocaleDateString('fr-CA'))
-    const newAttemptTypes = attemptTypesForStyle(styles[0].name)
-    setAttemptTypes(newAttemptTypes)
-    setAttemptType(defaultAttemptTypeForStyle(styles[0].name, newAttemptTypes))
+    const defaultStyles = stylesForClimbType(climbType)
+    setDateClimbed(formatTickDateInput(Date.now()))
+    const newAttemptTypes = attemptTypesForStyle(defaultStyles[0].name)
+    setAttemptType(defaultAttemptTypeForStyle(defaultStyles[0].name, newAttemptTypes))
     setNotes('')
-    setStyle(styles[0])
+    setStyle(defaultStyles[0])
+  }
+
+  useEffect(() => {
+    if (!open) return
+    setErrors(undefined)
+    if (editingTick != null) {
+      const editStyles = stylesForClimbType(climbType)
+      const nextStyle = resolveEditStyle(editingTick.style, editStyles)
+      const nextAttemptTypes = attemptTypesForStyle(nextStyle.name)
+      setStyle(nextStyle)
+      setAttemptType(resolveEditAttemptType(editingTick.attemptType, nextAttemptTypes))
+      setDateClimbed(formatTickDateInput(editingTick.dateClimbed))
+      setNotes(editingTick.notes ?? '')
+    } else {
+      resetInputs()
+    }
+  }, [open, editingTick])
+
+  function handleClose (): void {
+    setErrors(undefined)
+    setOpen(false)
+    onClose?.()
   }
 
   function handleStyleChange (newStyle: { id: number, name: string }): void {
     setStyle(newStyle)
     const newAttemptTypes = attemptTypesForStyle(newStyle.name)
-    setAttemptTypes(newAttemptTypes)
     setAttemptType(defaultAttemptTypeForStyle(newStyle.name, newAttemptTypes))
   }
 
   async function submitTick (): Promise<void> {
+    setErrors(undefined)
     // build a tick object to send to the GraphQL backend
-    const tick = {
-      name,
-      notes,
-      climbId,
-      userId: session.data?.user.metadata.uuid,
-      style: style.name === '\u00A0' ? undefined : style.name,
-      attemptType: attemptType.name === '\u00A0' ? undefined : attemptType.name,
-      dateClimbed: parseTickDateInput(dateClimbed), // Date.parse without timezone converts dateClimbed into local timezone.
-      grade,
-      source: 'OB' // source manually set as Open Beta
-    }
+    const tick = editingTick != null
+      ? {
+          name: editingTick.name !== '' && editingTick.name != null ? editingTick.name : name,
+          notes,
+          climbId: editingTick.climbId !== '' && editingTick.climbId != null ? editingTick.climbId : climbId,
+          userId: editingTick.userId !== '' && editingTick.userId != null ? editingTick.userId : session.data?.user.metadata.uuid,
+          style: style.name === '\u00A0' ? null : style.name,
+          attemptType: attemptType.name === '\u00A0' ? null : attemptType.name,
+          dateClimbed: parseTickDateInput(dateClimbed),
+          grade: editingTick.grade,
+          source: (editingTick.source === 'MP' || editingTick.source === 'OB') ? editingTick.source : 'OB'
+        }
+      : {
+          name,
+          notes,
+          climbId,
+          userId: session.data?.user.metadata.uuid,
+          style: style.name === '\u00A0' ? undefined : style.name,
+          attemptType: attemptType.name === '\u00A0' ? undefined : attemptType.name,
+          dateClimbed: parseTickDateInput(dateClimbed), // Date.parse without timezone converts dateClimbed into local timezone.
+          grade,
+          source: 'OB' // source manually set as Open Beta
+        }
     // validate the tick object using the YUP schema declared above
     // if it doesn't validate or there is some sort of error, render the errors in the form
     TickSchema.validate(tick)
       .then(async (validTick) => {
+        if (editingTick != null) {
+          // The backend takes the UTC calendar day. Validate locally, then send
+          // the original timestamp or the selected day at UTC midnight.
+          const originalDate = editingTick.dateClimbed
+          const editDate = originalDate != null && dateClimbed === formatTickDateInput(originalDate)
+            ? new Date(originalDate)
+            : dateClimbed === '' ? null : new Date(dateClimbed)
+          const updatedResult = await editTick({
+            variables: {
+              input: {
+                _id: editingTick._id,
+                updatedTick: { ...validTick, dateClimbed: editDate }
+              }
+            }
+          })
+          if (updatedResult.data?.editTick != null) {
+            const updatedTick = updatedResult.data.editTick
+            setTicks(ticks.map(existing => existing._id === editingTick._id ? updatedTick : existing))
+            handleClose()
+          }
+          return
+        }
+
         const newTick = await addTick({
           variables: {
             input: validTick
           }
         })
-        if (newTick.data !== null) {
+        if (newTick.data != null) {
           const { data } = newTick
           // if the tick is persisted in the database
           // change the ticks button to the isticked button
           isTicked(true)
           // todo: add new tick to store whenever that is setup???
-          setOpen(false)
+          handleClose()
           resetInputs()
           // add tick to the previous state
           const newTicks = [...ticks, data.addTick]
@@ -195,7 +295,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
       .catch((error) => {
         const gqlErrs = error.graphQLErrors ?? []
         if (gqlErrs.length > 0) {
-          const code = gqlErrs[0].extensions.exception?.code
+          const code = gqlErrs[0].extensions?.exception?.code
           switch (code) {
             case 11000:
             case 11001:
@@ -210,9 +310,15 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
       })
   }
 
+  const styleOptions = styles.some(s => s.name === style.name) ? styles : [style, ...styles]
+  const baseAttemptTypes = attemptTypesForStyle(style.name)
+  const attemptTypeOptions = baseAttemptTypes.some(a => a.name === attemptType.name)
+    ? baseAttemptTypes
+    : [attemptType, ...baseAttemptTypes]
+
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as='div' className='relative z-50' onClose={() => setOpen(false)}>
+      <Dialog as='div' className='relative z-50' onClose={handleClose}>
         <Transition.Child
           as={Fragment}
           enter='ease-out duration-300'
@@ -238,6 +344,11 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
             >
               <Dialog.Panel className='relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6'>
                 <div>
+                  {isEditing && (
+                    <Dialog.Title as='h3' className='text-lg font-medium pb-4 leading-6 text-gray-900 text-center'>
+                      Edit Tick
+                    </Dialog.Title>
+                  )}
                   {(errors != null) && errors.length > 0 && errors.map((err, i) => <p className='mt-2 text-ob-primary' key={i}>{err}</p>)}
                   <label htmlFor='date' className='block text-sm font-medium text-gray-700'>
                     Date Climbed <span className='text-xs text-gray-400'>(optional)</span>
@@ -252,7 +363,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                       className='py-2 px-3 border border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md'
                     />
                   </div>
-                  <ComboBox options={styles} value={style} onChange={handleStyleChange} label='Style' />
+                  <ComboBox options={styleOptions} value={style} onChange={handleStyleChange} label='Style' />
                   <div className='flex items-center'>
                     <label htmlFor='attemptType' className='block text-sm font-medium text-gray-700'>
                       Attempt Type
@@ -261,7 +372,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                       <Info className='h-5 w-5' />
                     </Tooltip>
                   </div>
-                  <ComboBox options={attemptTypesForStyle(style.name)} value={attemptType} onChange={setAttemptType} label='' />
+                  <ComboBox options={attemptTypeOptions} value={attemptType} onChange={setAttemptType} label='' />
                   <div>
                     <label htmlFor='comment' className='block text-sm font-medium text-gray-700 mt-2'>
                       Notes
@@ -278,15 +389,23 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                     </div>
                   </div>
                 </div>
-                <div className='mt-5 sm:mt-6'>
+                <div className='mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3'>
                   <button
                     type='button'
-                    className='text-center p-2 border-2 rounded-xl border-ob-primary transition
+                    disabled={isSubmitting}
+                    className='inline-flex w-full justify-center p-2 border-2 rounded-xl border-ob-primary transition
                       text-ob-primary hover:bg-ob-primary hover:ring hover:ring-ob-primary ring-offset-2
-                      hover:text-white w-full font-bold'
+                      hover:text-white font-bold sm:col-start-2 sm:text-sm disabled:opacity-50'
                     onClick={() => { void submitTick() }}
                   >
-                    Submit Tick
+                    {isEditing ? 'Save Changes' : 'Submit Tick'}
+                  </button>
+                  <button
+                    type='button'
+                    className='mt-3 inline-flex w-full justify-center rounded-xl border border-ob-primary bg-white px-4 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-ob-primary focus:ring-offset-2 sm:col-start-1 sm:mt-0 sm:text-sm'
+                    onClick={handleClose}
+                  >
+                    Cancel
                   </button>
                 </div>
               </Dialog.Panel>

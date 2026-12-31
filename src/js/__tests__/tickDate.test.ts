@@ -1,5 +1,6 @@
 import {
   formatTickDate,
+  formatTickDateInput,
   isDatedTick,
   isValidTickDate,
   NO_DATE_LABEL,
@@ -30,6 +31,13 @@ describe('tickDate helpers', () => {
     expect(formatTickDate(undefined)).toBe(NO_DATE_LABEL)
     expect(formatTickDate(Number.NaN)).toBe(NO_DATE_LABEL)
     expect(formatTickDate(new Date(2024, 4, 6).getTime())).toBe(new Date(2024, 4, 6).toLocaleDateString())
+  })
+
+  it('formats dates for date inputs and leaves undated ticks blank', () => {
+    expect(formatTickDateInput(null)).toBe('')
+    expect(formatTickDateInput(undefined)).toBe('')
+    expect(formatTickDateInput(Number.NaN)).toBe('')
+    expect(formatTickDateInput(new Date(2024, 4, 6).getTime())).toBe('2024-05-06')
   })
 
   it('identifies dated ticks', () => {

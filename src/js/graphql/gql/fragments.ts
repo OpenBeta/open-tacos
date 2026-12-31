@@ -125,6 +125,23 @@ mutation AddTick($input: Tick) {
     attemptType
     dateClimbed
     grade
+    source
+  }
+}`
+
+export const MUTATION_EDIT_TICK = gql`
+mutation EditTick($input: TickFilter) {
+  editTick(input: $input) {
+    _id
+    userId
+    name
+    notes
+    climbId
+    style
+    attemptType
+    dateClimbed
+    grade
+    source
   }
 }`
 
@@ -140,6 +157,7 @@ query userTicksByClimbId($userId: String, $climbId: String) {
     dateClimbed
     grade
     userId
+    source
   }
 }
 `
