@@ -311,6 +311,38 @@ describe('area and climb content pages', () => {
     expect(container.textContent).toContain('37.80000, -119.50000')
   })
 
+  it('renders the grade distribution on the area page when discipline thresholds are met', async () => {
+    mockedGetAreaPageRSC.mockResolvedValueOnce({
+      area: makeArea({
+        aggregate: {
+          byGrade: [
+            { label: '5.10a', count: 6 },
+            { label: '5.11a', count: 4 },
+            { label: 'V3', count: 10 }
+          ],
+          byDiscipline: {
+            sport: { total: 6 },
+            trad: { total: 4 },
+            tr: { total: 0 },
+            boulder: { total: 10 },
+            aid: { total: 0 }
+          }
+        }
+      }),
+      mediaTotalCount: 1
+    })
+    render(await AreaPage({ params: Promise.resolve({ slug: [areaUuid, 'yosemite-valley'] }) }))
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Grade distribution' })).toBeInTheDocument()
+    const yds = screen.getByRole('figure', { name: 'YDS grade distribution, 10 routes' })
+    const ydsTable = within(yds).getByRole('table', { name: 'YDS grade distribution' })
+    expect(within(ydsTable).getByRole('row', { name: /5\.10.*6/ })).toBeInTheDocument()
+    expect(within(ydsTable).getByRole('row', { name: /5\.11.*4/ })).toBeInTheDocument()
+
+    const vScale = screen.getByRole('figure', { name: 'V-scale grade distribution, 10 boulders' })
+    expect(within(vScale).getByRole('table', { name: 'V-scale grade distribution' })).toBeInTheDocument()
+  })
+
   it('renders area page with a bounded media preview and total photo count', async () => {
     const previewMedia = Array.from({ length: 5 }, (_, i) => makeMedia(`preview-${i}`))
     mockedGetAreaPageRSC.mockResolvedValueOnce({

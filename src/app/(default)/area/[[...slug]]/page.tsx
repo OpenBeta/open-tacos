@@ -15,6 +15,7 @@ import { DefaultPageContainer } from '@/app/(default)/components/ui/DefaultPageC
 import { AreaAndClimbPageActions } from '../../components/AreaAndClimb/AreaAndClimbPageActions'
 import { SubAreasSection } from './sections/SubAreasSection'
 import { ClimbListSection } from './sections/ClimbListSection'
+import GradeDistribution from '@/components/area/gradeDistribution'
 import { CLIENT_CONFIG } from '@/js/configs/clientConfig'
 import { PageBanner as LCOBanner } from '@/components/lco/PageBanner'
 import { AuthorMetadata, OrganizationType, TagTargetType } from '@/js/types'
@@ -93,6 +94,11 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
       }}
     >
       <hr className='border-1 my-8' />
+
+      <GradeDistribution
+        byGrade={area.aggregate?.byGrade}
+        byDiscipline={area.aggregate?.byDiscipline}
+      />
 
       {/* An area can only have either subareas or climbs, but not both. */}
       <div className='mt-8'>
