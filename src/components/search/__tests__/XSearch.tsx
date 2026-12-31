@@ -59,9 +59,10 @@ test('XSearch triggers popup window', async () => {
   // way to get the input element
   await user.type(screen.getByPlaceholderText(placeholderTxt), 'res{backspace}d')
 
-  // The search functions will get called n times the number of keystrokes + 2
-  // '2' extra renderings are due to empty query being sent to the search functions
-  expect(multiSearchFn).toBeCalledTimes(7)
+  // The search functions get called once per keystroke. Empty-query focus/click
+  // renderings now return the recent searches source instead of calling Typesense
+  // (OpenBeta/open-tacos#1588), so they no longer count here.
+  expect(multiSearchFn).toBeCalledTimes(5)
 
   // Important - we need to wait for the popup result panel to appear
   await waitFor(() => {

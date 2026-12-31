@@ -5,6 +5,10 @@ import { createRoot } from 'react-dom/client'
 import { autocomplete, AutocompleteOptions, AutocompleteApi } from '@algolia/autocomplete-js'
 import '@algolia/autocomplete-theme-classic'
 
+// Dispatched when panel content changes outside of the autocomplete state
+// (e.g. clearing the recent searches) so the panel re-runs getSources.
+export const AUTOCOMPLETE_REFRESH_EVENT = 'openbeta:autocomplete-refresh'
+
 interface AutocompleteProps extends Partial<AutocompleteOptions<any>> {
   queryParams?: {
     text: string
@@ -74,6 +78,17 @@ export const Autocomplete2 = ({ label, open = false, onCancel, detached = true, 
       search.setIsOpen(open)
     }
   }, [open])
+
+  useEffect(() => {
+    if (search == null) return undefined
+    const refreshPanel = (): void => {
+      void search.refresh()
+    }
+    window.addEventListener(AUTOCOMPLETE_REFRESH_EVENT, refreshPanel)
+    return () => {
+      window.removeEventListener(AUTOCOMPLETE_REFRESH_EVENT, refreshPanel)
+    }
+  }, [search])
 
   const onClickHandler = (): void => {
     if (search != null) {
