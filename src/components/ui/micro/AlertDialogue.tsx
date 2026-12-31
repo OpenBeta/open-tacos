@@ -23,7 +23,7 @@ interface Props {
   hideCancel?: boolean
   /** if set, confirm button is not shown */
   hideConfirm?: boolean
-  /** if set, confirm button is not shown */
+  /** if set, the title is visually hidden but still available to screen readers */
   hideTitle?: boolean
   /** pass in additional position classes if needed */
   customPositionClasses?: string
@@ -86,11 +86,13 @@ export default function AlertDialog (props: Props): JSX.Element {
                 'focus:outline-none focus-visible:ring focus-visible:ring-ob-primary focus-visible:ring-opacity-75'
               )}
             >
-              {props.hideTitle !== true && (
-                <AlertDialogPrimitive.Title className='text-sm font-medium text-gray-900 dark:text-gray-100'>
-                  {title}
-                </AlertDialogPrimitive.Title>
-              )}
+              <AlertDialogPrimitive.Title
+                className={props.hideTitle === true
+                  ? 'sr-only'
+                  : 'text-sm font-medium text-gray-900 dark:text-gray-100'}
+              >
+                {title}
+              </AlertDialogPrimitive.Title>
 
               <AlertDialogPrimitive.Description className='mt-2 text-sm font-normal text-gray-700 dark:text-gray-400'>
                 {body}
