@@ -8,6 +8,11 @@ import { UseMediaCmdReturn } from '@/js/hooks/useMediaCmd'
 
 jest.mock('next/navigation', () => require('../../../../../../__mocks__/next/router'))
 
+const mockedUseSession = jest.fn()
+jest.mock('next-auth/react', () => ({
+  useSession: mockedUseSession
+}))
+
 jest.mock('../../../../../js/hooks/useResponsive')
 jest.mock('../../../../../js/hooks/auth/usePermissions')
 jest.mock('../../../../../js/graphql/api')
@@ -81,6 +86,25 @@ describe('Image gallery', () => {
 
     expect(screen.queryAllByRole('dialog', { name: username })).not.toBeNull()
   })
+
+  test('[Loading session] Renders server-rendered photos without waiting for the session (#1580)', async () => {
+    useResponsiveMock.mockReturnValue({ isDesktop: true, isMobile: false, isTablet: false })
+    usePermissionsHook.mockReturnValue({ isAuthorized: false, isAuthenticated: false })
+    mockedUseSession.mockReturnValue({ status: 'loading', data: null })
+
+    const { container } = render(
+      <UserGallery
+        uid='cool_nick_2022'
+        postId={null}
+        userPublicPage={userProfile}
+      />)
+
+    expect(screen.queryByText('Loading...')).toBeNull()
+
+    await waitFor(() => {
+      expect(container.querySelectorAll('img').length).toBe(userMedia.mediaConnection.edges.length)
+    })
+  })
 })
 
 Object.defineProperty(window, 'matchMedia', {
@@ -98,6 +122,7 @@ Object.defineProperty(window, 'matchMedia', {
 })
 
 beforeEach(() => {
+  mockedUseSession.mockReturnValue({ status: 'authenticated', data: {} })
   // IntersectionObserver isn't available in test environment
   const mockIntersectionObserver = jest.fn()
   mockIntersectionObserver.mockReturnValue({

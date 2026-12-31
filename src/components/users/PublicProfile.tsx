@@ -1,17 +1,15 @@
 'use client'
-import { MouseEventHandler, useState, useEffect, type JSX } from 'react'
+import { MouseEventHandler, useState, type JSX } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { UserCircle } from '@phosphor-icons/react/dist/ssr'
 import clsx from 'clsx'
-import { useSession } from 'next-auth/react'
 
 import { UserPublicProfile } from '../../js/types/User'
 import EditProfileButton from './EditProfileButton'
 import ImportFromMtnProj from './ImportFromMtnProj'
 import APIKeyCopy from './APIKeyCopy'
 import usePermissions from '../../js/hooks/auth/usePermissions'
-import useUserProfileCmd from '../../js/hooks/useUserProfileCmd'
 
 interface PublicProfileProps {
   userProfile: UserPublicProfile
@@ -19,49 +17,14 @@ interface PublicProfileProps {
 }
 
 export default function PublicProfile ({ userProfile }: PublicProfileProps): JSX.Element {
-  const session = useSession()
   const userUuid = userProfile?.userUuid
   const { isAuthorized } = usePermissions({ currentUserUuid: userUuid })
 
-  const { getUserPublicProfileByUuid } = useUserProfileCmd({ accessToken: session?.data?.accessToken as string })
-
-  const [profile, setProfile] = useState<{ username?: string, displayName?: string, bio?: string, website?: string, avatar?: string } | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-
-  const { username = '', displayName = '', bio = '', website = '', avatar = '' } = profile ?? {}
-
-  useEffect(() => {
-    if (session.status === 'loading') return
-
-    if (userProfile?.userUuid != null) {
-      const doAsync = async (): Promise<void> => {
-        setIsLoading(true)
-        try {
-          const fetchedProfile = await getUserPublicProfileByUuid(userProfile.userUuid)
-          if (fetchedProfile != null) {
-            const { username, displayName, bio, website, avatar } = fetchedProfile
-            setProfile({ username, displayName, bio, website, avatar })
-          }
-        } finally {
-          setIsLoading(false)
-        }
-      }
-      void doAsync()
-    }
-  }, [session])
+  const { username = '', displayName = '', bio = '', website = '', avatar = '' } = userProfile ?? {}
 
   let websiteWithScheme: string | null = null
   if (website != null) {
     websiteWithScheme = website.startsWith('http') ? website : `//${website}`
-  }
-
-  if (isLoading) {
-    return (
-      <div className='flex flex-col items-center justify-center p-12 w-full col-span-3'>
-        <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-ob-secondary' />
-        <span className='ml-2 mt-2 text-sm text-primary font-medium'>Loading profile...</span>
-      </div>
-    )
   }
 
   return (

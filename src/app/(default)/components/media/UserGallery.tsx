@@ -17,7 +17,6 @@ import usePermissions from '@/js/hooks/auth/usePermissions'
 import useMediaCmd from '@/js/hooks/useMediaCmd'
 import { useUserGalleryStore } from '@/js/stores/useUserGalleryStore'
 import { relayMediaConnectionToMediaArray } from '@/js/utils'
-import { useSession } from 'next-auth/react'
 
 export interface UserGalleryProps {
   uid: string
@@ -47,7 +46,6 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { status: sessionStatus } = useSession()
   const userProfile = userPublicPage.profile
 
   const { fetchMoreMediaForward } = useMediaCmd()
@@ -84,21 +82,28 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
   const appendMore = useUserGalleryStore((state) => state.append)
 
   /**
-  * Initialize image data store
+  * Initialize image data store from server-rendered data so the gallery
+  * renders immediately without waiting for the client session to load.
   */
   useEffect(() => {
-    if (sessionStatus === 'loading') return // Wait for session data to load
+    resetData(userPublicPage.media.mediaConnection)
+  }, [userPublicPage.media.mediaConnection])
 
-    if (isAuthorized) {
-      void fetchMoreMediaForward({
-        userUuid: userPublicPage.profile.userUuid
-      }).then(nextMediaConnection => {
-        if (nextMediaConnection != null) resetData(nextMediaConnection)
-      })
-    } else {
-      resetData(userPublicPage.media.mediaConnection)
+  /**
+  * Once the session is known, refresh the connection for the profile owner.
+  */
+  useEffect(() => {
+    if (!isAuthorized) return
+    let cancelled = false
+    void fetchMoreMediaForward({
+      userUuid: userProfile.userUuid
+    }).then(nextMediaConnection => {
+      if (!cancelled && nextMediaConnection != null) resetData(nextMediaConnection)
+    })
+    return () => {
+      cancelled = true
     }
-  }, [userPublicPage.media.mediaConnection, sessionStatus])
+  }, [isAuthorized, userProfile.userUuid])
 
   const imageList = mediaConnection.edges.map(edge => edge.node)
 
@@ -170,10 +175,6 @@ export default function UserGallery ({ uid, postId: initialPostId, userPublicPag
   const placeholders = mediaConnection.edges.length < 3 && isAuthorized
     ? [...Array(3 - mediaConnection.edges.length).keys()]
     : []
-
-  if (sessionStatus === 'loading') {
-    return <div>Loading...</div>
-  }
 
   return (
     <>
