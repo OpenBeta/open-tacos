@@ -453,6 +453,7 @@ describe('UI controls and cards', () => {
     )
     fireEvent.click(screen.getByText('Open Dialog'))
     expect(screen.getByText('Custom dialog title')).toBeInTheDocument()
+    expect(screen.getByRole('alertdialog', { name: 'Custom dialog title' })).toBeInTheDocument()
     fireEvent.click(screen.getByText('No'))
     expect(onCancel).toHaveBeenCalled()
     fireEvent.click(screen.getByText('Open Dialog'))
@@ -468,6 +469,11 @@ describe('UI controls and cards', () => {
     expect(screen.getByText('Body only')).toBeInTheDocument()
     expect(screen.queryByText('Cancel')).not.toBeInTheDocument()
     expect(screen.queryByText('Okay')).not.toBeInTheDocument()
+
+    // The title is visually hidden but still names the dialog for screen readers.
+    const hiddenTitle = screen.getByText('Are you sure?')
+    expect(hiddenTitle).toHaveClass('sr-only')
+    expect(screen.getByRole('alertdialog', { name: 'Are you sure?' })).toBeInTheDocument()
   })
 
   it('renders LeanAlert, BlockingAlert and AlertAction wrappers', () => {
