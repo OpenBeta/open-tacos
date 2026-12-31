@@ -472,7 +472,7 @@ describe('user tick surfaces', () => {
               userId: 'user-1',
               style: 'TR',
               attemptType: 'Send',
-              dateClimbed: new Date(2024, 4, 6),
+              dateClimbed: new Date('2024-05-06'),
               grade: '5.11c',
               source: 'MP'
             })
@@ -556,6 +556,34 @@ describe('user tick surfaces', () => {
     )
 
     expect(screen.getByLabelText('Notes')).toHaveValue('Keep me')
+  })
+
+  it('keeps the stored date and missing grade when editing only notes', async () => {
+    const dateClimbed = Date.parse('2024-05-06T12:00:00Z')
+    const tick = makeTick(0, { dateClimbed, grade: null, attemptType: 'Flash' })
+    render(
+      <TickForm
+        open
+        setOpen={jest.fn()}
+        setTicks={jest.fn()}
+        ticks={[tick]}
+        isTicked={jest.fn()}
+        climbId={tick.climbId}
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={tick}
+      />
+    )
+
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Typo fixed' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    await waitFor(() => expect(mockMutationFns.editTick).toHaveBeenCalled())
+    expect(mockMutationFns.editTick.mock.calls[0][0].variables.input.updatedTick).toMatchObject({
+      notes: 'Typo fixed',
+      dateClimbed: new Date(dateClimbed),
+      grade: null
+    })
   })
 
   it('preserves undated ticks and unset fields when editing', async () => {

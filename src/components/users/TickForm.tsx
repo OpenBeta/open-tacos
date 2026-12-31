@@ -233,7 +233,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
           style: style.name === '\u00A0' ? null : style.name,
           attemptType: attemptType.name === '\u00A0' ? null : attemptType.name,
           dateClimbed: parseTickDateInput(dateClimbed),
-          grade: editingTick.grade ?? grade,
+          grade: editingTick.grade,
           source: (editingTick.source === 'MP' || editingTick.source === 'OB') ? editingTick.source : 'OB'
         }
       : {
@@ -252,11 +252,17 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
     TickSchema.validate(tick)
       .then(async (validTick) => {
         if (editingTick != null) {
+          // The backend takes the UTC calendar day. Validate locally, then send
+          // the original timestamp or the selected day at UTC midnight.
+          const originalDate = editingTick.dateClimbed
+          const editDate = originalDate != null && dateClimbed === formatTickDateInput(originalDate)
+            ? new Date(originalDate)
+            : dateClimbed === '' ? null : new Date(dateClimbed)
           const updatedResult = await editTick({
             variables: {
               input: {
                 _id: editingTick._id,
-                updatedTick: validTick
+                updatedTick: { ...validTick, dateClimbed: editDate }
               }
             }
           })
