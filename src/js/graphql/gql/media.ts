@@ -5,6 +5,7 @@ import { AddEntityTagProps, FRAGMENT_MEDIA_WITH_TAGS } from './tags'
 export type NewEmbeddedEntityTag = Omit<AddEntityTagProps, 'mediaId'>
 export type NewMediaObjectInput = Pick<MediaWithTags, 'mediaUrl' | 'width' | 'height' | 'format' | 'size'> & {
   userUuid: string
+  description?: string
   entityTag?: NewEmbeddedEntityTag
 }
 

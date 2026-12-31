@@ -1,5 +1,5 @@
 'use client'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useDropzone, DropzoneInputProps, FileRejection } from 'react-dropzone'
 import { toast } from 'react-toastify'
@@ -17,11 +17,19 @@ interface UsePhotoUploaderProps {
   tagType?: TagTargetType
   uuid?: string
   isProfilePhoto?: boolean
+  /** Wait for the user to confirm an optional description before uploading. */
+  promptForDescription?: boolean
 }
 interface PhotoUploaderReturnType {
   getInputProps: <T extends DropzoneInputProps>(props?: T) => T
   getRootProps: <T extends DropzoneInputProps>(props?: T) => T
   openFileDialog: () => void
+  /** Files selected and waiting for the upload dialog to be confirmed. */
+  pendingFiles: File[]
+  uploadDescription: string
+  setUploadDescription: (description: string) => void
+  confirmUpload: () => Promise<void>
+  cancelUpload: () => void
 }
 
 async function readFile (file: File | Blob): Promise<ProgressEvent<FileReader>> {
@@ -42,7 +50,7 @@ async function readFile (file: File | Blob): Promise<ProgressEvent<FileReader>> 
  * is all encapsulated here, as well as some other api shorthand.
  * { onUploaded }: UsePhotoUploaderProps
  * */
-export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = false }: UsePhotoUploaderProps): PhotoUploaderReturnType {
+export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = false, promptForDescription = false }: UsePhotoUploaderProps): PhotoUploaderReturnType {
   const router = useRouter()
   const setAvatarUrl = useUserGalleryStore(store => store.setAvatarUrl)
   const setUploading = useUserGalleryStore(store => store.setUploading)
@@ -55,9 +63,12 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
     hasErrors: false
   })
 
+  const [pendingFiles, setPendingFiles] = useState<File[]>([])
+  const [uploadDescription, setUploadDescription] = useState('')
+
   /** When a file is loaded by the browser (as in, loaded from the local filesystem,
    * not loaded from a webserver) we can begin to upload the bytedata to the provider */
-  const onload = async (event: ProgressEvent<FileReader>, file: File | Blob): Promise<void> => {
+  const onload = async (event: ProgressEvent<FileReader>, file: File | Blob, description?: string): Promise<void> => {
     if (event.target === null || event.target.result === null) return // guard this
 
     const userUuid = sessionData?.user.metadata.uuid
@@ -93,6 +104,7 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
         width,
         height,
         size,
+        ...description != null && description !== '' && { description },
         ...entityTag != null && { entityTag } // entityTag != null means uploading from a climb or area page
       }], sessionData?.accessToken)
 
@@ -124,9 +136,7 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
     })
   }
 
-  const onDrop = async (files: File[], rejections: FileRejection[]): Promise<void> => {
-    if (rejections.length > 0) { console.warn('Rejected files: ', rejections) }
-
+  const uploadFiles = async (files: File[], description?: string): Promise<void> => {
     setUploading(true)
     ref.current.hasErrors = false
     const SIZE_LIMIT = 11 * 1024 * 1024 // 11 MB
@@ -147,7 +157,7 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
 
         const content = await readFile(processedFile)
 
-        await onload(content, processedFile)
+        await onload(content, processedFile, description)
       } catch (error) {
         ref.current.hasErrors = true
         console.error('Upload error:', error)
@@ -164,6 +174,34 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
       toast.success('Uploaded!')
       ref.current.hasErrors = false
     }
+  }
+
+  const onDrop = async (files: File[], rejections: FileRejection[]): Promise<void> => {
+    if (rejections.length > 0) { console.warn('Rejected files: ', rejections) }
+
+    if (!promptForDescription) {
+      await uploadFiles(files)
+      return
+    }
+
+    if (files.length === 0) return
+
+    setUploadDescription('')
+    setPendingFiles(files)
+  }
+
+  const confirmUpload = async (): Promise<void> => {
+    if (pendingFiles.length === 0) return
+    const files = pendingFiles
+    const description = uploadDescription.trim()
+    setPendingFiles([])
+    setUploadDescription('')
+    await uploadFiles(files, description === '' ? undefined : description)
+  }
+
+  const cancelUpload = (): void => {
+    setPendingFiles([])
+    setUploadDescription('')
   }
 
   const { getRootProps, getInputProps, open } = useDropzone({
@@ -186,7 +224,16 @@ export default function usePhotoUploader ({ tagType, uuid, isProfilePhoto = fals
     noClick: isUploading
   })
 
-  return { getInputProps, getRootProps, openFileDialog: open }
+  return {
+    getInputProps,
+    getRootProps,
+    openFileDialog: open,
+    pendingFiles,
+    uploadDescription,
+    setUploadDescription,
+    confirmUpload,
+    cancelUpload
+  }
 }
 
 export const mineTypeToEnum = (mineType: string): MediaFormat => {

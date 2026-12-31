@@ -6,6 +6,7 @@ import { useSession, signIn } from 'next-auth/react'
 import usePhotoUploader from '../../js/hooks/usePhotoUploader'
 import { usePathname } from 'next/navigation'
 import { TagTargetType } from '@/js/types'
+import PhotoUploadDialog from './PhotoUploadDialog'
 
 interface BaseUploaderProps {
   className: string
@@ -17,7 +18,15 @@ interface BaseUploaderProps {
 /** A drop-zone for uploading photos, with click-to-open a file explorer operation */
 export const BaseUploader: React.FC<BaseUploaderProps> = ({ tagType, uuid, className, children }) => {
   const session = useSession()
-  const { getRootProps, getInputProps } = usePhotoUploader({ tagType, uuid })
+  const {
+    getRootProps,
+    getInputProps,
+    pendingFiles,
+    uploadDescription,
+    setUploadDescription,
+    confirmUpload,
+    cancelUpload
+  } = usePhotoUploader({ tagType, uuid, promptForDescription: true })
   const onClickHandler: MouseEventHandler<HTMLInputElement> = useCallback((event) => {
     if (session.status !== 'authenticated') {
       event.stopPropagation()
@@ -26,12 +35,21 @@ export const BaseUploader: React.FC<BaseUploaderProps> = ({ tagType, uuid, class
   }, [session])
 
   return (
-    // Fiddling with syntax here seems to make dropzone clicking work.
-    // (tested both FF and Chrome on Ubuntu)
-    <div {...getRootProps({ className: `dropzone ${className}`, onClick: onClickHandler })}>
-      <input {...getInputProps()} />
-      {children}
-    </div>
+    <>
+      {/* Fiddling with syntax here seems to make dropzone clicking work.
+          (tested both FF and Chrome on Ubuntu) */}
+      <div {...getRootProps({ className: `dropzone ${className}`, onClick: onClickHandler })}>
+        <input {...getInputProps()} />
+        {children}
+      </div>
+      <PhotoUploadDialog
+        files={pendingFiles}
+        description={uploadDescription}
+        onDescriptionChange={setUploadDescription}
+        onConfirm={confirmUpload}
+        onCancel={cancelUpload}
+      />
+    </>
   )
 }
 
