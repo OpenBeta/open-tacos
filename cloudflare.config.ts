@@ -1,16 +1,13 @@
 import { bindings, defineConfig, defineWorker } from 'cf/config'
-import { createWorkersResponseStoreSelfContainedConfig } from '@vinext/cloudflare/cache/config'
 
-const cache = await createWorkersResponseStoreSelfContainedConfig({
-  worker: 'open-tacos-poc',
-  bucket: 'open-tacos-poc-response-store-cache-bodies'
-})
-
+// Read-only latency/UI POC worker.
+// Cache: Workers KV data cache (VINEXT_KV_CACHE); no R2 / Response Store bindings.
+// Auth is not wired up (NextAuth v4 is not compatible with vinext/Workers), so only
+// public read-only pages and staging API queries are expected to work.
 export default defineConfig({
   worker: defineWorker({
-    ...cache,
     name: 'open-tacos-poc',
-    entrypoint: 'vinext/server/fetch-handler',
+    entrypoint: 'src/poc-worker.ts',
     compatibilityDate: '2026-12-28',
     assets: {
       htmlHandling: 'none',
@@ -18,17 +15,11 @@ export default defineConfig({
       runWorkerFirst: ['/*', '!/_next/static/*', '!/*/_next/static/*']
     },
     env: {
-      ...cache.env,
       ASSETS: bindings.assets(),
+      // KV data cache namespace (open-tacos-poc-cache)
+      VINEXT_KV_CACHE: bindings.kv({ id: '132dcd5cf882476091e22d82a76b8706' }),
       OPENBETA_API_SERVER: bindings.text('https://stg-api.openbeta.io'),
-      AUTH0_DOMAIN: bindings.secret(),
-      AUTH0_CLIENT_ID: bindings.secret(),
-      AUTH0_CLIENT_SECRET: bindings.secret(),
-      AUTH0_MGMT_CLIENT_ID: bindings.secret(),
-      AUTH0_MGMT_CLIENT_SECRET: bindings.secret(),
-      AUTH0_MGMT_CLIENT_AUDIENCE: bindings.secret(),
-      NEXTAUTH_SECRET: bindings.secret(),
-      GC_BUCKET_NAME: bindings.secret()
+      OPEN_COLLECTIVE_API_URI: bindings.text('https://api.opencollective.com/graphql/v2')
     }
   })
 })

@@ -16,6 +16,15 @@ const sandbagEsmPath = path.join(path.dirname(require.resolve('@openbeta/sandbag
 const turfHelpersPath = require.resolve('@turf/helpers')
 const turfBboxPath = require.resolve('@turf/bbox')
 const turfLineToPolygonPath = require.resolve('@turf/line-to-polygon')
+// Vite/vinext needs the ESM entry (package `import` condition); the CommonJS
+// build nests the default export under `.default`, breaking client calls.
+const turfEsmPath = (cjsPath) => path.join(path.dirname(cjsPath), '../es/index.js')
+const turfResolveAlias = {
+  '@openbeta/sandbag': sandbagEsmPath,
+  '@turf/helpers': isVinext ? turfEsmPath(turfHelpersPath) : turfHelpersPath,
+  '@turf/bbox': isVinext ? turfEsmPath(turfBboxPath) : turfBboxPath,
+  '@turf/line-to-polygon': isVinext ? turfEsmPath(turfLineToPolygonPath) : turfLineToPolygonPath
+}
 
 export default {
   // Railway builds and runs this via docker/Dockerfile (see railway.toml), which serves the
@@ -60,12 +69,7 @@ export default {
         as: '*.js'
       }
     },
-    resolveAlias: {
-      '@openbeta/sandbag': sandbagEsmPath,
-      '@turf/helpers': turfHelpersPath,
-      '@turf/bbox': turfBboxPath,
-      '@turf/line-to-polygon': turfLineToPolygonPath
-    }
+    resolveAlias: turfResolveAlias
   },
   serverExternalPackages: ['canvas', 'jsdom', 'paper'],
   async rewrites () {

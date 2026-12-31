@@ -235,6 +235,22 @@ Must verify/handle:
 - Measure response time, worker bundle size/CPU, logs/observability.
 - Exit criteria: public site works on staging data; performance/operational data captured.
 
+#### Phase 1 results (deployed read-only POC)
+
+Deployed on the personal Cloudflare account (`Steve.bartlett@mac.com's Account`):
+**https://open-tacos-poc.sb-consult.workers.dev** (Worker `open-tacos-poc`, `X-Robots-Tag: noindex, nofollow`; no custom domain yet).
+
+What was needed on `spike/cloudflare-vinext`:
+
+- **`vite.config.ts`** — KV data cache via `kvDataAdapter()` (`VINEXT_KV_CACHE`, namespace `open-tacos-poc-cache`; no R2 / Response Store bindings). Custom `svgrPlugin` rewrites `.svg` imports to `?svgr` before `vinext:image-imports` sees them, then compiles with `@svgr/core`. Vite aliases `next/image` → `src/lib/vinext-image.tsx` (recreates `src/image-loader.js` CDN URLs + `srcSet`) and `path` → `src/lib/path-shim.ts` (client components use `basename`).
+- **`next.config.js`** — when `VINEXT=true`, `@turf/*` resolveAlias points at each package's ESM entry (`dist/es/index.js`); the CJS alias made `lineToPolygon` undefined on the client (map crash on area/climb pages).
+- **`cloudflare.config.ts`** — entrypoint `src/poc-worker.ts`; env `OPENBETA_API_SERVER=https://stg-api.openbeta.io` and `OPEN_COLLECTIVE_API_URI=https://api.opencollective.com/graphql/v2`.
+- **`src/poc-worker.ts`** — delegates to `vinext/server/fetch-handler`; stubs `/api/auth/session`, `/api/auth/csrf`, `/api/auth/providers` (empty unauthenticated JSON) and `/api/auth/_log` (204) so NextAuth v4 doesn't throw 500s; sets `X-Robots-Tag: noindex, nofollow` on all responses.
+
+Verified: `/`, `/about`, `/maps`, `/pulse`, `/area/:uuid`, `/climb/:uuid/:slug`, `/u/:username` return 200 with SVG icons, CDN photos, gallery grids, and area/climb maps rendering without app console errors in headless Chrome. Warm TTFB from the dev laptop is roughly **0.1–0.4 s** (`/` ~0.10 s, `/about` ~0.09 s, `/climb` ~0.12 s, `/area` ~0.39 s, `/pulse` ~0.12 s, `/maps` ~0.74 s dynamic) vs ~0.2–0.4 s on production `openbeta.io` from the same machine. First request after deploy is cold (~3.3 s for `/`) while the Worker fetches staging GraphQL and fills KV.
+
+Known POC limits: auth/login/logout/edit/upload/mutations are **not** functional (auth endpoints stubbed unauthenticated; NextAuth v4 incompatible with vinext/Workers); staging API/CDN data; maps verified by bundle/console but headless Chrome has no WebGL; no custom domain or CI previews yet.
+
 ### Phase 2 — auth evaluation & go/no-go
 
 - Timebox a test of **OpenNext + NextAuth v4** and a **Better Auth + Auth0** spike.
@@ -291,4 +307,5 @@ Target workflow:
   - Image loader: https://github.com/cloudflare/vinext/issues/2699, https://github.com/cloudflare/vinext/pull/3686, https://github.com/cloudflare/vinext/pull/4905
   - SVG/webpack loaders: https://github.com/cloudflare/vinext/issues/3313, https://github.com/cloudflare/vinext/pull/2348
   - Response Store: https://github.com/cloudflare/vinext/issues/5560, https://github.com/cloudflare/vinext/pull/5564, https://github.com/cloudflare/vinext/issues/5573, https://github.com/cloudflare/vinext/pull/5574
-- Local spike branch: `spike/cloudflare-vinext` (pushed POC branch, no PR; no deployment).
+- Local spike branch: `spike/cloudflare-vinext` (pushed POC branch, no PR).
+- POC deployment: https://open-tacos-poc.sb-consult.workers.dev
