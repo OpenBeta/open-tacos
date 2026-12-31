@@ -26,6 +26,9 @@ const FRAGMENT_AREA_FIELDS = gql`
           trad {
             total
           }
+          tr {
+            total
+          }
           boulder {
             total
           }
