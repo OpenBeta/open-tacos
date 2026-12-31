@@ -17,6 +17,7 @@ jest.mock('@headlessui/react', () => {
   const React = jest.requireActual<typeof import('react')>('react')
   const Dialog = ({ children }: any): any => React.createElement('div', { 'data-testid': 'dialog' }, children)
   Dialog.Panel = ({ children }: any): any => React.createElement('div', { 'data-testid': 'dialog-panel' }, children)
+  Dialog.Title = ({ children }: any): any => React.createElement('h3', { 'data-testid': 'dialog-title' }, children)
   const Transition = {
     Root: ({ show, children }: { show: boolean, children: any }): any => show ? React.createElement('div', null, children) : null,
     Child: ({ children }: any): any => React.createElement(React.Fragment, null, children)
@@ -87,8 +88,9 @@ jest.mock('../ImportFromMtnProj', () => ({
 }))
 jest.mock('../../../js/graphql/Client', () => ({ graphqlClient: {} }))
 jest.mock('../../../js/graphql/gql/fragments', () => ({
-  MUTATION_ADD_TICK: {},
-  MUTATION_REMOVE_TICK_BY_ID: {}
+  MUTATION_ADD_TICK: 'MUTATION_ADD_TICK',
+  MUTATION_EDIT_TICK: 'MUTATION_EDIT_TICK',
+  MUTATION_REMOVE_TICK_BY_ID: 'MUTATION_REMOVE_TICK_BY_ID'
 }))
 jest.mock('../../../js/graphql/api', () => ({
   getTicksByUser: jest.fn()
@@ -122,10 +124,30 @@ describe('user tick surfaces', () => {
     mockMutationFns.addTick = jest.fn().mockResolvedValue({
       data: { addTick: { _id: 'new-tick', name: 'Route' } }
     })
+    mockMutationFns.editTick = jest.fn().mockResolvedValue({
+      data: {
+        editTick: {
+          _id: 'tick-0',
+          userId: 'user-1',
+          climbId: 'climb-0',
+          name: 'Route 0',
+          grade: '5.10a',
+          style: 'TR',
+          attemptType: 'Send',
+          dateClimbed: new Date(2024, 4, 6).getTime(),
+          notes: 'Updated notes',
+          source: 'OB'
+        }
+      }
+    })
     mockMutationFns.deleteTick = jest.fn().mockResolvedValue({
       data: { deleteTick: { removed: true } }
     })
-    mockedUseMutation.mockImplementation(() => [mockMutationFns.addTick, { loading: false }])
+    mockedUseMutation.mockImplementation((mutation) => {
+      if (mutation === 'MUTATION_EDIT_TICK') return [mockMutationFns.editTick, { loading: false }]
+      if (mutation === 'MUTATION_REMOVE_TICK_BY_ID') return [mockMutationFns.deleteTick, { loading: false }]
+      return [mockMutationFns.addTick, { loading: false }]
+    })
     mockedUseSession.mockReturnValue({
       status: 'authenticated',
       data: sessionState
@@ -384,10 +406,257 @@ describe('user tick surfaces', () => {
     expect(setTicks).not.toHaveBeenCalled()
   })
 
-  it('renders TickCard and removes a tick on confirm', async () => {
-    mockedUseMutation.mockImplementation(() => [mockMutationFns.deleteTick, { loading: false }])
+  it('prefills TickForm in edit mode and submits via editTick without calling addTick', async () => {
+    const existingDate = new Date(2024, 2, 15).getTime()
+    const tickToEdit = makeTick(0, {
+      userId: 'user-1',
+      climbId: 'climb-1',
+      name: 'Regular Route',
+      grade: '5.11c',
+      style: 'Lead',
+      attemptType: 'Redpoint',
+      dateClimbed: existingDate,
+      notes: 'Original beta',
+      source: 'MP'
+    })
+    const otherTick = makeTick(1)
+    const setOpen = jest.fn()
+    const setTicks = jest.fn()
+    const onClose = jest.fn()
+    const updatedTick = {
+      ...tickToEdit,
+      style: 'TR',
+      attemptType: 'Send',
+      dateClimbed: new Date(2024, 4, 6).getTime(),
+      notes: 'Fixed typo'
+    }
+    mockMutationFns.editTick.mockResolvedValueOnce({ data: { editTick: updatedTick } })
+
+    render(
+      <TickForm
+        open
+        setOpen={setOpen}
+        setTicks={setTicks}
+        ticks={[tickToEdit, otherTick]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={tickToEdit}
+        onClose={onClose}
+      />
+    )
+
+    expect(screen.getByText('Edit Tick')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Date Climbed/)).toHaveValue('2024-03-15')
+    expect(screen.getByLabelText<HTMLSelectElement>('Style').value).toBe('Lead')
+    expect(screen.getByLabelText<HTMLSelectElement>('Attempt Type').value).toBe('Redpoint')
+    expect(screen.getByLabelText('Notes')).toHaveValue('Original beta')
+
+    fireEvent.change(screen.getByLabelText(/Date Climbed/), { target: { value: '2024-05-06' } })
+    fireEvent.change(screen.getByLabelText('Style'), { target: { value: 'TR' } })
+    fireEvent.change(screen.getByLabelText('Attempt Type'), { target: { value: 'Send' } })
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Fixed typo' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    await waitFor(() => {
+      expect(mockMutationFns.editTick).toHaveBeenCalledWith({
+        variables: {
+          input: {
+            _id: 'tick-0',
+            updatedTick: expect.objectContaining({
+              name: 'Regular Route',
+              notes: 'Fixed typo',
+              climbId: 'climb-1',
+              userId: 'user-1',
+              style: 'TR',
+              attemptType: 'Send',
+              dateClimbed: new Date(2024, 4, 6),
+              grade: '5.11c',
+              source: 'MP'
+            })
+          }
+        }
+      })
+    })
+    expect(mockMutationFns.addTick).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(setTicks).toHaveBeenCalledWith([updatedTick, otherTick])
+      expect(setOpen).toHaveBeenCalledWith(false)
+      expect(onClose).toHaveBeenCalled()
+    })
+  })
+
+  it('cancels editing without mutating and resets discarded changes on reopen', () => {
+    const tickToEdit = makeTick(0, {
+      dateClimbed: new Date(2024, 2, 15).getTime(),
+      style: 'Lead',
+      attemptType: 'Flash',
+      notes: 'Keep me'
+    })
+    const setOpen = jest.fn()
+    const setTicks = jest.fn()
+    const onClose = jest.fn()
+
+    const { rerender } = render(
+      <TickForm
+        open
+        setOpen={setOpen}
+        setTicks={setTicks}
+        ticks={[tickToEdit]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={tickToEdit}
+        onClose={onClose}
+      />
+    )
+
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Discarded edit' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(mockMutationFns.editTick).not.toHaveBeenCalled()
+    expect(mockMutationFns.addTick).not.toHaveBeenCalled()
+    expect(setTicks).not.toHaveBeenCalled()
+    expect(setOpen).toHaveBeenCalledWith(false)
+    expect(onClose).toHaveBeenCalled()
+
+    rerender(
+      <TickForm
+        open={false}
+        setOpen={setOpen}
+        setTicks={setTicks}
+        ticks={[tickToEdit]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={null}
+        onClose={onClose}
+      />
+    )
+    rerender(
+      <TickForm
+        open
+        setOpen={setOpen}
+        setTicks={setTicks}
+        ticks={[tickToEdit]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={tickToEdit}
+        onClose={onClose}
+      />
+    )
+
+    expect(screen.getByLabelText('Notes')).toHaveValue('Keep me')
+  })
+
+  it('preserves undated ticks and unset fields when editing', async () => {
+    const undatedTick = makeTick(0, {
+      userId: 'user-1',
+      climbId: 'climb-1',
+      name: 'Regular Route',
+      grade: '5.10d',
+      style: '',
+      attemptType: '',
+      dateClimbed: null,
+      notes: 'Old note',
+      source: 'OB'
+    })
+    const setTicks = jest.fn()
+    const setOpen = jest.fn()
+    const updatedTick = { ...undatedTick, notes: 'Updated undated note' }
+    mockMutationFns.editTick.mockResolvedValueOnce({ data: { editTick: updatedTick } })
+
+    render(
+      <TickForm
+        open
+        setOpen={setOpen}
+        setTicks={setTicks}
+        ticks={[undatedTick]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={undatedTick}
+      />
+    )
+
+    expect(screen.getByLabelText(/Date Climbed/)).toHaveValue('')
+    expect(screen.getByLabelText<HTMLSelectElement>('Style').value).toBe('\u00A0')
+    expect(screen.getByLabelText<HTMLSelectElement>('Attempt Type').value).toBe('\u00A0')
+
+    fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Updated undated note' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    await waitFor(() => {
+      expect(mockMutationFns.editTick).toHaveBeenCalledWith({
+        variables: {
+          input: {
+            _id: 'tick-0',
+            updatedTick: expect.objectContaining({
+              name: 'Regular Route',
+              notes: 'Updated undated note',
+              climbId: 'climb-1',
+              userId: 'user-1',
+              style: null,
+              attemptType: null,
+              dateClimbed: null,
+              grade: '5.10d',
+              source: 'OB'
+            })
+          }
+        }
+      })
+    })
+    await waitFor(() => {
+      expect(setTicks).toHaveBeenCalledWith([updatedTick])
+      expect(setOpen).toHaveBeenCalledWith(false)
+    })
+  })
+
+  it('displays editTick errors and does not update state on empty editTick response', async () => {
+    const tickToEdit = makeTick(0, { dateClimbed: null, notes: 'Note' })
+    const setTicks = jest.fn()
+    mockMutationFns.editTick.mockRejectedValueOnce({ message: 'Edit failed' })
+
+    render(
+      <TickForm
+        open
+        setOpen={jest.fn()}
+        setTicks={setTicks}
+        ticks={[tickToEdit]}
+        isTicked={jest.fn()}
+        climbId='climb-1'
+        name='Regular Route'
+        grade='5.10a'
+        climbType={{ sport: true }}
+        editingTick={tickToEdit}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    expect(await screen.findByText('Edit failed')).toBeInTheDocument()
+    expect(setTicks).not.toHaveBeenCalled()
+
+    mockMutationFns.editTick.mockResolvedValueOnce({ data: { editTick: null } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(mockMutationFns.editTick).toHaveBeenCalledTimes(2))
+    expect(setTicks).not.toHaveBeenCalled()
+  })
+
+  it('renders TickCard, triggers onEdit when provided, and removes a tick on confirm', async () => {
     const ticks = [makeTick(0), makeTick(1)]
     const setTicks = jest.fn()
+    const onEdit = jest.fn()
     render(
       <TickCard
         tickId='tick-0'
@@ -397,11 +666,14 @@ describe('user tick surfaces', () => {
         notes='Nice climb'
         style='Lead'
         attemptType='Send'
+        onEdit={onEdit}
       />
     )
     expect(screen.getByText('Nice climb')).toBeInTheDocument()
     expect(screen.getByText('Lead')).toBeInTheDocument()
     expect(screen.getByText('Send')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit tick' }))
+    expect(onEdit).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByTestId('alert-confirm'))
     await waitFor(() => expect(mockMutationFns.deleteTick).toHaveBeenCalledWith({ variables: { _id: 'tick-0' } }))
     await waitFor(() => expect(setTicks).toHaveBeenCalledWith([ticks[1]]))
@@ -412,7 +684,7 @@ describe('user tick surfaces', () => {
     expect(setTicks).toHaveBeenCalledTimes(1)
   })
 
-  it('renders TickCard without a date', () => {
+  it('renders TickCard without a date and hides Edit when onEdit is omitted', () => {
     render(
       <TickCard
         tickId='tick-0'
@@ -425,6 +697,7 @@ describe('user tick surfaces', () => {
       />
     )
     expect(screen.getByText('No date')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit tick' })).not.toBeInTheDocument()
   })
 
   it('handles undated ticks in UserTicksContent', () => {

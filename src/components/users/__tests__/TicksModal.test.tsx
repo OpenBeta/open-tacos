@@ -4,7 +4,14 @@ import TicksModal from '../TicksModal'
 
 jest.mock('../TickCard', () => ({
   __esModule: true,
-  default: ({ tickId }: any) => <div data-testid='tick-card'>{tickId}</div>
+  default: ({ tickId, onEdit }: any) => (
+    <div data-testid='tick-card'>
+      <span>{tickId}</span>
+      {onEdit != null && (
+        <button type='button' onClick={onEdit}>Edit {tickId}</button>
+      )}
+    </div>
+  )
 }))
 
 const ticks = [
@@ -13,11 +20,12 @@ const ticks = [
 ] as any
 
 describe('TicksModal', () => {
-  it('renders ticks and wires close/add-another actions', async () => {
+  it('renders ticks and wires close/add-another/edit actions', async () => {
     const user = userEvent.setup()
     const setOpen = jest.fn()
     const setOpenForm = jest.fn()
     const setTicks = jest.fn()
+    const onEditTick = jest.fn()
 
     render(
       <TicksModal
@@ -25,6 +33,7 @@ describe('TicksModal', () => {
         setOpen={setOpen}
         setTicks={setTicks}
         setOpenForm={setOpenForm}
+        onEditTick={onEditTick}
         climbName='Test Climb'
         ticks={ticks}
       />
@@ -35,6 +44,11 @@ describe('TicksModal', () => {
     expect(screen.getByText('tick-1')).toBeInTheDocument()
     expect(screen.getByText('tick-2')).toBeInTheDocument()
 
+    await user.click(screen.getByRole('button', { name: 'Edit tick-2' }))
+    expect(setOpen).toHaveBeenCalledWith(false)
+    expect(onEditTick).toHaveBeenCalledWith(ticks[1])
+
+    setOpen.mockClear()
     await user.click(screen.getByRole('button', { name: 'Add another tick' }))
     expect(setOpen).toHaveBeenCalledWith(false)
     expect(setOpenForm).toHaveBeenCalledWith(true)
@@ -42,5 +56,20 @@ describe('TicksModal', () => {
     setOpen.mockClear()
     await user.click(screen.getByRole('button', { name: 'Exit' }))
     expect(setOpen).toHaveBeenCalledWith(false)
+  })
+
+  it('omits edit actions when onEditTick is not provided', () => {
+    render(
+      <TicksModal
+        open
+        setOpen={jest.fn()}
+        setTicks={jest.fn()}
+        setOpenForm={jest.fn()}
+        climbName='Test Climb'
+        ticks={ticks}
+      />
+    )
+
+    expect(screen.queryByRole('button', { name: /Edit / })).not.toBeInTheDocument()
   })
 })

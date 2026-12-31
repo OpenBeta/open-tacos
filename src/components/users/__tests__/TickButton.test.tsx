@@ -15,20 +15,50 @@ jest.mock('../../../js/graphql/api', () => ({
 
 jest.mock('../TickForm', () => ({
   __esModule: true,
-  default: ({ open, climbId }: any) => (
-    <div data-testid='tick-form' data-open={String(open)} data-climb={climbId} />
+  default: ({ open, climbId, editingTick, setOpen, onClose }: any) => (
+    <div
+      data-testid='tick-form'
+      data-open={String(open)}
+      data-climb={climbId}
+      data-editing-id={editingTick?._id ?? ''}
+    >
+      <button
+        type='button'
+        onClick={() => {
+          setOpen(false)
+          onClose?.()
+        }}
+      >
+        Close form
+      </button>
+    </div>
   )
 }))
 
 jest.mock('../TicksModal', () => ({
   __esModule: true,
-  default: ({ open, climbName, ticks }: any) => (
+  default: ({ open, climbName, ticks, setOpen, setOpenForm, onEditTick }: any) => (
     <div
       data-testid='ticks-modal'
       data-open={String(open)}
       data-name={climbName}
       data-count={Array.isArray(ticks) ? ticks.length : 0}
-    />
+    >
+      {Array.isArray(ticks) && ticks[0] != null && (
+        <button type='button' onClick={() => onEditTick?.(ticks[0])}>
+          Edit first tick
+        </button>
+      )}
+      <button
+        type='button'
+        onClick={() => {
+          setOpen(false)
+          setOpenForm(true)
+        }}
+      >
+        Add tick from modal
+      </button>
+    </div>
   )
 }))
 
@@ -121,5 +151,33 @@ describe('TickButton', () => {
 
     expect(screen.getByTestId('ticks-modal')).toHaveAttribute('data-open', 'true')
     expect(screen.getByTestId('ticks-modal')).toHaveAttribute('data-name', 'Test Climb')
+  })
+
+  it('opens TickForm in edit mode from TicksModal and returns to TicksModal on close', async () => {
+    mockedGetTicks.mockResolvedValue([tick])
+    const user = userEvent.setup()
+
+    await act(async () => {
+      render(<TickButton {...climbProps} />)
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+
+    await user.click(await screen.findByRole('button', { name: /View Ticks/i }))
+    expect(screen.getByTestId('ticks-modal')).toHaveAttribute('data-open', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Edit first tick' }))
+    expect(screen.getByTestId('ticks-modal')).toHaveAttribute('data-open', 'false')
+    expect(screen.getByTestId('tick-form')).toHaveAttribute('data-open', 'true')
+    expect(screen.getByTestId('tick-form')).toHaveAttribute('data-editing-id', 'tick-1')
+
+    await user.click(screen.getByRole('button', { name: 'Close form' }))
+    expect(screen.getByTestId('tick-form')).toHaveAttribute('data-open', 'false')
+    expect(screen.getByTestId('tick-form')).toHaveAttribute('data-editing-id', '')
+    expect(screen.getByTestId('ticks-modal')).toHaveAttribute('data-open', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Add tick from modal' }))
+    expect(screen.getByTestId('ticks-modal')).toHaveAttribute('data-open', 'false')
+    expect(screen.getByTestId('tick-form')).toHaveAttribute('data-open', 'true')
+    expect(screen.getByTestId('tick-form')).toHaveAttribute('data-editing-id', '')
   })
 })
