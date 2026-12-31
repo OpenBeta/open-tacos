@@ -37,19 +37,6 @@ const userProfile: Required<UserPublicProfile> = {
   website: 'https://example.com'
 }
 
-jest.mock('../../../js/hooks/useUserProfileCmd', () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    getUserPublicProfileByUuid: jest.fn().mockResolvedValue({
-      username: userProfile.username,
-      displayName: userProfile.displayName,
-      bio: userProfile.bio,
-      website: userProfile.website,
-      avatar: userProfile.avatar
-    })
-  }))
-}))
-
 const mockAuth0UserMetadata = {
   user: {
     metadata: {
@@ -101,4 +88,19 @@ test('Username edit link is not present when the user is logged out.', async () 
   await waitFor(() => {
     expect(screen.queryByText(userProfile.username)).not.toBeNull()
   })
+})
+
+test('Renders the server-provided profile while the session is still loading (#1580).', () => {
+  mockedUseSession
+    .mockClear()
+    .mockReturnValue({ status: 'loading', data: null })
+
+  render(<PublicProfile userProfile={userProfile} />)
+
+  expect(screen.queryByText('Loading profile...')).toBeNull()
+  expect(screen.getByText(userProfile.displayName)).toBeInTheDocument()
+  expect(screen.getByText(userProfile.username)).toBeInTheDocument()
+  expect(screen.getByText(userProfile.bio)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /example\.com/ })).toHaveAttribute('href', userProfile.website)
+  expect(screen.queryByRole('link', { name: /edit/i })).toBeNull()
 })
