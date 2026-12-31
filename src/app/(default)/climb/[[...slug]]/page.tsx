@@ -9,6 +9,7 @@ import { PageWithCatchAllUuidProps } from '@/js/types/pages'
 import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
 import { ClimbData } from './components/ClimbData'
 import { ContentBlock } from './components/ContentBlock'
+import { PitchList } from './components/PitchList'
 import { Summary } from '../../components/ui/Summary'
 import { SiblingClimbs } from './components/SiblingClimbs'
 import { LazyAreaMap } from '@/components/maps/AreaMap'
@@ -73,7 +74,12 @@ export default async function Page ({ params }: PageWithCatchAllUuidProps): Prom
       leftRightNav={<NeighboringRoutesNav climbs={[leftClimb, rightClimb]} parentArea={parent} />}
       summary={{
         left: <ClimbData {...climb} isBoulder={type.bouldering} gradeContext={parent.gradeContext} />,
-        right: <ContentBlock content={climb.content} />
+        right: (
+          <>
+            <ContentBlock content={climb.content} />
+            <PitchList pitches={climb.pitches} gradeContext={parent.gradeContext} />
+          </>
+        )
       }}
       map={(
         <LazyAreaMap

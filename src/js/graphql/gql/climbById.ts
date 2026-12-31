@@ -57,6 +57,20 @@ export const QUERY_CLIMB_BY_ID = gql`
       type {
         ...ClimbTypeFields
       }
+      pitches {
+        id
+        parentId
+        pitchNumber
+        grades {
+          ...ClimbDisciplineFields
+        }
+        type {
+          ...ClimbTypeFields
+        }
+        length
+        boltsCount
+        description
+      }
       media {
         ... MediaWithTagsFields
       }
