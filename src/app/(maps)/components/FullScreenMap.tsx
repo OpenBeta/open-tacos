@@ -4,14 +4,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { CameraInfo, GlobalMap } from '@/components/maps/GlobalMap'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { MapLayerMouseEvent } from 'maplibre-gl'
+import { getArea } from '@/js/graphql/getArea'
+import type { AreaType } from '@/js/types'
 import { useUrlParams } from '@/js/hooks/useUrlParams'
 import { lineString, Position } from '@turf/helpers'
 import lineToPolygon from '@turf/line-to-polygon'
 
 export const FullScreenMap: React.FC = () => {
+  const [selectedArea, setSelectedArea] = useState<AreaType | undefined>(undefined)
   const [center, setCenter] = useState<[number, number] | undefined>(undefined)
   const [zoom, setZoom] = useState<number | undefined>(undefined)
-  const [areaId, setAreaId] = useState<string | undefined>(undefined)
   const [isInitialized, setIsInitialized] = useState(false)
   const [polygon, setPolygon] = useState<Position[] | null>(null)
   const DEFAULT_ZOOM = 2
@@ -19,16 +21,25 @@ export const FullScreenMap: React.FC = () => {
   const router = useRouter()
   const urlParams = useUrlParams()
   const searchParams = useSearchParams()
+  const areaId = urlParams.fromUrl().areaId ?? undefined
+
+  // Camera changes update the URL too. Load metadata only when the selected ID changes.
+  useEffect(() => {
+    let current = true
+    setSelectedArea(undefined)
+    if (areaId != null) {
+      void getArea(areaId, 'cache-first').then(({ area }) => {
+        if (current) setSelectedArea(area ?? undefined)
+      })
+    }
+    return () => { current = false }
+  }, [areaId])
 
   // Handle initial state setup only once
   useEffect(() => {
     if (isInitialized) return
 
-    const { camera, areaId: urlAreaId } = urlParams.fromUrl()
-
-    if (urlAreaId != null) {
-      setAreaId(urlAreaId)
-    }
+    const { camera } = urlParams.fromUrl()
 
     // If camera params exist in URL, use them
     if (camera != null) {
@@ -91,6 +102,8 @@ export const FullScreenMap: React.FC = () => {
     <GlobalMap
       showFullscreenControl={false}
       initialAreaId={areaId}
+      selectedArea={selectedArea}
+      fitSelectedArea={urlParams.fromUrl().camera == null && locationParams == null}
       initialCenter={center}
       initialViewState={
         locationParams !== undefined && locationParams !== null
