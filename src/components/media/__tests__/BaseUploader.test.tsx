@@ -22,13 +22,24 @@ jest.mock('next/navigation', () => ({
   usePathname: jest.fn()
 }))
 
+const mockSetUploadDescription = jest.fn()
+const mockConfirmUpload = jest.fn()
+const mockCancelUpload = jest.fn()
+
+const mockUploader = {
+  getRootProps: mockGetRootProps,
+  getInputProps: mockGetInputProps,
+  openFileDialog: mockOpenFileDialog,
+  pendingFiles: [] as File[],
+  uploadDescription: '',
+  setUploadDescription: mockSetUploadDescription,
+  confirmUpload: mockConfirmUpload,
+  cancelUpload: mockCancelUpload
+}
+
 jest.mock('../../../js/hooks/usePhotoUploader', () => ({
   __esModule: true,
-  default: jest.fn(() => ({
-    getRootProps: mockGetRootProps,
-    getInputProps: mockGetInputProps,
-    openFileDialog: mockOpenFileDialog
-  }))
+  default: jest.fn(() => mockUploader)
 }))
 
 const mockedUseSession = useSession as jest.Mock
@@ -41,6 +52,7 @@ const VALID_UUID = '9e2f1c84-4c55-4f0c-a2b4-0e961b9d6f3a'
 describe('BaseUploader', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    mockedUsePhotoUploader.mockImplementation(() => ({ ...mockUploader }))
     mockedSignIn.mockResolvedValue(undefined)
     mockedUsePathname.mockReturnValue('/climb/' + VALID_UUID)
   })
@@ -56,7 +68,8 @@ describe('BaseUploader', () => {
 
     expect(mockedUsePhotoUploader).toHaveBeenCalledWith({
       tagType: TagTargetType.climb,
-      uuid: VALID_UUID
+      uuid: VALID_UUID,
+      promptForDescription: true
     })
     expect(screen.getByText('Upload photo')).toBeInTheDocument()
     expect(screen.getByTestId('dropzone-input')).toBeInTheDocument()
@@ -72,6 +85,32 @@ describe('BaseUploader', () => {
     fireEvent.click(screen.getByTestId('dropzone-root'))
 
     expect(mockedSignIn).not.toHaveBeenCalled()
+  })
+
+  it('shows the upload dialog for pending files and wires confirm, cancel and description changes', () => {
+    mockedUseSession.mockReturnValue({ status: 'authenticated' })
+    const pendingFile = new File(['x'], 'crag.jpg', { type: 'image/jpeg' })
+    mockedUsePhotoUploader.mockImplementation(() => ({
+      ...mockUploader,
+      pendingFiles: [pendingFile],
+      uploadDescription: 'Initial text'
+    }))
+
+    render(<BaseUploader className='test-uploader'><span>Upload photo</span></BaseUploader>)
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('crag.jpg')).toBeInTheDocument()
+    const textarea = screen.getByLabelText('Description (optional)')
+    expect(textarea).toHaveValue('Initial text')
+
+    fireEvent.change(textarea, { target: { value: 'New text' } })
+    expect(mockSetUploadDescription).toHaveBeenCalledWith('New text')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }))
+    expect(mockConfirmUpload).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(mockCancelUpload).toHaveBeenCalledTimes(1)
   })
 
   it('opens the file dialog only for authenticated profile uploads', () => {
@@ -113,7 +152,8 @@ describe('BaseUploaderWithNext13Context', () => {
     expect(screen.getByText('Add photo')).toBeInTheDocument()
     expect(mockedUsePhotoUploader).toHaveBeenCalledWith({
       tagType: 0,
-      uuid: VALID_UUID
+      uuid: VALID_UUID,
+      promptForDescription: true
     })
   })
 
@@ -124,7 +164,8 @@ describe('BaseUploaderWithNext13Context', () => {
 
     expect(mockedUsePhotoUploader).toHaveBeenCalledWith({
       tagType: 1,
-      uuid: VALID_UUID
+      uuid: VALID_UUID,
+      promptForDescription: true
     })
   })
 

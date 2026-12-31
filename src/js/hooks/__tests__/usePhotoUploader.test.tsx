@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { renderHook, act } from '@testing-library/react'
 import { useRouter } from 'next/navigation'
 import { useDropzone } from 'react-dropzone'
 import { useSession } from 'next-auth/react'
@@ -360,5 +360,87 @@ describe('usePhotoUploader', () => {
     expect(consoleWarnSpy).toHaveBeenCalled()
     expect(mockedToast.success).toHaveBeenCalledWith('Uploaded!')
     expect(mockedDeleteFromStorage).not.toHaveBeenCalled()
+  })
+
+  describe('promptForDescription', () => {
+    it('waits for confirmation and sends the trimmed description to the API', async () => {
+      const media = { id: 'media-1', mediaUrl: 'https://cdn.example.com/photo.jpg' }
+      mockAddMediaObjects.mockResolvedValue([media])
+      const file = makeFile('photo.jpg')
+
+      const { result } = renderHook(() => usePhotoUploader({ promptForDescription: true }))
+      await act(async () => {
+        await dropOptions().onDrop([file], [])
+      })
+
+      expect(result.current.pendingFiles).toEqual([file])
+      expect(mockedUploadPhoto).not.toHaveBeenCalled()
+      expect(mockGalleryState.setUploading).not.toHaveBeenCalled()
+
+      await act(async () => {
+        result.current.setUploadDescription('  South face  ')
+      })
+      await act(async () => {
+        await result.current.confirmUpload()
+      })
+
+      expect(result.current.pendingFiles).toEqual([])
+      expect(result.current.uploadDescription).toBe('')
+      expect(mockedUploadPhoto).toHaveBeenCalledWith('photo.jpg', expect.any(ArrayBuffer))
+      expect(mockAddMediaObjects).toHaveBeenCalledWith([
+        expect.objectContaining({ description: 'South face', userUuid: 'user-1' })
+      ], 'token-123')
+      expect(mockedToast.success).toHaveBeenCalledWith('Uploaded!')
+    })
+
+    it('omits the description when left blank', async () => {
+      mockAddMediaObjects.mockResolvedValue([{ id: 'media-1' }])
+      const { result } = renderHook(() => usePhotoUploader({ promptForDescription: true }))
+
+      await act(async () => {
+        await dropOptions().onDrop([makeFile('photo.jpg')], [])
+      })
+      await act(async () => {
+        result.current.setUploadDescription('   ')
+      })
+      await act(async () => {
+        await result.current.confirmUpload()
+      })
+
+      const [mediaList] = mockAddMediaObjects.mock.calls[0]
+      expect(mediaList[0]).not.toHaveProperty('description')
+    })
+
+    it('cancels pending uploads without calling the API', async () => {
+      const { result } = renderHook(() => usePhotoUploader({ promptForDescription: true }))
+
+      await act(async () => {
+        await dropOptions().onDrop([makeFile('photo.jpg')], [])
+      })
+      expect(result.current.pendingFiles).toHaveLength(1)
+
+      await act(async () => {
+        result.current.cancelUpload()
+      })
+
+      expect(result.current.pendingFiles).toHaveLength(0)
+      expect(result.current.uploadDescription).toBe('')
+      expect(mockedUploadPhoto).not.toHaveBeenCalled()
+      expect(mockAddMediaObjects).not.toHaveBeenCalled()
+    })
+
+    it('ignores empty drops and confirmUpload when nothing is pending', async () => {
+      const { result } = renderHook(() => usePhotoUploader({ promptForDescription: true }))
+
+      await act(async () => {
+        await dropOptions().onDrop([], [])
+      })
+      expect(result.current.pendingFiles).toHaveLength(0)
+
+      await act(async () => {
+        await result.current.confirmUpload()
+      })
+      expect(mockedUploadPhoto).not.toHaveBeenCalled()
+    })
   })
 })
