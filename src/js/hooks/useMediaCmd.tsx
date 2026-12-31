@@ -4,7 +4,7 @@ import { toast } from 'react-toastify'
 import { graphqlClient } from '../graphql/Client'
 import { AddEntityTagProps, QUERY_USER_MEDIA, QUERY_MEDIA_BY_ID, MUTATION_ADD_ENTITY_TAG, MUTATION_REMOVE_ENTITY_TAG, GetMediaForwardQueryReturn, AddEntityTagMutationReturn, RemoveEntityTagMutationReturn, RemoveEntityTagMutationProps } from '../graphql/gql/tags'
 import { MediaWithTags, EntityTag, MediaConnection, TagTargetType } from '../types'
-import { AddNewMediaObjectsArgs, AddMediaObjectsReturn, MUTATION_ADD_MEDIA_OBJECTS, NewMediaObjectInput, DeleteOneMediaObjectArgs, DeleteOneMediaObjectReturn, MUTATION_DELETE_ONE_MEDIA_OBJECT } from '../graphql/gql/media'
+import { AddNewMediaObjectsArgs, AddMediaObjectsReturn, MUTATION_ADD_MEDIA_OBJECTS, NewMediaObjectInput, DeleteOneMediaObjectArgs, DeleteOneMediaObjectReturn, MUTATION_DELETE_ONE_MEDIA_OBJECT, UpdateMediaObjectArgs, UpdateMediaObjectReturn, MUTATION_UPDATE_MEDIA_OBJECT } from '../graphql/gql/media'
 import { useUserGalleryStore } from '../stores/useUserGalleryStore'
 import { deleteMediaFromStorage } from '../userApi/media'
 import { invalidateAreaPageCache, invalidateClimbPageCache, invalidateHomePageCache } from '../utils'
@@ -15,6 +15,7 @@ export interface UseMediaCmdReturn {
   getMediaById: GetMediaByIdCmd
   addMediaObjectsCmd: AddMediaObjectsCmd
   deleteOneMediaObjectCmd: DeleteOneMediaObjectCmd
+  updateMediaObjectCmd: UpdateMediaObjectCmd
   fetchMoreMediaForward: FetchMoreMediaForwardCmd
 }
 
@@ -35,6 +36,7 @@ type RemoveEntityTagCmd = (args: RemoveEntityTagProps, jwtToken?: string) => Pro
 type GetMediaByIdCmd = (id: string) => Promise<MediaWithTags | null>
 type AddMediaObjectsCmd = (mediaList: NewMediaObjectInput[], jwtToken?: string) => Promise<MediaWithTags[] | null>
 type DeleteOneMediaObjectCmd = (mediaId: string, mediaUrl: string, jwtToken?: string) => Promise<boolean>
+type UpdateMediaObjectCmd = (args: UpdateMediaObjectArgs, jwtToken?: string) => Promise<MediaWithTags | null>
 
 /**
  * A React hook for handling media tagging operations.
@@ -170,6 +172,42 @@ export default function useMediaCmd (): UseMediaCmdReturn {
     }
   }
 
+  const [updateMediaObjectGQL] = useMutation<UpdateMediaObjectReturn, UpdateMediaObjectArgs>(
+    MUTATION_UPDATE_MEDIA_OBJECT, {
+      client: graphqlClient,
+      errorPolicy: 'none'
+    }
+  )
+
+  /**
+   * Add, change or clear the description of a media object.
+   * Only the photo owner or a user admin can update it (enforced by the API).
+   */
+  const updateMediaObjectCmd: UpdateMediaObjectCmd = async (args, jwtToken) => {
+    try {
+      const res = await updateMediaObjectGQL({
+        variables: {
+          mediaId: args.mediaId,
+          description: args.description
+        },
+        context: apolloClientContext(jwtToken)
+      })
+      if (res.errors != null) {
+        toast.error(res.errors[0]?.message ?? 'Unexpected error')
+        return null
+      }
+      const updatedMedia = res.data?.updateMediaObject ?? null
+      if (updatedMedia != null) {
+        updateOneMediaUserGallery(updatedMedia)
+        toast.success('Photo description updated.')
+      }
+      return updatedMedia
+    } catch {
+      toast.error('Cannot update photo description. Please try again.')
+      return null
+    }
+  }
+
   const [addEntityTagGQL] = useMutation<AddEntityTagMutationReturn, AddEntityTagProps>(
     MUTATION_ADD_ENTITY_TAG, {
       client: graphqlClient,
@@ -259,6 +297,7 @@ export default function useMediaCmd (): UseMediaCmdReturn {
     getMediaById,
     addMediaObjectsCmd,
     deleteOneMediaObjectCmd,
+    updateMediaObjectCmd,
     addEntityTagCmd,
     removeEntityTagCmd
   }

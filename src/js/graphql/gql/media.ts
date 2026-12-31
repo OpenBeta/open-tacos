@@ -40,3 +40,26 @@ export const MUTATION_DELETE_ONE_MEDIA_OBJECT = gql`
       input: { mediaId: $mediaId}
     )
   }`
+
+export interface UpdateMediaObjectArgs {
+  mediaId: string
+  /**
+   * New plain text description. Pass `null` or an empty string to clear it;
+   * omit to keep the current value.
+   */
+  description?: string | null
+}
+
+export interface UpdateMediaObjectReturn {
+  updateMediaObject: MediaWithTags
+}
+
+export const MUTATION_UPDATE_MEDIA_OBJECT = gql`
+${FRAGMENT_MEDIA_WITH_TAGS}
+  mutation updateMediaObject($mediaId: ID!, $description: String) {
+    updateMediaObject(
+      input: { mediaId: $mediaId, description: $description }
+    ) {
+        ... MediaWithTagsFields
+    }
+  }`

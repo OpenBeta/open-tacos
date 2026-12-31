@@ -56,7 +56,8 @@ jest.mock('../../graphql/gql/tags', () => ({
 
 jest.mock('../../graphql/gql/media', () => ({
   MUTATION_ADD_MEDIA_OBJECTS: 'MUTATION_ADD_MEDIA_OBJECTS',
-  MUTATION_DELETE_ONE_MEDIA_OBJECT: 'MUTATION_DELETE_ONE_MEDIA_OBJECT'
+  MUTATION_DELETE_ONE_MEDIA_OBJECT: 'MUTATION_DELETE_ONE_MEDIA_OBJECT',
+  MUTATION_UPDATE_MEDIA_OBJECT: 'MUTATION_UPDATE_MEDIA_OBJECT'
 }))
 
 const mockedUseLazyQuery = useLazyQuery as jest.Mock
@@ -72,6 +73,7 @@ describe('useMediaCmd', () => {
   let getMediaByIdGQL: jest.Mock
   let addMediaObjects: jest.Mock
   let deleteOneMediaObject: jest.Mock
+  let updateMediaObject: jest.Mock
   let addEntityTagGQL: jest.Mock
   let removeEntityTagGQL: jest.Mock
   let consoleErrorSpy: jest.SpyInstance
@@ -83,6 +85,7 @@ describe('useMediaCmd', () => {
     getMediaByIdGQL = jest.fn().mockResolvedValue({ data: { media: null } })
     addMediaObjects = jest.fn()
     deleteOneMediaObject = jest.fn()
+    updateMediaObject = jest.fn()
     addEntityTagGQL = jest.fn()
     removeEntityTagGQL = jest.fn()
     mockedDeleteFromStorage.mockReset().mockResolvedValue(undefined)
@@ -100,10 +103,11 @@ describe('useMediaCmd', () => {
     let mutationCount = 0
     mockedUseMutation.mockImplementation(() => {
       mutationCount += 1
-      switch ((mutationCount - 1) % 4) {
+      switch ((mutationCount - 1) % 5) {
         case 0: return [addMediaObjects]
         case 1: return [deleteOneMediaObject]
-        case 2: return [addEntityTagGQL]
+        case 2: return [updateMediaObject]
+        case 3: return [addEntityTagGQL]
         default: return [removeEntityTagGQL]
       }
     })
@@ -306,6 +310,68 @@ describe('useMediaCmd', () => {
       entityType: TagTargetType.area,
       ancestorList: []
     }, 'token-1')).resolves.toEqual([false, null])
+  })
+
+  it('updates a media description and refreshes the gallery store', async () => {
+    const media = { id: 'media-1', mediaUrl: '/a.jpg', description: 'South face' }
+    updateMediaObject.mockResolvedValue({ data: { updateMediaObject: media } })
+    const { result } = renderHook(() => useMediaCmd())
+
+    await expect(result.current.updateMediaObjectCmd({
+      mediaId: 'media-1',
+      description: 'South face'
+    }, 'token-1')).resolves.toEqual(media)
+    expect(updateMediaObject).toHaveBeenCalledWith({
+      variables: { mediaId: 'media-1', description: 'South face' },
+      context: { headers: { authorization: 'Bearer token-1' } }
+    })
+    expect(mockGallery.updateOne).toHaveBeenCalledWith(media)
+    expect(mockedToast.success).toHaveBeenCalledWith('Photo description updated.')
+  })
+
+  it('clears a media description by sending null', async () => {
+    const media = { id: 'media-1', mediaUrl: '/a.jpg', description: null }
+    updateMediaObject.mockResolvedValue({ data: { updateMediaObject: media } })
+    const { result } = renderHook(() => useMediaCmd())
+
+    await expect(result.current.updateMediaObjectCmd({
+      mediaId: 'media-1',
+      description: null
+    }, 'token-1')).resolves.toEqual(media)
+    expect(updateMediaObject).toHaveBeenCalledWith({
+      variables: { mediaId: 'media-1', description: null },
+      context: { headers: { authorization: 'Bearer token-1' } }
+    })
+  })
+
+  it('handles media description API errors, thrown errors and missing auth', async () => {
+    const { result } = renderHook(() => useMediaCmd())
+
+    updateMediaObject.mockResolvedValueOnce({ errors: [{ message: 'Not allowed' }] })
+    await expect(result.current.updateMediaObjectCmd({
+      mediaId: 'media-1',
+      description: 'x'
+    }, 'token-1')).resolves.toBeNull()
+    expect(mockedToast.error).toHaveBeenCalledWith('Not allowed')
+
+    updateMediaObject.mockResolvedValueOnce({ errors: [{}] })
+    await expect(result.current.updateMediaObjectCmd({
+      mediaId: 'media-1',
+      description: 'x'
+    }, 'token-1')).resolves.toBeNull()
+    expect(mockedToast.error).toHaveBeenCalledWith('Unexpected error')
+
+    updateMediaObject.mockRejectedValueOnce(new Error('network'))
+    await expect(result.current.updateMediaObjectCmd({
+      mediaId: 'media-1',
+      description: 'x'
+    }, 'token-1')).resolves.toBeNull()
+    expect(mockedToast.error).toHaveBeenCalledWith('Cannot update photo description. Please try again.')
+
+    await expect(result.current.updateMediaObjectCmd({
+      mediaId: 'media-1',
+      description: 'x'
+    }, undefined)).resolves.toBeNull()
   })
 
   it('invalidateAncestorPagesWithEntity invalidates climb/area/home caches', async () => {

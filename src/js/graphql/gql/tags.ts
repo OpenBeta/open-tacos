@@ -18,10 +18,14 @@ export const FRAGMENT_MEDIA_WITH_TAGS = gql`
  fragment MediaWithTagsFields on MediaWithTags {
     id
     username
+    user {
+      userUuid
+    }
     mediaUrl
     width
     height
     uploadTime
+    description
     entityTags {
       ... EntityTagFields
     }
