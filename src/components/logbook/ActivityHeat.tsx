@@ -1,7 +1,7 @@
 import { useState, useMemo, type JSX } from 'react'
 import { XAxis, YAxis, ZAxis, Tooltip, ScatterChart, Scatter } from 'recharts'
 import { groupBy } from 'underscore'
-import { getWeek, format, eachYearOfInterval, eachWeekOfInterval, addDays } from 'date-fns'
+import { format, eachYearOfInterval, eachWeekOfInterval, addDays, startOfDay } from 'date-fns'
 import classNames from 'classnames'
 
 import { ChartsSectionProps } from './ChartsSection'
@@ -62,35 +62,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
     return groupBy(datedList, getYearFromTick)
   }, [datedList])
 
-  const ticksForSelectedYear = aggByYear[currentYear] ?? []
-
-  const currentTicksAggByWeek = groupBy(ticksForSelectedYear, getWeekNumberFromTick)
-
-  const weeks = eachWeekOfInterval({
-    start: new Date(currentYear, 0, 1),
-    end: new Date(currentYear, 11, 31)
-  }, { weekStartsOn: 1 })
-
-  const daysOfWeek = Array.from(DAYS_OF_WEEK.keys())
-
-  /**
-   * Main calculation
-   */
-  const data: DataProps[] = weeks.reduce<DataProps[]>((acc, curr) => {
-    const weekNum = getWeek(curr, { weekStartsOn: 1 })
-    const thisWeekTicks = currentTicksAggByWeek[weekNum]
-    const thisWeekAgg = groupBy(thisWeekTicks, getDayOfWeekFromTick)
-    const week: DataProps[] = daysOfWeek.map((d, index) => {
-      const count = thisWeekAgg[d]?.length ?? 0
-      return ({
-        x: curr.getTime(),
-        y: DAYS_OF_WEEK.get(d) ?? '',
-        z: count,
-        ts: addDays(curr, index).getTime()
-      })
-    })
-    return acc.concat(week)
-  }, [])
+  const data = getActivityData(datedList, currentYear)
 
   const renderSquare = (props: unknown): JSX.Element => {
     const { cx, cy, xAxis, yAxis, z } = props as ScatterPointProps
@@ -171,7 +143,7 @@ const ActivityHeat: React.FC<ChartsSectionProps> = ({ tickList }) => {
               dataKey='y'
               allowDuplicatedCategory={false}
               tick={{ fontSize: '12' }}
-              domain={Array.from(DAYS_OF_WEEK.values())}
+              domain={DAYS_OF_WEEK}
               axisLine={false}
               tickLine={false}
               reversed
@@ -192,18 +164,32 @@ export default ActivityHeat
 
 const getYearFromTick = (tick: DatedTick): number => new Date(tick.dateClimbed).getFullYear()
 
-const getWeekNumberFromTick = (tick: DatedTick): number => getWeek(tick.dateClimbed, { weekStartsOn: 1 })
+const getDayFromTick = (tick: DatedTick): number => startOfDay(tick.dateClimbed).getTime()
 
-const getDayOfWeekFromTick = (tick: DatedTick): number => (new Date(tick.dateClimbed)).getDay()
+const DAYS_OF_WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-const DAYS_OF_WEEK = new Map<number, string>()
-DAYS_OF_WEEK.set(1, 'Mon')
-DAYS_OF_WEEK.set(2, 'Tue')
-DAYS_OF_WEEK.set(3, 'Wed')
-DAYS_OF_WEEK.set(4, 'Thu')
-DAYS_OF_WEEK.set(5, 'Fri')
-DAYS_OF_WEEK.set(6, 'Sat')
-DAYS_OF_WEEK.set(0, 'Sun')
+/**
+ * Count the ticks of every day in the weeks of a year. The first and last week can include
+ * days of the previous and next year.
+ */
+export const getActivityData = (tickList: DatedTick[], year: number): DataProps[] => {
+  const ticksByDay = groupBy(tickList, getDayFromTick)
+
+  const weeks = eachWeekOfInterval({
+    start: new Date(year, 0, 1),
+    end: new Date(year, 11, 31)
+  }, { weekStartsOn: 1 })
+
+  return weeks.flatMap(week => DAYS_OF_WEEK.map((dayOfWeek, index) => {
+    const day = addDays(week, index).getTime()
+    return {
+      x: week.getTime(),
+      y: dayOfWeek,
+      z: ticksByDay[day]?.length ?? 0,
+      ts: day
+    }
+  }))
+}
 
 export const tickFormatScoreToYdsVscale = (value: string): string => {
   if (value == null) return ''
