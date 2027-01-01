@@ -7,8 +7,8 @@ import Grade, { GradeContexts } from '@/js/grades/Grade'
 import { ClimbSortBy, sortClimbs } from '@/js/grades/climbSort'
 import { ClimbListMiniToolbar } from '../../../manageClimbs/components/ClimbListMiniToolbar'
 
-export const ClimbList: React.FC<{ gradeContext: GradeContexts, climbs: ClimbType[], areaMetadata: AreaMetadataType, editMode: boolean, routePageId?: string, sortBy?: ClimbSortBy }> = ({ gradeContext, climbs, areaMetadata, editMode, routePageId, sortBy = 'leftToRight' }) => {
-  const leftToRightClimbs = [...climbs].sort(climbLeftRightIndexComparator)
+export const ClimbList: React.FC<{ gradeContext: GradeContexts, climbs: ClimbType[], areaMetadata: AreaMetadataType, editMode: boolean, routePageId?: string, sortBy?: ClimbSortBy, allClimbs?: ClimbType[] }> = ({ gradeContext, climbs, areaMetadata, editMode, routePageId, sortBy = 'leftToRight', allClimbs = climbs }) => {
+  const leftToRightClimbs = [...allClimbs].sort(climbLeftRightIndexComparator)
   const sortedClimbs = sortClimbs(climbs, sortBy, gradeContext, areaMetadata.isBoulder)
   return (
     <div>
