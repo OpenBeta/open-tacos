@@ -50,6 +50,23 @@ describe('TickSchema validation', () => {
     })
   })
 
+  it('validates a tick with null optional fields when editing', async () => {
+    const editedTick = {
+      ...baseTick,
+      style: null,
+      attemptType: null,
+      dateClimbed: null,
+      grade: null
+    }
+    await expect(TickSchema.validate(editedTick)).resolves.toMatchObject({
+      name: 'Midnight Lightning',
+      style: null,
+      attemptType: null,
+      dateClimbed: null,
+      grade: null
+    })
+  })
+
   it('rejects a date in the future', async () => {
     const futureDate = new Date()
     futureDate.setFullYear(futureDate.getFullYear() + 1)

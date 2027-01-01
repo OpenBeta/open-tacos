@@ -3,12 +3,19 @@ import { Dialog, Transition } from '@headlessui/react'
 import TickCard from './TickCard'
 import { TickType } from '../../js/types'
 
-const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climbName, ticks }) => {
+const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climbName, ticks, onEditTick }) => {
   const cancelButtonRef = useRef(null)
 
   function openFormCloseModal (): void {
     setOpen(false)
     setOpenForm(true)
+  }
+
+  function handleEditTick (tick: TickType): void {
+    if (onEditTick != null) {
+      setOpen(false)
+      onEditTick(tick)
+    }
   }
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -44,7 +51,19 @@ const TicksModal: React.FC<any> = ({ open, setOpen, setTicks, setOpenForm, climb
                     </Dialog.Title>
                     <div className='mt-2 max-h-96 overflow-auto'>
                       {ticks?.map((tick: TickType, idx: number) => {
-                        return <TickCard key={idx} tickId={tick._id} setTicks={setTicks} ticks={ticks} dateClimbed={tick.dateClimbed} notes={tick.notes} style={tick.style} attemptType={tick.attemptType} />
+                        return (
+                          <TickCard
+                            key={tick._id ?? idx}
+                            tickId={tick._id}
+                            setTicks={setTicks}
+                            ticks={ticks}
+                            dateClimbed={tick.dateClimbed}
+                            notes={tick.notes}
+                            style={tick.style}
+                            attemptType={tick.attemptType}
+                            onEdit={onEditTick != null ? () => handleEditTick(tick) : undefined}
+                          />
+                        )
                       })}
                     </div>
                   </div>
