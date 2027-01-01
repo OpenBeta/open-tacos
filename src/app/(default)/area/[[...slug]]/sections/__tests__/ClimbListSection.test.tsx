@@ -82,3 +82,33 @@ describe('ClimbListSection sorting', () => {
     expect(rows()).toEqual(LEFT_TO_RIGHT)
   })
 })
+
+it('combines route filters with sorting and resets without renumbering routes', async () => {
+  const user = userEvent.setup()
+  const routes = [{ ...climbs[0], type: { trad: true } }, climbs[1], { ...climbs[2], pitches: [{}, {}] }]
+  render(<ClimbListSection area={makeArea(routes)} />)
+  const select = async (name: string, value: string): Promise<void> => await user.selectOptions(screen.getByLabelText(name), value)
+  await select('Sort by', 'Name')
+  await select('Discipline', 'sport')
+  expect(rows()).toHaveLength(2)
+  await select('Min grade', '5.10a')
+  await select('Max grade', '5.10a')
+  expect(rows()).toEqual([expect.stringMatching(/^2Apple/)])
+  await select('Pitches', '1')
+  expect(screen.getByRole('status')).toHaveTextContent('No matching climbs')
+  await select('Pitches', '2+')
+  expect(screen.getByRole('status')).toHaveTextContent('1 of 3 climbs')
+  await user.click(screen.getByRole('button', { name: 'Reset filters' }))
+  expect(rows()).toHaveLength(3)
+  expect(rows()[0]).toMatch(/^2Apple/)
+})
+
+it('filters boulders by V grade without showing route controls', async () => {
+  const area = makeArea(climbs.map((c, i) => ({ ...c, grades: { vscale: `V${i}` }, type: { bouldering: true } })))
+  area.metadata.isBoulder = true
+  render(<ClimbListSection area={area} />)
+  expect(screen.queryByLabelText('Pitches')).toBeNull()
+  expect(screen.queryByLabelText('Discipline')).toBeNull()
+  await userEvent.setup().selectOptions(screen.getByLabelText('Min grade'), 'V2')
+  expect(rows()).toEqual([expect.stringMatching(/^2Apple/)])
+})

@@ -69,6 +69,7 @@ const FRAGMENT_AREA_FIELDS = gql`
         ...ClimbDisciplineFields
       }
       safety
+      pitches { id pitchNumber }
       type {
         ...ClimbTypeFields
       }
@@ -208,6 +209,7 @@ query AreaByID($uuid: ID) {
         ...ClimbDisciplineFields
       }
       safety
+      pitches { id pitchNumber }
       type {
         ...ClimbTypeFields
       }
