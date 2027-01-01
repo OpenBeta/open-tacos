@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TickType } from '../../../js/types'
-import ActivityHeat, { tickFormatScoreToYdsVscale } from '../ActivityHeat'
+import type { DatedTick } from '../../../js/tickDate'
+import ActivityHeat, { getActivityData, tickFormatScoreToYdsVscale } from '../ActivityHeat'
 
 function makeTick (id: string, date: Date): TickType {
   return { _id: id, dateClimbed: date.getTime() } as unknown as TickType
@@ -55,6 +56,31 @@ describe('ActivityHeat', () => {
 
     expect(screen.getByRole('button', { name: '2025' })).toHaveClass('btn-solid')
     expect(screen.getByRole('button', { name: '2026' })).toHaveClass('btn-ghost')
+  })
+})
+
+describe('getActivityData', () => {
+  const daysWithTicks = (dates: Date[], year: number): Array<[string, number]> => {
+    const ticks = dates.map((date, index) => makeTick(`${index}`, date) as DatedTick)
+    return getActivityData(ticks, year)
+      .filter(({ z }) => z > 0)
+      .map(({ ts, z }) => [new Date(ts).toDateString(), z])
+  }
+
+  it('does not repeat ticks of the first week in the last week of the year', () => {
+    const sunday = new Date(2026, 0, 4, 12)
+
+    expect(daysWithTicks([sunday, sunday, sunday], 2026)).toEqual([['Sun Jan 04 2026', 3]])
+  })
+
+  it('does not repeat ticks of the last week in the first week of the year', () => {
+    expect(daysWithTicks([new Date(2026, 11, 30, 12)], 2026)).toEqual([['Wed Dec 30 2026', 1]])
+  })
+
+  it('shows every day of the year once on its own date', () => {
+    const days = Array.from({ length: 365 }, (_, index) => new Date(2026, 0, index + 1, 12))
+
+    expect(daysWithTicks(days, 2026)).toEqual(days.map(day => [day.toDateString(), 1]))
   })
 })
 
