@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState, type JSX } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { useMutation } from '@apollo/client'
 import { useSession } from 'next-auth/react'
+import { freeClimbing } from '@openbeta/sandbag'
 import { TickType } from '@/js/types'
 import { formatTickDateInput, parseTickDateInput } from '@/js/tickDate'
 import Tooltip from '../ui/Tooltip'
@@ -43,6 +44,8 @@ export const TickSchema = Yup.object().shape({
  * Tick validation logic is complicated. see [tick_logic.md](https://github.com/OpenBeta/openbeta-graphql/blob/develop/documentation/tick_logic.md).
  **/
 const emptyOption = { id: 10, name: '\u00A0' }
+
+const boulderGrades = ['VB', ...Array.from({ length: 18 }, (_, i) => `V${i}`)]
 
 const allStyles = [
   { id: 1, name: 'Lead' },
@@ -165,6 +168,9 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
   const [dateClimbed, setDateClimbed] = useState<string>(
     isEditing ? formatTickDateInput(editingTick.dateClimbed) : formatTickDateInput(Date.now())
   )
+  const initialGrade = isEditing ? editingTick.grade : grade
+  const [selectedGrade, setSelectedGrade] = useState(initialGrade)
+  const grades = style.name === 'Boulder' ? boulderGrades : freeClimbing.clean.yds
   const [notes, setNotes] = useState<string>(isEditing ? (editingTick.notes ?? '') : '')
   const [errors, setErrors] = useState<string[]>()
   const session = useSession()
@@ -189,6 +195,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
     setDateClimbed(formatTickDateInput(Date.now()))
     const newAttemptTypes = attemptTypesForStyle(defaultStyles[0].name)
     setAttemptType(defaultAttemptTypeForStyle(defaultStyles[0].name, newAttemptTypes))
+    setSelectedGrade(grade)
     setNotes('')
     setStyle(defaultStyles[0])
   }
@@ -203,6 +210,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
       setStyle(nextStyle)
       setAttemptType(resolveEditAttemptType(editingTick.attemptType, nextAttemptTypes))
       setDateClimbed(formatTickDateInput(editingTick.dateClimbed))
+      setSelectedGrade(editingTick.grade)
       setNotes(editingTick.notes ?? '')
     } else {
       resetInputs()
@@ -216,6 +224,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
   }
 
   function handleStyleChange (newStyle: { id: number, name: string }): void {
+    if ((newStyle.name === 'Boulder') !== (style.name === 'Boulder')) setSelectedGrade(initialGrade)
     setStyle(newStyle)
     const newAttemptTypes = attemptTypesForStyle(newStyle.name)
     setAttemptType(defaultAttemptTypeForStyle(newStyle.name, newAttemptTypes))
@@ -233,7 +242,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
           style: style.name === '\u00A0' ? null : style.name,
           attemptType: attemptType.name === '\u00A0' ? null : attemptType.name,
           dateClimbed: parseTickDateInput(dateClimbed),
-          grade: editingTick.grade,
+          grade: selectedGrade,
           source: (editingTick.source === 'MP' || editingTick.source === 'OB') ? editingTick.source : 'OB'
         }
       : {
@@ -244,7 +253,7 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
           style: style.name === '\u00A0' ? undefined : style.name,
           attemptType: attemptType.name === '\u00A0' ? undefined : attemptType.name,
           dateClimbed: parseTickDateInput(dateClimbed), // Date.parse without timezone converts dateClimbed into local timezone.
-          grade,
+          grade: selectedGrade,
           source: 'OB' // source manually set as Open Beta
         }
     // validate the tick object using the YUP schema declared above
@@ -363,6 +372,18 @@ export default function TickForm ({ open, setOpen, setTicks, ticks, isTicked, cl
                       className='py-2 px-3 border border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md'
                     />
                   </div>
+                  <label className='block mt-2 text-sm font-medium text-gray-700'>
+                    Grade
+                    <select
+                      className='block w-full mt-1 rounded-md border-gray-300'
+                      value={selectedGrade ?? ''}
+                      onChange={e => setSelectedGrade(e.target.value === '' ? initialGrade : e.target.value)}
+                    >
+                      {Array.from(new Set([...grades, initialGrade ?? ''])).map(value => (
+                        <option key={value} value={value}>{value === '' ? '—' : value}</option>
+                      ))}
+                    </select>
+                  </label>
                   <ComboBox options={styleOptions} value={style} onChange={handleStyleChange} label='Style' />
                   <div className='flex items-center'>
                     <label htmlFor='attemptType' className='block text-sm font-medium text-gray-700'>

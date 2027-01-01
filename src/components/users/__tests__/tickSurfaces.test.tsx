@@ -309,6 +309,10 @@ describe('user tick surfaces', () => {
       />
     )
 
+    const grade = screen.getByLabelText('Grade')
+    expect(grade).toHaveValue('V4')
+    expect(screen.queryByRole('option', { name: '5.10a' })).toBeNull()
+    fireEvent.change(grade, { target: { value: 'V6' } })
     const attemptSelect = (): HTMLSelectElement => screen.getByLabelText<HTMLSelectElement>('Attempt Type')
     expect(attemptSelect().value).toBe('Send')
 
@@ -318,6 +322,7 @@ describe('user tick surfaces', () => {
         variables: {
           input: expect.objectContaining({
             name: 'Boulder Problem',
+            grade: 'V6',
             style: 'Boulder',
             attemptType: 'Send'
           })
@@ -448,6 +453,9 @@ describe('user tick surfaces', () => {
       />
     )
 
+    expect(screen.getByLabelText('Grade')).toHaveValue('5.11c')
+    expect(screen.queryByRole('option', { name: 'V4' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Grade'), { target: { value: '5.12b' } })
     expect(screen.getByText('Edit Tick')).toBeInTheDocument()
     expect(screen.getByLabelText(/Date Climbed/)).toHaveValue('2024-03-15')
     expect(screen.getByLabelText<HTMLSelectElement>('Style').value).toBe('Lead')
@@ -473,7 +481,7 @@ describe('user tick surfaces', () => {
               style: 'TR',
               attemptType: 'Send',
               dateClimbed: new Date('2024-05-06'),
-              grade: '5.11c',
+              grade: '5.12b',
               source: 'MP'
             })
           }
