@@ -16,6 +16,9 @@ jest.mock('../../../../../components/breadcrumbs/AreaCrumbs', () => ({
     </div>
   )
 }))
+jest.mock('../components/PitchEditor', () => ({
+  PitchEditor: ({ climbId }: any) => <div data-testid='pitches'>{climbId}</div>
+}))
 jest.mock('../components/SidebarNav', () => ({
   SidebarNav: ({ uuid, parentId, pageDataForEdit }: any) => (
     <div
@@ -95,6 +98,7 @@ describe('editClimb page', () => {
     expect(screen.getByTestId('climb-name-form')).toHaveAttribute('data-value', 'Regular Northwest Face')
     expect(screen.getByTestId('climb-name-form')).toHaveAttribute('data-uuid', 'climb-1')
     expect(screen.getByTestId('climb-name-form')).toHaveAttribute('data-parent-id', 'area-1')
+    expect(screen.getByTestId('pitches')).toHaveTextContent('climb-1')
     expect(screen.getByTestId('climb-description-form')).toHaveAttribute('data-value', 'Classic route')
     expect(screen.queryByTestId('climb-location-form')).not.toBeInTheDocument()
     expect(screen.queryByTestId('climb-protection-form')).not.toBeInTheDocument()
