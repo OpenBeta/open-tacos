@@ -3,6 +3,8 @@ import { AutocompleteClassNames } from '@algolia/autocomplete-js'
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { useRouter } from 'next/navigation'
 import { Autocomplete2 } from './Autocomplete2'
+import { recentSearchesSource } from './RecentSearchesSource'
+import { addRecentSearch } from './searchHistory'
 import { xsearchTypesense } from './sources'
 import { entityToUrl, OnSelectType } from './sources/TypesenseXSearchSources'
 import { AddNewButton } from './templates/ClimbResultXSearch'
@@ -22,7 +24,11 @@ export default function XSearch ({ placeholder = 'Try "Cat In the Hat" or "Las V
       placeholder={placeholder}
       getSources={async ({ query }) => {
         'use client'
-        return await xsearchTypesense(query, openEntity)
+        if (query?.trim() === '') return [recentSearchesSource()]
+        return await xsearchTypesense(query, openEntity, true, addRecentSearch)
+      }}
+      onSubmit={({ state }) => {
+        addRecentSearch(state.query)
       }}
       classNames={CUSTOM_CLASSES}
       resultContainer={ResultContainer}
@@ -43,7 +49,11 @@ export function XSearchMinimal ({ placeholder = 'Try "Cat In the Hat" or "Las Ve
         </button>
       }
       getSources={async ({ query }) => {
-        return await xsearchTypesense(query, openEntity)
+        if (query?.trim() === '') return [recentSearchesSource()]
+        return await xsearchTypesense(query, openEntity, true, addRecentSearch)
+      }}
+      onSubmit={({ state }) => {
+        addRecentSearch(state.query)
       }}
       classNames={{ ...CUSTOM_CLASSES, detachedSearchButton: 'aa-hidden-mobile-trigger-btn' }}
       resultContainer={ResultContainer}
@@ -91,8 +101,11 @@ export const XSearchMobile = (): JSX.Element => {
       classNames={{ detachedSearchButton: 'aa-hidden-mobile-trigger-btn' }}
       getSources={async ({ query }) => {
         'use client'
-        if (query?.trim() === '') return []
-        return await xsearchTypesense(query, openEntity)
+        if (query?.trim() === '') return [recentSearchesSource()]
+        return await xsearchTypesense(query, openEntity, true, addRecentSearch)
+      }}
+      onSubmit={({ state }) => {
+        addRecentSearch(state.query)
       }}
       resultContainer={ResultContainer}
     />

@@ -10,9 +10,10 @@ export type OnSelectType = (props: TypesenseDocumentType | TypesenseAreaType) =>
  * See also https://www.algolia.com/doc/ui-libraries/autocomplete/core-concepts/sources/
  * @param query search string
  * @param faSearch true | false For media tagging we set this to false to simplify the search results
+ * @param onSearch optional callback invoked with the query when a result is selected
  * @see TypesenseClient.multiSearch()
  */
-export const xsearchTypesense = async (query: string, onSelect: OnSelectType, faSearch: boolean = true): Promise<Array<AutocompleteSource<TypesenseDocumentType | TypesenseAreaType>>> => {
+export const xsearchTypesense = async (query: string, onSelect: OnSelectType, faSearch: boolean = true, onSearch?: (query: string) => void): Promise<Array<AutocompleteSource<TypesenseDocumentType | TypesenseAreaType>>> => {
   const rs = await multiSearch(query)
 
   const climbs: AutocompleteSource<TypesenseDocumentType> = {
@@ -23,6 +24,7 @@ export const xsearchTypesense = async (query: string, onSelect: OnSelectType, fa
     },
     onSelect: ({ item, setIsOpen }) => {
       setIsOpen(false)
+      onSearch?.(query)
       onSelect(item)
     },
     templates: {
@@ -40,6 +42,7 @@ export const xsearchTypesense = async (query: string, onSelect: OnSelectType, fa
     },
     onSelect: ({ item, setIsOpen }) => {
       setIsOpen(false)
+      onSearch?.(query)
       onSelect(item)
     },
     templates: {
@@ -52,14 +55,14 @@ export const xsearchTypesense = async (query: string, onSelect: OnSelectType, fa
   const sources = [climbs, areas]
 
   if (faSearch) { // don't include FA source
-    sources.push(makeFASource(rs, onSelect))
+    sources.push(makeFASource(rs, query, onSelect, onSearch))
   }
 
   // @ts-expect-error
   return sources
 }
 
-const makeFASource = (rs: MultisearchReturnType, onSelect: OnSelectType): AutocompleteSource<TypesenseDocumentType> => ({
+const makeFASource = (rs: MultisearchReturnType, query: string, onSelect: OnSelectType, onSearch?: (query: string) => void): AutocompleteSource<TypesenseDocumentType> => ({
   sourceId: 'FA',
   getItems: ({ query }) => rs.fa,
   getItemInputValue: ({ item }) => {
@@ -67,6 +70,7 @@ const makeFASource = (rs: MultisearchReturnType, onSelect: OnSelectType): Autoco
   },
   onSelect: ({ item, setIsOpen }) => {
     setIsOpen(false)
+    onSearch?.(query)
     onSelect(item)
   },
   templates: {
