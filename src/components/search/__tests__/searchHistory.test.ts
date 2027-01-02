@@ -35,6 +35,17 @@ describe('searchHistory', () => {
     expect(getRecentSearches()).toEqual(['red rock', 'cat in the hat'])
   })
 
+  it('dedupes case-insensitively', () => {
+    addRecentSearch('red rock')
+    addRecentSearch('RED ROCK')
+    expect(getRecentSearches()).toEqual(['RED ROCK'])
+  })
+
+  it('trims stored entries with surrounding whitespace when reading', () => {
+    window.localStorage.setItem(RECENT_SEARCHES_STORAGE_KEY, JSON.stringify(['  red rock  ', 'cat in the hat']))
+    expect(getRecentSearches()).toEqual(['red rock', 'cat in the hat'])
+  })
+
   it('caps the history at MAX_RECENT_SEARCHES', () => {
     for (let i = 0; i < MAX_RECENT_SEARCHES + 5; i++) {
       addRecentSearch(`query ${i}`)

@@ -40,7 +40,10 @@ export const recentSearchesSource = (): AutocompleteSource<RecentSearchEntry> =>
   }
 })
 
-const RecentSearchesHeader = ({ source }: { source?: { sourceId?: string } }): JSX.Element => {
+// Algolia invokes header templates as plain functions (not React components),
+// so no hooks here. The heading deliberately has no fixed DOM id: desktop and
+// mobile XSearch can both be mounted, and a shared id would duplicate.
+const RecentSearchesHeader = (): JSX.Element => {
   const onClear = (): void => {
     clearRecentSearches()
     window.dispatchEvent(new Event(AUTOCOMPLETE_REFRESH_EVENT))
@@ -48,7 +51,7 @@ const RecentSearchesHeader = ({ source }: { source?: { sourceId?: string } }): J
 
   return (
     <div className='flex items-center justify-between border-b border-base-content pt-4'>
-      <h2 id={source?.sourceId}>Recent searches</h2>
+      <h2>Recent searches</h2>
       <button
         type='button'
         className='flex items-center text-opacity-60 text-sm align-middle gap-1'

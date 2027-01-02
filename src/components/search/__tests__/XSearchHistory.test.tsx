@@ -129,4 +129,23 @@ describe('XSearch recent search history (#1588)', () => {
 
     expect(getRecentSearches()).toEqual(['red rock'])
   })
+
+  it('renders no fixed duplicate DOM id when desktop and mobile instances are both mounted', async () => {
+    addRecentSearch('red rock')
+
+    const user = userEvent.setup()
+    render(
+      <>
+        <XSearch placeholder='desktop search' />
+        <XSearch placeholder='mobile search' />
+      </>
+    )
+
+    await user.click(screen.getByPlaceholderText('desktop search'))
+
+    expect(await screen.findByText('Recent searches')).toBeInTheDocument()
+    // the header template is invoked by Algolia as a plain function, so it
+    // cannot use hooks; the heading must not carry the fixed source id
+    expect(document.querySelectorAll('#RecentSearches')).toHaveLength(0)
+  })
 })

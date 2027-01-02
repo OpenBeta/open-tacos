@@ -20,8 +20,8 @@ const getStorage = (): Storage | null => {
 }
 
 /**
- * Recent queries, most recent first. Returns [] when storage is unavailable
- * or holds malformed data.
+ * Recent queries, most recent first, with surrounding whitespace trimmed.
+ * Returns [] when storage is unavailable or holds malformed data.
  */
 export const getRecentSearches = (): string[] => {
   const store = getStorage()
@@ -31,15 +31,18 @@ export const getRecentSearches = (): string[] => {
     if (raw == null) return []
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    return parsed.filter((q): q is string => typeof q === 'string' && q.trim() !== '')
+    return parsed
+      .filter((q): q is string => typeof q === 'string' && q.trim() !== '')
+      .map(q => q.trim())
   } catch {
     return []
   }
 }
 
 /**
- * Record a query: trims it, moves an existing identical entry to the front
- * (dedupe) and caps the list at MAX_RECENT_SEARCHES. Empty queries are ignored.
+ * Record a query: trims it, moves an existing entry that matches
+ * case-insensitively to the front (dedupe) and caps the list at
+ * MAX_RECENT_SEARCHES. Empty queries are ignored.
  */
 export const addRecentSearch = (query: string): void => {
   const trimmed = query.trim()
@@ -47,7 +50,7 @@ export const addRecentSearch = (query: string): void => {
   const store = getStorage()
   if (store == null) return
   try {
-    const next = [trimmed, ...getRecentSearches().filter(q => q !== trimmed)].slice(0, MAX_RECENT_SEARCHES)
+    const next = [trimmed, ...getRecentSearches().filter(q => q.toLowerCase() !== trimmed.toLowerCase())].slice(0, MAX_RECENT_SEARCHES)
     store.setItem(RECENT_SEARCHES_STORAGE_KEY, JSON.stringify(next))
   } catch {
     // storage full or unavailable — history stays unchanged
