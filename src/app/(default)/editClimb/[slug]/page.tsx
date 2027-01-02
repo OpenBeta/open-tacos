@@ -12,6 +12,7 @@ import { getClimbByIdRSC } from '@/js/graphql/getClimbRSC'
 import { PageContainer, SectionContainer } from '../../components/AreaAndClimb/EditAreaContainers'
 import { SidebarNav } from './components/SidebarNav'
 import { ClimbNameForm } from './components/ClimbNameForm'
+import { PitchEditor } from './components/PitchEditor'
 import { ClimbDescriptionForm } from './components/ClimbDescriptionForm'
 
 // Opt out of caching for all data requests in the route segment
@@ -78,6 +79,9 @@ export default async function ClimbEditPage ({ params }: DashboardPageProps): Pr
 
               <SectionContainer id='description'>
                 <ClimbDescriptionForm initialValue={content?.description} uuid={id} parentId={parent.uuid} />
+              </SectionContainer>
+              <SectionContainer id='pitches'>
+                <PitchEditor key={JSON.stringify([id, pageDataForEdit.pitches])} climbId={id} parentId={parent.uuid} pitches={pageDataForEdit.pitches} />
               </SectionContainer>
             </PageContainer>
           </main>

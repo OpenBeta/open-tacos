@@ -79,7 +79,19 @@ mutation ($input: DeleteManyClimbsInput) {
 }
 `
 
+export interface PitchInput {
+  id?: string
+  parentId?: string
+  pitchNumber: number
+  grades?: Record<string, string | null>
+  disciplines?: Partial<ClimbDisciplineRecord>
+  length?: number | null
+  boltsCount?: number | null
+  description?: string | null
+}
+
 export interface IndividualClimbChangeInput {
+  pitches?: PitchInput[]
   id?: string // Null or undefined id will create a new climb
   name?: string
   description?: string
